@@ -783,6 +783,7 @@ else:
 next_week = max_week + 1
 
 opp_map = {}
+home_map = {}   # team -> True if hosting next week's game, False if on the road (real NFL schedule, not fantasy)
 week_has_games = False
 if schedule_ok and {"week", "home_team", "away_team"}.issubset(games.columns):
     nw = games[safe_num(games["week"]).astype(int) == next_week]
@@ -790,6 +791,8 @@ if schedule_ok and {"week", "home_team", "away_team"}.issubset(games.columns):
     for _, game in nw.iterrows():
         opp_map[str(game["home_team"])] = str(game["away_team"])
         opp_map[str(game["away_team"])] = str(game["home_team"])
+        home_map[str(game["home_team"])] = True
+        home_map[str(game["away_team"])] = False
 
 # ============================================================
 # SIMILAR-PLAYER DEFENSE ENGINE
@@ -1369,7 +1372,9 @@ start_vals = []
 inj_totals = {}
 match_examples = {}
 for _, r in g.iterrows():
-    opp = opp_map.get(str(TRADED.get(r["player_id"], {}).get("to", r["team"])), "")
+    _tm_cur = str(TRADED.get(r["player_id"], {}).get("to", r["team"]))
+    opp = opp_map.get(_tm_cur, "")
+    home = home_map.get(_tm_cur)   # True/False from the real NFL schedule, None if unknown
     if not opp and week_has_games:
         opp = "BYE"   # next week's schedule exists and this team is not on it
     madj, ex = matchup_adjustment(r, opp)
@@ -1398,10 +1403,10 @@ for _, r in g.iterrows():
     if r["player_id"] in PLAYED_ROWS:
         start = 0.0          # his game is already played this week
     inj_totals[r["player_id"]] = inj_total
-    start_vals.append((start, madj, trend_adj, opp))
+    start_vals.append((start, madj, trend_adj, opp, home))
     match_examples[r["player_id"]] = ex
 
-g[["start_rating", "matchup_adj", "trend_adj", "opponent"]] = pd.DataFrame(start_vals, index=g.index)
+g[["start_rating", "matchup_adj", "trend_adj", "opponent", "home"]] = pd.DataFrame(start_vals, index=g.index)
 def _rank_starts():
     # Players on a bye have no Week rating, so they must not take a spot ahead of anyone who plays.
     _ok = ~g["opponent"].astype(str).eq("BYE")
@@ -1852,6 +1857,7 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
             for pid_, r_ in _qbp.iterrows():
                 x_ = _qrow(pid_, r_["name"], r_["team"])
                 x_["opp"] = r_["opp"]
+                x_["home"] = home_map.get(str(r_["team"]))
                 x_["sub"] = bool(r_["sub"])
                 x_["proj"] = {"pts": round(float(r_["proj"]), 1), "lo": round(float(r_["floor"]), 1), "hi": round(float(r_["ceil"]), 1),
                               "pyd": round(float(r_["p_passing_yards"])), "ptd": round(float(r_["p_passing_tds"]), 2), "int": round(float(r_["p_passing_interceptions"]), 2),
@@ -1882,7 +1888,7 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
                     continue
                 x_ = _qrow(pid_, q_["name"], q_["team"])
                 _ib_ = inj_by_pid.get(pid_)
-                x_.update({"opp": q_["opp"], "sub": False, "proj": None, "inj": dict(_ib_) if _ib_ else None, "played": q_})
+                x_.update({"opp": q_["opp"], "home": home_map.get(str(q_["team"])), "sub": False, "proj": None, "inj": dict(_ib_) if _ib_ else None, "played": q_})
                 x_["inj_why"] = inj_why_clean(pid_)
                 if x_.get("mania") is not None:
                     q_["grade"] = _qgrade(q_["ppr"])
@@ -1899,7 +1905,7 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
                 _tm_ = QB_MOVES_B.get(pid_, _tm_)
                 x_ = _qrow(pid_, str(_nmq.loc[pid_, _dnq]), _tm_)
                 _ib_ = inj_by_pid.get(pid_)
-                x_.update({"opp": str(dict(opp_map).get(_tm_, "BYE")), "sub": False, "proj": None, "inj": dict(_ib_) if _ib_ else None, "played": PLAYED_QB.get(pid_)})
+                x_.update({"opp": str(dict(opp_map).get(_tm_, "BYE")), "home": home_map.get(_tm_), "sub": False, "proj": None, "inj": dict(_ib_) if _ib_ else None, "played": PLAYED_QB.get(pid_)})
                 x_["inj_why"] = inj_why_clean(pid_)
                 QBS.append(x_)
             _qr = sorted([q_["mania"] for q_ in QBS if q_.get("mania") is not None and q_.get("qual")], reverse=True)
@@ -2567,6 +2573,7 @@ for _, r in g.sort_values("mania", ascending=False).iterrows():
         "start_rank": int(r["start_overall_rank"]),
         "start_pos_rank": int(r["start_pos_rank"]),
         "opp": str(r["opponent"]) if r["opponent"] else "TBD",
+        "home": (bool(r["home"]) if r["home"] is not None and pd.notna(r["home"]) else None),
         "headshot": headshot_map.get(r["player_id"], ""),
         "born": (birth_map.get(r["player_id"]) or (_live_json("births.json") or {}).get(r["player_id"]) or ""),
         "matchup_adj": round(float(r["matchup_adj"]), 1),
@@ -3599,6 +3606,8 @@ html body{background:var(--bg)!important;font-optical-sizing:auto;-webkit-font-s
 .muHd{display:flex;justify-content:space-between;align-items:center;gap:14px}
 .muK{font-size:11px;font-weight:800;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
 .muOpp{font-size:30px;font-weight:800;letter-spacing:-.045em;line-height:1.05;margin-top:2px}
+.haTag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:4px}
+.haTag.home{background:#eaf1fe;color:#1d4ed8}.haTag.away{background:#eef1f6;color:#3f4a5c}
 .muBoost{text-align:center;min-width:96px;padding:10px 14px;border-radius:16px;background:#f6f8fb;box-shadow:inset 0 0 0 1px rgba(20,35,70,.07)}
 .muBoost b{display:block;font-size:34px;letter-spacing:-.05em;line-height:1}.muBoost span{font-size:11px;font-weight:700;color:var(--muted)}
 .muBoost.good b{color:var(--green)}.muBoost.bad b{color:#cc3340}.muBoost.mid b{color:#6a7482}
@@ -5070,7 +5079,7 @@ html.faOpen .view{visibility:hidden!important}
 .fa2 .mh.R{flex-direction:row-reverse;text-align:right}
 .fa2 .mh .thumb{width:38px;height:38px;flex:none}
 .fa2 .mh .nm{flex:1}.fa2 .mh .nm b{font-size:12.5px;letter-spacing:-.1px}.fa2 .mh .nm small{font-size:11px}
-.fa2 .mh .pt{font-weight:850;font-size:16px;min-width:40px;text-align:center;border-radius:9px;padding:5px 0;flex:none}.fa2 .mh .pt.w{background:#e3f6ea;color:#12804a}
+.fa2 .mh .pt{font-weight:850;font-size:16px;min-width:40px;text-align:center;border-radius:9px;padding:5px 0;flex:none}.fa2 .mh .pt.w{box-shadow:0 0 0 1.5px #2563eb inset}
 .fa2 .mh .bar{display:none}
 .fa2 .mh.sw{background:#e8f0ff}.fa2 .mh.el{background:#effaf3}
 .fa2 .mh.emp .nm small{color:#9aa7be}
@@ -6192,7 +6201,7 @@ function vgNote(p,q){let v=q.vg;if(!v||!v.c)return '';let L={rec:['catches',1,.7
  d=v.c.map(c=>{let l=L[c[0]];return l?{t:l[0],m:c[1],v:c[2],pts:Math.abs((c[2]-c[1])*l[1]),big:Math.abs(c[2]-c[1])>=l[2],f:c[0]==='td'||c[0]==='ptd'?2:0}:null}).filter(x=>x&&x.big).sort((a,b)=>b.pts-a.pts).slice(0,2),
  why=d.length?d.map(x=>`${x.t} ${x.v.toFixed(x.f)} on the sportsbooks vs ${x.m.toFixed(x.f)} from usage`).join('; '):'in line with the sportsbooks';
  return `<div class="projNote vgn"><b>Vegas lines included.</b> From usage alone: ${v.pre.toFixed(1)}. Sportsbook lines imply ${v.v.toFixed(1)}. Blended: <b>${q.pts.toFixed(1)}</b>. ${d.length?'Biggest gaps: ':'Right now he is '}${why}.</div>`}
-function projBox(p,q,line,title){let top=Math.max(q.hi*1.06,20),L=q.lo/top*100,W=(q.hi-q.lo)/top*100,M=q.pts/top*100,av=p.inj?p.inj.avail:1,risk=av<1&&p.pos!=='QB'?`<div class="projNote">${p.inj.label}: about ${Math.round(av*100)}% to play. Weighed for injury risk: <b>${(q.pts*av).toFixed(1)}</b>.</div>`:'',fx=(k,l)=>{let v=q.fx[k];return `<div class="pfx"><b class="${v>0.4?'good':v<-0.4?'bad':'muted'}">${Math.abs(v)<0.05?'0.0':sg(v)}</b><span>${l}</span></div>`};let dt=null;try{dt=typeof dvTier==='function'?dvTier(p.opp,p.pos):null}catch(e){}let mu=`<div class="pjMu"><div class="pjT">${tlogo(p.team,'big')}<b>${p.team}</b></div><div class="pjV">VS<small>PPR</small></div><div class="pjT">${tlogo(p.opp,'big')}<b>${p.opp}</b></div></div>`+(dt?`<div class="pjTier ${dt.cls}">${dt.cls==='g'?'Easy':dt.cls==='r'?'Tough':'Average'} matchup \u2022 ${p.opp} is #${dt.rk} in points allowed to ${p.pos}s</div>`:'');return `<div class="panel projBox"><div class="ph">${title}</div>${mu}<div class="projTop"><div class="projNum">${q.pts.toFixed(1)}</div><div class="projTxt"><b>projected points</b><span>${line}</span></div></div><div class="projBar"><i style="left:${L}%;width:${W}%"></i><u style="left:${M}%"></u></div><div class="projRng"><span>Floor ${q.lo.toFixed(1)}</span><span>4 of 5 games land here</span><span>Ceiling ${q.hi.toFixed(1)}</span></div>${risk}${q.adj?`<div class="projNote">Our adjustment: <b>${q.adj.pts>0?'+':''}${q.adj.pts}</b> pts. ${trEsc(q.adj.note||'')}</div>`:''}${vgNote(p,q)}<div class="projFx">${fx('script','Game script')}${fx('matchup','Matchup')}${fx('inj','Injuries')}</div><details class="how"><summary>How this is built</summary><div class="explain">Recent and last-season usage, the Vegas spread and total, how this defense treats his position, and the injury report (teammates out${p.pos==='QB'?', receivers out':', QB out'}). The three boxes show how many points each moved it. When sportsbook player lines are posted (Wednesday to Sunday) they are blended in, leaning on them most for new starters and players with few games. PPR scoring only${p.pos==='QB'?'; QBs get 4 per passing TD, 1 per 25 yards, -2 per INT':''}. Tested on past seasons it is about ${p.pos==='QB'?'10':'5'}% closer than a plain season average.</div></details></div>`}
+function projBox(p,q,line,title){let top=Math.max(q.hi*1.06,20),L=q.lo/top*100,W=(q.hi-q.lo)/top*100,M=q.pts/top*100,av=p.inj?p.inj.avail:1,risk=av<1&&p.pos!=='QB'?`<div class="projNote">${p.inj.label}: about ${Math.round(av*100)}% to play. Weighed for injury risk: <b>${(q.pts*av).toFixed(1)}</b>.</div>`:'',fx=(k,l)=>{let v=q.fx[k];return `<div class="pfx"><b class="${v>0.4?'good':v<-0.4?'bad':'muted'}">${Math.abs(v)<0.05?'0.0':sg(v)}</b><span>${l}</span></div>`};let dt=null;try{dt=typeof dvTier==='function'?dvTier(p.opp,p.pos):null}catch(e){}let mu=`<div class="pjMu"><div class="pjT">${tlogo(p.team,'big')}<b>${p.team}</b></div><div class="pjV">${p.home===false?'AT':'VS'}<small>PPR</small></div><div class="pjT">${tlogo(p.opp,'big')}<b>${p.opp}</b></div></div>`+(dt?`<div class="pjTier ${dt.cls}">${dt.cls==='g'?'Easy':dt.cls==='r'?'Tough':'Average'} matchup \u2022 ${p.opp} is #${dt.rk} in points allowed to ${p.pos}s</div>`:'');return `<div class="panel projBox"><div class="ph">${title}</div>${mu}<div class="projTop"><div class="projNum">${q.pts.toFixed(1)}</div><div class="projTxt"><b>projected points</b><span>${line}</span></div></div><div class="projBar"><i style="left:${L}%;width:${W}%"></i><u style="left:${M}%"></u></div><div class="projRng"><span>Floor ${q.lo.toFixed(1)}</span><span>4 of 5 games land here</span><span>Ceiling ${q.hi.toFixed(1)}</span></div>${risk}${q.adj?`<div class="projNote">Our adjustment: <b>${q.adj.pts>0?'+':''}${q.adj.pts}</b> pts. ${trEsc(q.adj.note||'')}</div>`:''}${vgNote(p,q)}<div class="projFx">${fx('script','Game script')}${fx('matchup','Matchup')}${fx('inj','Injuries')}</div><details class="how"><summary>How this is built</summary><div class="explain">Recent and last-season usage, the Vegas spread and total, how this defense treats his position, and the injury report (teammates out${p.pos==='QB'?', receivers out':', QB out'}). The three boxes show how many points each moved it. When sportsbook player lines are posted (Wednesday to Sunday) they are blended in, leaning on them most for new starters and players with few games. PPR scoring only${p.pos==='QB'?'; QBs get 4 per passing TD, 1 per 25 yards, -2 per INT':''}. Tested on past seasons it is about ${p.pos==='QB'?'10':'5'}% closer than a plain season average.</div></details></div>`}
 function projHTML(p){let q=p.proj;if(!q||p.out||p.played||p.opp==='BYE')return '';return projBox(p,q,`${p.pos==='QB'?'':(p.pos==='RB'||q.car>=1?`<b>Rushing</b> ${q.car} carries, <b>${Math.round(q.ruy)} yds</b> • `:'')+`<b>Receiving</b> ${q.tgt} targets, ${q.rec.toFixed(1)} catches, <b>${Math.round(q.ryd)} yds</b> • `}${q.td.toFixed(2)} TD`,'Week '+META.next_week+' projection')}
 function qbHTML(p){let out='';if(p.played){let q=p.played,d=p.proj?q.ppr-p.proj.pts:null;out+=`<div class="injBox playedBox qbCard"><div class="injHd">\u2713 Final \u2022 Week ${q.wk}</div><div class="injRow ${d==null||d>=0?'up':'o'}"><b>${resTxt(q)}</b> vs ${q.opp} \u2022 scored <b>${q.ppr}</b> PPR${d!=null?` (projected ${p.proj.pts.toFixed(1)}, ${d>=0?'+':''}${d.toFixed(1)})`:''}</div><div class="injRow q">${q.comp}/${q.att}, ${q.pyd} yds, ${q.ptd} TD, ${q.int} INT${q.ruy?', '+q.ruy+' rush yds':''}${q.rtd?', '+q.rtd+' rush TD':''}</div></div>`}let q=p.proj;if(!q)return out+injHTML(p);if(!p.played)out+=projBox(p,q,`${q.pyd} pass yds, ${q.ptd.toFixed(1)} pass TD, ${q.int.toFixed(1)} INT \u2022 ${q.ruy} rush yds`,'Week '+META.next_week+' projection');return out+(p.sub?'<div class="projNote">Starter is out, so this is the backup (starter\'s volume, a little lower).</div>':'')+injHTML(p)}
 function pv(p){return p.out?-1:p.played?p.played.ppr:p.proj?p.proj.pts:-2}
@@ -6460,8 +6469,9 @@ function matchupHTML(p,c){let m=c?c.match:{adj:p.matchup_adj,list:p.similar.slic
  if(p.opp==='TBD'||!p.opp)return `<div class="muHd"><div><div class="muK">Week ${wk} matchup</div><div class="muOpp">To be decided</div></div></div><div class="matchWhy">His opponent is not set yet.</div>`;
  let rows=defenseVs(p.pos).slice().sort((a,b)=>b.pg-a.pg),ix=rows.findIndex(x=>x.team===p.opp),d=ix>=0?rows[ix]:null,
  v=adj>=1?['Good matchup','good']:adj<=-1?['Tough matchup','bad']:['Neutral matchup','mid'],diff=avgN?(avgA/avgN-1)*100:0,
+ haTag=p.home===true?'<span class="haTag home">HOME</span>':p.home===false?'<span class="haTag away">AWAY</span>':'',
  why=!n?`Not enough games against ${p.opp} yet, so the boost stays close to 0 for now.`:`Players with a role like his scored <b>${fmt(avgA)}</b> PPR a game against ${p.opp}, versus <b>${fmt(avgN)}</b> in their usual games (${diff>=0?'+':''}${Math.round(diff)}%). That moves his Week ${wk} Rating by <b>${sg}${fmt(adj)}</b>.${v[1]==='mid'?' It is a small sample this early, so it counts for little.':''}`;
- return `<div class="muHd"><div><div class="muK">Week ${wk} matchup</div><div class="muOpp">vs ${p.opp}</div></div><div class="muBoost ${v[1]}"><b>${sg}${fmt(adj)}</b><span>Rating boost</span></div></div><span class="muVerdict ${v[1]}">${v[0]}</span><div class="muFacts"><div><b>${d?fmt(d.pg):'—'}</b><span>PPR a game ${p.opp} allows to ${p.pos}s</span><em class="${d?(ix<8?'good':ix>=rows.length-8?'bad':'muted'):'muted'}">${d?ord(ix+1)+' most of '+rows.length:'No games yet'}</em></div><div><b>${n?fmt(avgN):'—'}</b><span>Similar players, usual PPR a game</span></div><div><b class="${!n?'':diff>=0?'good':'bad'}">${n?fmt(avgA):'—'}</b><span>Same players against ${p.opp}</span></div></div><div class="matchWhy">${why}</div><details class="muDet"><summary>See the similar players</summary><div class="tablewrap"><table class="matchTable"><thead><tr><th>Similar player</th><th>Usual PPR/G</th><th>Vs ${p.opp}</th></tr></thead><tbody>${L.map(x=>`<tr><td><span data-open="${x.id||''}">${x.name}</span></td><td>${x.normal}</td><td>${x.actual}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Not enough matchup evidence yet.</td></tr>'}</tbody></table></div></details>`}
+ return `<div class="muHd"><div><div class="muK">Week ${wk} matchup</div><div class="muOpp">${p.home===false?'at':'vs'} ${p.opp}${haTag}</div></div><div class="muBoost ${v[1]}"><b>${sg}${fmt(adj)}</b><span>Rating boost</span></div></div><span class="muVerdict ${v[1]}">${v[0]}</span><div class="muFacts"><div><b>${d?fmt(d.pg):'—'}</b><span>PPR a game ${p.opp} allows to ${p.pos}s</span><em class="${d?(ix<8?'good':ix>=rows.length-8?'bad':'muted'):'muted'}">${d?ord(ix+1)+' most of '+rows.length:'No games yet'}</em></div><div><b>${n?fmt(avgN):'—'}</b><span>Similar players, usual PPR a game</span></div><div><b class="${!n?'':diff>=0?'good':'bad'}">${n?fmt(avgA):'—'}</b><span>Same players against ${p.opp}</span></div></div><div class="matchWhy">${why}</div><details class="muDet"><summary>See the similar players</summary><div class="tablewrap"><table class="matchTable"><thead><tr><th>Similar player</th><th>Usual PPR/G</th><th>Vs ${p.opp}</th></tr></thead><tbody>${L.map(x=>`<tr><td><span data-open="${x.id||''}">${x.name}</span></td><td>${x.normal}</td><td>${x.actual}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Not enough matchup evidence yet.</td></tr>'}</tbody></table></div></details>`}
 const HELP={
 'Fantasy Production':'How many fantasy points and total yards he is actually producing, compared with players at his position.',
 'Target Volume':'How often he is targeted: targets per game, receptions and his share of the team targets.',
@@ -9143,7 +9153,7 @@ function matchHTML(){var ts=teams(),i=cur();if(!ts[i])return '<p class="note">Im
  h+='<div class="sec"><span>Starters</span></div><div class="card">';
  for(var k=0;k<n;k++){var xa=LA.st[k],xb=LB.st[k];h+='<div class="mu">'+half(xa&&xa.v,xa?xa.ppg:0,i,k,'L',xb?xb.ppg:0,mx)+'<div class="ms">'+mpill((xa||xb).slot)+'</div>'+half(xb&&xb.v,xb?xb.ppg:0,o,k,'R',xa?xa.ppg:0,mx)+'</div>'}
  if(kdOn()){var TA=kdTeam(ids(i),W()),TB=kdTeam(ids(o),W());[['K','kon','k','kp'],['D/ST','don','d','dp']].forEach(function(r){if(!TA[r[1]])return;h+='<div class="mu">'+kdHalf(TA[r[2]],TA[r[3]],TB[r[3]],'L',r[0])+'<div class="ms">'+mpill(r[0])+'</div>'+kdHalf(TB[r[2]],TB[r[3]],TA[r[3]],'R',r[0])+'</div>'})}
- h+='<div class="mu tt"><div class="mh L" style="cursor:default"><span class="pt w" style="font-size:16px;min-width:64px;'+(a>=b?'':'background:#f1f3f7;color:#0b1830')+'">'+f1(a)+'</span></div><div class="ms"><i style="background:#0b1830;color:#fff;width:30px;font-size:10px">TOT</i></div><div class="mh R" style="cursor:default"><span class="pt w" style="font-size:16px;min-width:64px;'+(b>a?'':'background:#f1f3f7;color:#0b1830')+'">'+f1(b)+'</span></div></div></div>';
+ h+='<div class="mu tt"><div class="mh L" style="cursor:default"><span class="pt" style="font-size:16px;min-width:64px;'+(a>=b?'background:#eaf1fe;color:#1d4ed8':'background:#f1f3f7;color:#0b1830')+'">'+f1(a)+'</span></div><div class="ms"><i style="background:#0b1830;color:#fff;width:30px;font-size:10px">TOT</i></div><div class="mh R" style="cursor:default"><span class="pt" style="font-size:16px;min-width:64px;'+(b>a?'background:#eaf1fe;color:#1d4ed8':'background:#f1f3f7;color:#0b1830')+'">'+f1(b)+'</span></div></div></div>';
  var nb=Math.max(LA.bench.length,LB.bench.length);
  if(nb){h+='<div class="sec"><span>Bench</span></div><div class="card">'+ADDROW;for(var k=0;k<nb;k++){var va=LA.bench[k],vb=LB.bench[k];h+='<div class="mu">'+half(va,va?(pj(va)||0):0,i,-1,'L',vb?(pj(vb)||0):0,mx)+'<div class="ms">'+mpill('BE')+'</div>'+half(vb,vb?(pj(vb)||0):0,o,-1,'R',va?(pj(va)||0):0,mx)+'</div>'}h+='</div>'}
  h+='<p class="note">You pick the opponent because a league import does not include the schedule. Tap any player to sub or open his profile.</p>';return h}
@@ -9604,7 +9614,8 @@ function matchupHTML(p,c){var m=c?c.match:{adj:p.matchup_adj,list:(p.similar||[]
  v=adj>=1?['Good matchup','good']:adj<=-1?['Tough matchup','bad']:['Neutral matchup','mid'],diff=avgN?(avgA/avgN-1)*100:0,
  why=!n?'Not enough games against '+p.opp+' yet, so the boost stays close to 0 for now.':'Players with a role like his scored <b>'+fmt(avgA)+'</b> PPR a game against '+p.opp+', versus <b>'+fmt(avgN)+'</b> in their usual games ('+(diff>=0?'+':'')+Math.round(diff)+'%). That moves his Week '+wk+' Rating by <b>'+sg+fmt(adj)+'</b>.'+(v[1]==='mid'?' It is a small sample this early, so it counts for little.':'');
  var t=dvTier(p.opp,p.pos),cls=t?t.cls:'y',pos=t?Math.round(((t.n-t.rk)/Math.max(1,t.n-1))*100):50;
- return '<div class="mu2"><div class="mu2Top"><div class="mu2Id">'+tlogo(p.opp,'lg')+'<div><div class="muK">Week '+wk+' matchup</div><div class="muOpp">vs '+p.opp+'</div></div></div><div class="muBoost '+v[1]+'"><b>'+sg+fmt(adj)+'</b><span>Rating boost</span></div></div>'
+ var haTag=p.home===true?'<span class="haTag home">HOME</span>':p.home===false?'<span class="haTag away">AWAY</span>':'';
+ return '<div class="mu2"><div class="mu2Top"><div class="mu2Id">'+tlogo(p.opp,'lg')+'<div><div class="muK">Week '+wk+' matchup</div><div class="muOpp">'+(p.home===false?'at':'vs')+' '+p.opp+haTag+'</div></div></div><div class="muBoost '+v[1]+'"><b>'+sg+fmt(adj)+'</b><span>Rating boost</span></div></div>'
  +'<div class="mu2Row"><span class="muVerdict '+v[1]+'">'+v[0]+'</span>'+(t?'<span class="oppC '+cls+'">'+ord(t.rk)+' easiest of '+t.n+' defenses for '+p.pos+'s</span>':'')+'</div>'
  +(t?'<div class="mu2Bar"><i class="'+cls+'" style="left:'+pos+'%"></i><span>Tough</span><span>Easy</span></div>':'')
  +'<div class="muFacts"><div><b>'+(d?fmt(d.pg):'—')+'</b><span>PPR a game '+p.opp+' allows to '+p.pos+'s</span></div><div><b>'+(n?fmt(avgN):'—')+'</b><span>Similar players, usual PPR a game</span></div><div><b class="'+(!n?'':diff>=0?'good':'bad')+'">'+(n?fmt(avgA):'—')+'</b><span>Same players against '+p.opp+'</span></div></div><div class="matchWhy">'+why+'</div></div>'}
