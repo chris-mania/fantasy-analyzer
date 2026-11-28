@@ -9117,9 +9117,25 @@ function half(v,ppg,i,k,side,other,slotMax){var cm=cls(i,v?v.p.id:'',k);
  if(!v)return '<div class="mh '+side+' emp'+cm+'" data-t="'+i+'" data-pid="" data-k="'+k+'"><div class="nm"><small>Empty</small></div></div>';
  var p=v.p,win=ppg>other;return '<div class="mh '+side+cm+'" data-t="'+i+'" data-pid="'+p.id+'" data-k="'+k+'">'+thumb(p)+'<div class="nm"><b>'+trEsc(shortN(p.name))+'</b><small>'+sub(v,i,false)+(FA.mania&&p.mania!=null?' &middot; <b class="mp">'+Math.round(p.mania)+'</b>':'')+'</small></div><span class="pt'+(win?' w':'')+(fin(v)?' fin':'')+'">'+f1(ppg)+'</span><u class="bar" style="width:'+Math.min(100,Math.round(ppg/slotMax*100))+'%"></u></div>'}
 function opBar(i,o,ts){return '<div class="opBar"><span>Playing against</span><label class="opB"><select class="opSel" aria-label="Choose opponent">'+ts.map(function(t,k){return k===i?'':'<option value="'+k+'"'+(k===o?' selected':'')+'>'+trEsc(t.n)+(t.rec?' ('+trEsc(t.rec)+')':'')+'</option>'}).join('')+'</select><b>'+trEsc(ts[o].n)+'</b><i>&#9662;</i></label></div>'}
+/* Win chance math: each not-yet-final starter contributes his own VARIANCE to his team's total, and a
+   team's spread is the SQUARE ROOT of that sum -- never a straight sum of each player's own spread.
+   (This is the well-known bug in ESPN's own win%: they add standard deviations directly, which overstates
+   a team's real spread by roughly sqrt(however many guys are left to play) -- miscalibrated both ways,
+   too unsure before kickoff, then overconfident late as that inflated spread melts away too fast.) Each
+   player's own floor/ceiling (the same 20th-80th percentile band shown elsewhere in the app) gives his
+   own variance: half of (ceiling - floor) is roughly 0.84 standard deviations at that percentile width,
+   so squaring (half-width/0.84) and summing across not-yet-final starters gives the team's true variance.
+   Combining both teams' spreads into one margin spread is already sqrt(varA+varB) with no extra /2 --
+   dividing by 2 there is a second, separate mistake some have found in ESPN's own formula; not repeated
+   here. */
+ var pVar=function(v){if(!v||fin(v))return 0;var pr=v.p&&v.p.proj;if(!pr||pr.lo==null||pr.hi==null||pr.pts==null)return 0;var half=((pr.hi-pr.pts)+(pr.pts-pr.lo))/2/.8416;return half>0?half*half:0};
+ var kdVar=function(i){if(!kdOn())return 0;var T=kdTeam(ids(i),W()),s=0;[T.k,T.d].forEach(function(r){if(!r||kdFin(r,W())!=null)return;var pts=r.wk!=null?r.wk:r.own;if(r.lo==null||r.hi==null||pts==null)return;var half=((r.hi-pts)+(pts-r.lo))/2/.8416;s+=half*half});return s};
 function matchHTML(){var ts=teams(),i=cur();if(!ts[i])return '<p class="note">Import your league to use this view.</p>';
  if(FA.opp==null||FA.opp===i||!ts[FA.opp])FA.opp=ts.findIndex(function(_,k){return k!==i});var o=FA.opp;
- var A=ts[i],B=ts[o],LA=lineup(i,W()),LB=lineup(o,W()),a=LA.tot+kdSum(i),b=LB.tot+kdSum(o),ua=LA.st.reduce(function(q,x){return q+(x&&x.v&&!fin(x.v)?(x.ppg||0):(x&&!x.v?0:0))},0),ub=LB.st.reduce(function(q,x){return q+(x&&x.v&&!fin(x.v)?(x.ppg||0):0)},0),sd=.125*Math.sqrt(ua*ua+ub*ub),pA=sd<.01?(a>b?100:a<b?0:50):Math.max(1,Math.min(99,Math.round(50*(1+erf((a-b)/(sd*Math.SQRT2))))));
+ var A=ts[i],B=ts[o],LA=lineup(i,W()),LB=lineup(o,W()),a=LA.tot+kdSum(i),b=LB.tot+kdSum(o),
+  varA=LA.st.reduce(function(s,x){return s+pVar(x&&x.v)},0)+kdVar(i),
+  varB=LB.st.reduce(function(s,x){return s+pVar(x&&x.v)},0)+kdVar(o),
+  sd=Math.sqrt(varA+varB),pA=sd<.01?(a>b?100:a<b?0:50):Math.max(1,Math.min(99,Math.round(50*(1+erf((a-b)/(sd*Math.SQRT2))))));
  var h=swb(i)+(FA.sel&&FA.sel.t===o?swb(o):'');
  h+='<div class="sc"><div class="sb"><div class="tm'+(a>=b?' lead':'')+'"><div class="av">'+ini(A.n)+'</div><b>'+trEsc(A.n)+'</b><small>'+rec(A)+'</small><span class="sco">'+f1(a)+'</span><span class="pl">PROJECTED</span></div><div class="vsx">VS</div><div class="tm r'+(b>a?' lead':'')+'"><div class="av">'+ini(B.n)+'</div><label class="opw"><select class="opSel">'+ts.map(function(t,k){return k===i?'':'<option value="'+k+'"'+(k===o?' selected':'')+'>'+trEsc(t.n)+'</option>'}).join('')+'</select></label><small>'+rec(B)+'</small><span class="sco">'+f1(b)+'</span><span class="pl">PROJECTED</span></div></div>'+
   '<div class="wc"><div class="lb"><span>'+pA+'%</span><span>WIN CHANCE</span><span>'+(100-pA)+'%</span></div><div class="bar"><i style="width:'+pA+'%"></i><u style="width:'+(100-pA)+'%"></u><s style="left:'+pA+'%"></s></div></div></div>'+opBar(i,o,ts)+toolbar();
