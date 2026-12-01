@@ -4850,6 +4850,7 @@ tr.pjFlash td,.rcard.pjFlash{animation:pjF 2.6s ease-out}@keyframes pjF{0%,55%{b
 .tsBr{font-weight:900;font-size:16px;letter-spacing:.01em;text-transform:uppercase;color:#12151a}.tsBr i{font-style:italic;color:#2f6bff}
 .tsCols{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:8px;align-items:start}
 .tsH{text-align:center;font-size:13px;font-weight:900;color:#12151a;margin-bottom:10px;padding-bottom:7px;border-bottom:3px solid #2f6bff;text-transform:uppercase;letter-spacing:.03em}
+.tsCols.s-card .tsH,.tsCols.s-photo .tsH{grid-column:1/-1}
 .tsMid{align-self:center;text-align:center;font-size:16px;color:#c3cddd;margin-top:30px}
 .tsSd{display:flex;flex-direction:column;gap:10px}
 .tsP2{display:flex;flex-direction:column;align-items:center;text-align:center;background:#f7f9fc;border:1px solid #e3e8f0;border-radius:10px;padding:12px 8px 10px;position:relative}
