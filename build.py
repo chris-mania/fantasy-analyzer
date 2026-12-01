@@ -4857,7 +4857,7 @@ tr.pjFlash td,.rcard.pjFlash{animation:pjF 2.6s ease-out}@keyframes pjF{0%,55%{b
 .tsSt{display:flex;flex-direction:column;align-items:center;min-width:0;flex:0 1 auto;padding:0 2px}.tsSt b{font-size:19px;font-weight:900;line-height:1.1}.tsSt small{font-size:9.5px;font-weight:700;color:#6b7891;margin-top:3px;line-height:1.15;text-align:center}
 .tsStr.n1 .tsSt b{font-size:24px}.tsStr.n1 .tsSt small{font-size:10.5px}.tsStr.n2 .tsSt{flex:1}.tsStr.n3 .tsSt{flex:1}.tsStr.n3 .tsSt b{font-size:17px}
 .tsSl{font-style:normal;color:#c3cddd;font-size:20px;font-weight:300;line-height:1.05}
-.tsVd{margin:16px 4px 0;text-align:center;padding:11px;border-radius:14px;font-weight:900;font-size:17px;background:#eef2f8;color:#3b475c}.tsVd.me,.tsVd.you{background:#e5f6ec;color:#16803f}
+.tsVd{margin:16px 4px 0;text-align:center;padding:11px;border-radius:14px;font-weight:900;font-size:17px;background:#eef2f8;color:#3b475c}.tsVd.win{background:#e5f6ec;color:#16803f}.tsVd.lose{background:#fdecec;color:#b3271f}
 .tsLg{margin:12px 6px 0;text-align:center;font-size:11px;line-height:1.5;color:#6b7891;font-weight:500}.tsLg b{color:#3b475c}
 .tsFt{text-align:center;margin-top:12px;font-size:11px;font-weight:700;color:#a3aec2}
 .tshW{max-width:480px}@media(min-width:900px){.tshW{max-width:640px}}
@@ -8897,7 +8897,7 @@ function trShotInner(){let ids=TR.my,M=trShotModel(),T=trTeamGrade(ids),A0=trArc
  kdRows=kd&&!(!wk&&mania)?(function(){let T2=kdTeam(TR.my,wk?w:'ppg'),o='';[['K','Kicker',T2.k,T2.kp,T2.kon,'k'],['DEF','Defense',T2.d,T2.dp,T2.don,'d']].forEach(x=>{if(!x[4])return;o+=`<div class="shR kd"><span class="shS">${x[0]}</span><span class="shI">${x[5]==='k'?ICO.k:ICO.d}</span><span class="shN"><b>${x[2]?trEsc(x[2].name):x[1]}</b><small>${x[2]?x[2].team:'league average'}</small></span><span class="shP">${f1(x[3])}</span></div>`});return o})():'',
  dl=M.delta,bg=wk?'Week '+w:'Full season',
  side=`<div class="shSide"><div class="shBox"><small>Avg Mania, starters</small><b>${f1(M.avgM)}</b><span>League avg ${f1(lgM)}</span>${M.avgM!=null&&lgM!=null?`<em class="${M.avgM>=lgM?'up':'dn'}">${M.avgM>=lgM?'+':'-'}${Math.abs(M.avgM-lgM).toFixed(1)}</em>`:''}</div><div class="shBox"><small>Best players</small>${M.best.map(v=>`<div class="shMini"><span>${trAb(v.p.name)}</span><b>${f1(v.p.mania)}</b></div>`).join('')}</div><div class="shBox"><small>Top bench</small>${M.bench.map(v=>`<div class="shMini"><span>${trAb(v.p.name)}</span><b>${f1(v.p.mania)}</b></div>`).join('')||'<span class="shNone">No bench</span>'}</div></div>`;
- return `${ctl}<div class="shCard"><div class="shTop"><div class="shBrand">FANTASY MANIA</div><div class="shWk">${bg}</div></div><div class="shTeam"><b>${trEsc(TR.tname||'My team')}</b>${TRSH.noType?'':`<i>${A0[0]}</i>`}</div><div class="shHero"><div class="shBigW"><b>${f1(M.big)}</b><span>${M.cap}</span></div>${dl!=null?`<em class="shD ${dl>=0?'up':'dn'}">${dl>=0?'+':'-'}${Math.abs(dl).toFixed(1)}<small>${M.dTxt}</small></em>`:''}</div><div class="shGrid"><div class="shList">${rows}${kdRows}</div>${side}</div><div class="shFoot"><span>${TR.n}-team league</span><span>fantasymania.pages.dev</span></div></div>`}
+ return `${ctl}<div class="shCard"><div class="shTop"><div class="shBrand">FANTASY MANIA</div><div class="shWk">${bg}</div></div><div class="shTeam"><b>${trEsc(TR.tname||'My team')}</b>${TRSH.noType?'':`<i>${A0[0]}</i>`}</div><div class="shHero"><div class="shBigW"><b>${f1(M.big)}</b><span>${M.cap}</span></div>${dl!=null?`<em class="shD ${dl>=0?'up':'dn'}">${dl>=0?'+':'-'}${Math.abs(dl).toFixed(1)}<small>${M.dTxt}</small></em>`:''}</div><div class="shGrid"><div class="shList">${rows}${kdRows}</div>${side}</div><div class="shFoot"><span>${TR.n}-team league</span><span>fantasymania.org</span></div></div>`}
 function trShotOpen(){document.querySelectorAll('.trShot').forEach(x=>x.remove());let el=document.createElement('div');el.className='trShot';el.innerHTML='<div class="shWrap"></div>';document.body.appendChild(el);document.body.classList.add('shotOpen');let box=el.firstChild;
  const cl=()=>{el.remove();document.body.classList.remove('shotOpen');document.removeEventListener('keydown',kf)},kf=e=>{if(e.key==='Escape')cl()};document.addEventListener('keydown',kf);
  const draw=()=>{box.innerHTML=trShotInner();el.classList.toggle('hideC',TRSH.hide);
@@ -9581,18 +9581,31 @@ function tshSides(){if(TR.mode!=='full')return {give:TR.give.slice(),get:TR.get.
  if(TR.solo)return {give:TR.send.my.filter(function(i){return TR.my.includes(i)&&V[i]}),get:TR.inc.filter(function(i){return V[i]&&!TR.my.includes(i)}),full:true,solo:true};
  return {give:TR.send.my.filter(function(i){return TR.my.includes(i)&&V[i]}),get:TR.send.their.filter(function(i){return TR.their.includes(i)&&V[i]}),full:true,solo:false}}
 function tshVerdict(){var S=tshSides();if(!S.give.length||!S.get.length)return null;
- if(!S.full){var G=trSide(S.give,S.get.length),R=trSide(S.get,S.give.length);var a=R.tot,b=G.tot,gap=(a-b)/Math.max(a,b,1),ag=Math.abs(gap),who=gap>0?'me':'you';
-  return {t:ag<.05?'Even trade':ag<.12?'Slight edge to '+who:ag<.25?'Edge to '+who:'Big edge to '+who,c:ag<.05?'':gap>0?'me':'you',sub:''}}
+ if(!S.full){var G=trSide(S.give,S.get.length),R=trSide(S.get,S.give.length);var a=R.tot,b=G.tot,gap=(a-b)/Math.max(a,b,1),ag=Math.abs(gap),
+  /* "me"/"you" read as addressed to whoever is looking at the shared screenshot, so "Edge to
+     you" sounds favorable no matter which way the trade actually leans -- which is exactly
+     the "it always says it favors me" complaint. Name the actual side instead, using the same
+     "I give"/"I get" labels already printed at the top of each column on this card, so the
+     verdict always points at a labeled side instead of an ambiguous pronoun. */
+  who=gap>0?'"I get"':'"I give"';
+  /* the color class used to be "me"/"you", which the CSS styled identically (both green) --
+     so the card always painted itself as good news no matter which side actually won.
+     Use win/lose/even so a real edge to "I give" renders differently from a real edge
+     to "I get". */
+  return {t:ag<.05?'Even trade':ag<.12?'Slight edge to '+who:ag<.25?'Edge to '+who:'Big edge to '+who,c:ag<.05?'even':gap>0?'win':'lose',sub:''}}
  /* full-team: real lineups for both teams, byes and injuries counted */
  var sgn=function(x){return (x>=0?'+':'')+x.toFixed(1)},wN=TR.hz==='now'?.85:.3,sm,st=null;
  var myAfter=TR.my.filter(function(i){return !S.give.includes(i)}).concat(S.get);
  var f=function(b,a){var na=trTVd(b,a,'now'),la=trTVd(b,a,'ros'),pa=trTVd(b,a,'play');return TR.hz==='play'?pa:wN*na+(1-wN)*la};
  sm=f(TR.my,myAfter);
- if(S.solo){return {t:sm>=1.2?'Big upgrade for my team':sm>=.35?'Makes my team better':sm>-.35?'Barely changes my team':sm>-1.2?'Makes my team a bit worse':'Hurts my team',c:sm>=.35?'me':'',sub:'My lineup '+sgn(sm)+' pts/wk'}}
+ if(S.solo){return {t:sm>=1.2?'Big upgrade for my team':sm>=.35?'Makes my team better':sm>-.35?'Barely changes my team':sm>-1.2?'Makes my team a bit worse':'Hurts my team',c:sm>=.35?'win':'',sub:'My lineup '+sgn(sm)+' pts/wk'}}
  var thAfter=TR.their.filter(function(i){return !S.get.includes(i)}).concat(S.give);st=f(TR.their,thAfter);
- var d=sm-st,ag=Math.abs(d),who=d>0?'me':'you',t;
+ /* same "I give"/"I get" fix as the quick-mode verdict above -- this full-team mode's card
+    uses the same literal "I give"/"I get" column labels (see tshInner's side() calls), so
+    "me"/"you" here was exactly as ambiguous as it was there. */
+ var d=sm-st,ag=Math.abs(d),who=d>0?'"I get"':'"I give"',t;
  if(sm>=.35&&st>=.35)t='Helps both teams';else if(Math.abs(sm)<.35&&Math.abs(st)<.35)t='Barely changes either team';else t=ag<.5?'Even trade':ag<1.5?'Slight edge to '+who:ag<3?'Edge to '+who:'Big edge to '+who;
- return {t:t,c:(t==='Helps both teams'||ag<.5)?'':(d>0?'me':'you'),sub:'My lineup '+sgn(sm)+' · Yours '+sgn(st)+' pts/wk'}}
+ return {t:t,c:(t==='Helps both teams'||ag<.5)?'':(d>0?'win':'lose'),sub:'My lineup '+sgn(sm)+' · Yours '+sgn(st)+' pts/wk'}}
 function tshInner(){var w=META.next_week,vd=tshVerdict(),S=TSH.s,V=trCtx().V,SD=tshSides(),
  on=S==='photo'?[]:[TSH.a?'<b>PPG</b> = season average PPR points per game':'',TSH.w?'<b>Proj W'+w+'</b> = projected points this week':'',TSH.m?'<b>Mania</b> = Mania Rating (0-100)':''].filter(Boolean),
  chip=function(k,l,x){return '<button type="button" class="tsB'+((x==null?TSH[k]:x)?' on':'')+'" data-k="'+k+'"'+(k==='s'?' data-v="'+l[0]+'"':'')+'>'+(k==='s'?l[1]:l)+'</button>'},
@@ -9603,7 +9616,7 @@ function tshInner(){var w=META.next_week,vd=tshVerdict(),S=TSH.s,V=trCtx().V,SD=
  side=function(ids,t){return '<div class="tsSd"><div class="tsH">'+t+'</div>'+hdr(t)+ids.map(tshPlayer).join('')+'</div>'},
  G=srt(SD.give),R=srt(SD.get),
  body=S==='list'?'<div class="tsList">'+side(G,'I give')+'<div class="tsMidH">⇅</div>'+side(R,'I get')+'</div>':'<div class="tsCols s-'+S+'">'+side(G,'I give')+'<div class="tsMid">⇄</div>'+side(R,'I get')+'</div>';
- return ctl+'<div class="tsCard"><div class="tsTop"><span class="tsBr">FANTASY MANIA</span><span class="tsTt">Trade proposal</span></div>'+body+(TSH.v&&vd?'<div class="tsVd '+vd.c+'">'+vd.t+(vd.sub?'<small>'+vd.sub+'</small>':'')+'</div>':'')+(on.length?'<div class="tsLg">'+on.join(' · ')+'</div>':'')+'<div class="tsFt">fantasymania.pages.dev</div></div>'}
+ return ctl+'<div class="tsCard"><div class="tsTop"><span class="tsBr">FANTASY MANIA</span><span class="tsTt">Trade proposal</span></div>'+body+(TSH.v&&vd?'<div class="tsVd '+vd.c+'">'+vd.t+(vd.sub?'<small>'+vd.sub+'</small>':'')+'</div>':'')+(on.length?'<div class="tsLg">'+on.join(' · ')+'</div>':'')+'<div class="tsFt">fantasymania.org</div></div>'}
 function tshEdit(el,id,redraw){var p=byId(id);if(!p||!p.logs||!p.logs.length)return;var o=TSH.ov[id]||(TSH.ov[id]={sel:p.logs.map(function(_,i){return i}),note:''});
  el.querySelectorAll('.tsEd').forEach(function(x){x.remove()});var d=document.createElement('div');d.className='tsEd';
  var FL=function(){return (p.flags||[]).filter(function(f){return f.btn&&f.use})};
