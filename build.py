@@ -10105,6 +10105,37 @@ function sleeperModal(re){var m=modal('<b>Add your Sleeper league</b><p>Type you
    L.innerHTML=r.ls.map(function(l,i){return '<button type="button" class="lgPk" data-i="'+i+'"><b>'+esc(l.name)+'</b><small>'+esc(l.total_rosters)+' teams</small></button>'}).join('');
    L.querySelectorAll('.lgPk').forEach(function(b){b.onclick=function(){loadLeague(m,r.us,r.ls[+b.dataset.i])}})})
   .catch(function(e){fail(String(e&&e.message)==='nouser'||String(e&&e.message)==='404'?'We could not find that username. Check the spelling.':'Could not reach Sleeper. Check your connection and try again.')})}}
+/* Real regular-season schedule + playoff settings for a Sleeper league, in the same shape
+   trEspnFromApi() builds for ESPN ({sched:[{w,h,a,hp,ap}],regWeeks,playoffTeamCount,seedRule}) so
+   poBuild()/the Playoffs tab work the same way for both. Sleeper's own roster/refresh code never
+   fetched this (only /rosters and /users), so TR.espnAdv was simply left however an earlier ESPN
+   league (if any) had last set it -- importing a Sleeper league while that stale, unrelated
+   ESPN schedule was still sitting in TR.espnAdv saved it onto the NEW Sleeper league's own record
+   (lgStore() always copies the current TR.espnAdv/espnPj onto whatever it saves), showing that
+   other league's matchups under completely wrong team names. Fixed at both ends: loadLeague()/
+   refresh() below now null out TR.espnAdv before anything else can read it, and fetch Sleeper's
+   own real schedule here instead of leaving it stale or blank.
+   ros is the SAME roster array the caller used to build `teams`, so a roster_id's index here
+   matches `teams`'/TR.lgAll's index -- required for h/a to point at the right team.
+   Exposed on window (like window.lgSrc above) rather than a plain function declaration: this
+   file's import modal and the separate "Sleeper leagues refresh themselves" block further down
+   are two different IIFEs, and the refresh block needs to call this too. */
+window.slSchedFetch=function(id,ros){
+ var rosterIdx={};ros.forEach(function(r,k){rosterIdx[r.roster_id]=k});
+ var J=function(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})};
+ return J('https://api.sleeper.app/v1/league/'+id).then(function(lg){
+  var st=(lg&&lg.settings)||{},pws=+st.playoff_week_start||0,regWeeks=pws>1?pws-1:0,playoffTeamCount=+st.playoff_teams||0;
+  if(!regWeeks||!playoffTeamCount)return null;
+  var weeks=[];for(var w=1;w<=regWeeks;w++)weeks.push(w);
+  return Promise.all(weeks.map(function(w){return J('https://api.sleeper.app/v1/league/'+id+'/matchups/'+w).catch(function(){return []})})).then(function(byWeek){
+   var sched=[];
+   byWeek.forEach(function(entries,wi){var w=wi+1,groups={};
+    (entries||[]).forEach(function(e){if(e.matchup_id==null)return;(groups[e.matchup_id]=groups[e.matchup_id]||[]).push(e)});
+    Object.keys(groups).forEach(function(mid){var g=groups[mid];if(g.length!==2)return;var hi=rosterIdx[g[0].roster_id],ai=rosterIdx[g[1].roster_id];if(hi==null||ai==null)return;
+     sched.push({w:w,h:hi,a:ai,hp:+g[0].points||0,ap:+g[1].points||0})})});
+   return {sched:sched,regWeeks:regWeeks,playoffTeamCount:playoffTeamCount,seedRule:''}
+  })
+ }).catch(function(){return null})}
 function loadLeague(m,us,lg){var B=m.querySelector('.trModalB');B.innerHTML='<b>Loading '+esc(lg.name)+'…</b><p>Reading rosters. This can take a few seconds.</p>';
  var pl=SLP.pl?Promise.resolve(SLP.pl):jget('https://api.sleeper.app/v1/players/nfl').then(function(p){SLP.pl=p;return p});
  Promise.all([jget('https://api.sleeper.app/v1/league/'+lg.league_id+'/rosters'),jget('https://api.sleeper.app/v1/league/'+lg.league_id+'/users'),pl]).then(function(R){
@@ -10123,6 +10154,8 @@ function loadLeague(m,us,lg){var B=m.querySelector('.trModalB');B.innerHTML='<b>
   var rp=lg.roster_positions||[],cnt={};rp.forEach(function(x){cnt[x]=(cnt[x]||0)+1});
   var set={n:teams.length,QB:Math.max(1,cnt.QB||1),RB:cnt.RB||0,WR:cnt.WR||0,TE:cnt.TE||0,FLEX:(cnt.FLEX||0)+(cnt.REC_FLEX||0)+(cnt.WRRB_FLEX||0)+(cnt.SUPER_FLEX||0),sf:(cnt.SUPER_FLEX||0)>0,K:(cnt.K||0)>0,DST:(cnt.DEF||0)>0};
   if(set.RB+set.WR<2){set=null}
+  TR.espnPj={};TR.espnAdv=null;
+  slSchedFetch(lg.league_id,ros).then(function(adv){TR.espnAdv=adv}).catch(function(){});
   LGIMP.add=true;m.__sl={user:us.username||us.display_name,id:lg.league_id,uid:us.user_id,map:smap};
   lgPickBody(m,teams,me,miss,set,lg.name||'');
   var B2=m.querySelector('.trModalB');B2.querySelectorAll('p').forEach(function(q){if(q.textContent.indexOf('ESPN shows')>=0)q.textContent='Tap your team. We highlighted the one that matches your Sleeper username.'});var note=document.createElement('p');note.className='lgKeep';note.textContent='From Sleeper: kickers and defenses are included.'+(miss.length?' '+miss.length+' players were not matched.':'');B2.appendChild(note);
@@ -10171,8 +10204,12 @@ function refresh(force){var l=cur();if(!l||!l.sl||busy)return;if(!navigator.onLi
     return {n:((o.metadata&&o.metadata.team_name)||o.display_name||('Team '+(k+1))).slice(0,30),ids:ids,w:w,l:lo,t:t,rec:w+'-'+lo+(t?'-'+t:''),pf:pf,pa:pa}});
    var me=ros.findIndex(function(r){return r.owner_id===l.sl.uid});if(me<0){if(force)toast('Your team was not found in this Sleeper league.',1);return}if(!teams.length)return;
    l.sl.map=map;var c2=cur();if(c2!==l)return;
-   if(sig(teams)!==sig(l.lgAll)){var off=TR.lgOff;lgApply(teams,me,true);TR.lgOff=off;lgSaveCur();lgRefresh();if(force)toast('Updated from Sleeper. Rosters changed.')}
-   else{l.lgTs=Date.now();TR.lgTs=l.lgTs;trSave();if(force)toast('Already up to date with Sleeper.')}})
+   return slSchedFetch(id,ros).then(function(adv){
+    var c3=cur();if(c3!==l)return;
+    TR.espnAdv=adv;l.espnAdv=adv;
+    if(sig(teams)!==sig(l.lgAll)){var off=TR.lgOff;lgApply(teams,me,true);TR.lgOff=off;lgSaveCur();lgRefresh();if(force)toast('Updated from Sleeper. Rosters changed.')}
+    else{l.lgTs=Date.now();TR.lgTs=l.lgTs;trSave();if(force)toast('Already up to date with Sleeper.')}
+   })})
  })}).catch(function(e){if(force)toast(e==='nouid'?'Could not find your Sleeper account. Re-import the league once.':'Sleeper did not respond. Try again in a moment.',1)}).then(function(){busy=0})}
 var _pg=null;function SLPG(p){if(p)_pg=p;return _pg}
 var _u=lgUseLeague;lgUseLeague=function(i){var r=_u.apply(this,arguments);last=0;setTimeout(refresh,300);return r};
