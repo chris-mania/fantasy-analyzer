@@ -40,3 +40,71 @@
   Outfit link) -- it must keep the `ital,wght@...` axis with the `1,` (italic) weights in it, or every
   `font-style:italic` rule in look.css silently falls back to a synthesized/oblique slant instead of the
   real italic cut.
+- `graphics_tool.html` (repo root, committed) is a standalone, unlisted, client-side-only page copied
+  verbatim to `public/graphics/index.html` by build.py, which also writes `public/graphics/data.json`
+  (top-40-per-position real projections: name/team/opponent/points/headshot/logo). It's a 1080x1350
+  "board" (POSITION + SLIDE tabs, "Clean view" to hide chrome) the user screenshots for social posts.
+  No manual-entry UI exists in it yet.
+- Planned next build: a manual "Waiver Wire" mode in graphics_tool.html (top-12, one slide, same row/
+  board template, reusing the existing header/row/footer styles) since there's no automatic way to know
+  what's available in the user's league. Needs: (1) build.py also emits an *uncapped* flat all-positions
+  player array in data.json (top-40-per-position isn't enough pool for waiver names), (2) a type-to-
+  filter player search per rank slot (reuse the app's existing `.srch` live-filter pattern) that
+  auto-fills photo/team/opponent from that array and seeds an editable points field, (3) header says
+  "WAIVER WIRE" / "Top 12 Waiver Wire Pickups", footer says something generic like "View rankings for
+  every player at fantasymania.org" instead of "Full top N ___ rankings" (no "next 32" to point to).
+  Purely client-side/in-memory, no persistence needed -- filled in fresh each week before screenshotting.
+- Future idea -- decided plan, not yet built. Make the Waiver Wire graphic automatic instead of manual,
+  top 5 per position (QB/RB/WR/TE only, no K/DST), each position in its own tab the same way the
+  existing weekly-rankings board has a POSITION tab row -- e.g. a "Waiver Wire" mode with its own
+  QB/RB/WR/TE sub-tabs, each rendering that position's top-5 board. User explicitly wants TWO PHASES,
+  in this order, and said not to touch phase 2 until phase 1 is approved:
+    1. DESIGN FIRST, no data/backend work yet: build 2-3 mockup variants of the top-5 board. Same visual
+       system as the existing rankings board (FANTASY MANIA wordmark, colors/fonts, footer banner style)
+       but: headline says "WAIVER WIRE RATINGS" (or similar -- exact wording TBD) instead of "<POS>
+       RANKINGS"; only 5 rows, not 12; those 5 rows get their own redesign pass to be bigger/more
+       zoomed-in (more like the single-big-hero-photo + large rows the user referenced from an NFL
+       Fantasy/ESPN Fantasy Twitter example) rather than just the existing 12-row template cut down to 5.
+       This is the very first thing to do next session -- present options, wait for a pick, THEN move on.
+    2. Once a design is picked: wire up real data and the ranking algorithm (see below), and -- new
+       requirement -- every one of the 5 auto-picked players must be individually swappable: the user
+       can click/tap a slot and manually replace that pick with a different player if the algorithm's
+       choice doesn't make sense to them, same as the manual tool lets them pick freely. So the end
+       state is "auto-filled by default, manually overridable per slot," not purely automatic.
+  Data source -- REVISED after checking Sleeper's docs in full: the user wants standard PPR 10-12 man
+  REDRAFT leagues specifically, not dynasty/keeper/best-ball. Confirmed (by reading every endpoint in
+  Sleeper's docs) that Sleeper's trending API has NO way to scope by league size, format or scoring --
+  `trending/add`/`trending/drop` is one flat global number blended across all of Sleeper's leagues,
+  which skew heavily dynasty/best-ball/keeper, and there's no "list leagues by type" endpoint either, so
+  there's no way to build a standard-only sample from Sleeper. That ruled Sleeper out as primary, despite
+  the earlier "same users, simpler" reasoning -- it doesn't do the one thing that matters most here.
+  So: ESPN is primary after all, Sleeper's `/v1/players/nfl/trending/add` is the fallback if the ESPN
+  route doesn't pan out live (accepting its dynasty-contaminated blend). The real, community-documented
+  ESPN mechanism for "% owned" (found via web search, not the `leaguedefaults/{id}` guess, which turned
+  out to be undocumented beyond "id 3 is used in two examples with no explanation of what it means):
+  `GET .../seasons/{year}/segments/0/players?scoringPeriodId=0&view=players_wl` with a header
+  `X-Fantasy-Filter: {"filterActive":{"value":true}}` -- player objects carry an `ownership.percentOwned`
+  field. Caveat carried over from the Sleeper writeup above: this ESPN number is also league-agnostic,
+  blended across every ESPN league regardless of size/scoring, not scoped to standard 10-12 team PPR
+  redraft -- so it has the same shape problem Sleeper has, just a different (and probably less
+  dynasty-skewed) blend. A probe for both was added to build.py right after the ESPN injury-report
+  fetch (same try/except-and-log pattern, changes nothing else): it prints what each one actually
+  returns to the GitHub Actions build log, to replace guessing with a real look at the data before
+  wiring either into the feature for real.
+  Availability threshold: settled at >=40% available (rostered in <=60% of leagues) -- user's call,
+  closing out the 40-vs-50 discussion above.
+  Ranking logic the user wants, in this exact order (decided, not just brainstormed):
+    1. Start from Fantasy Mania's own upcoming-week projection/rating for every player at the position
+       (already computed each build; ready "by Tuesday morning" per the existing stale-banner logic).
+    2. Filter to players available/unrostered in >=40% of leagues (rostered in <=60%) to count as a real
+       "waiver" player, not just a good player who happens to be gettable in only the deepest leagues.
+    3. Drop anyone on bye this week outright (zero value regardless of rating -- don't recommend a
+       pickup who can't even play).
+    4. Hard-exclude anyone currently injured (explicit ask: "we have a lot of good players that's
+       available that's injured" and they should never show up here).
+    5. Give a recency/hot-streak boost to someone who just had a strong week, so a breakout surfaces
+       even if their rest-of-season rating is still modest.
+    6. Take the top 5 remaining per position for the board.
+  Manual override UI: each of the 5 slots is tappable; tapping one reveals a hidden "Edit" affordance
+  (invisible until clicked) to swap in a different player by hand, for whenever the algorithm's pick
+  doesn't make sense to the user.

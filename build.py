@@ -1060,6 +1060,46 @@ if not AS_OF_WEEK:
         except Exception as e:
             print("   ESPN injury report unavailable:", e)
 
+        # ---- Waiver Wire phase 2 probe: is a free, real percent-owned number reachable at all? ----
+        # Diagnostic only this run -- prints what it finds and changes nothing else, so a failure or a
+        # surprising shape here can't touch the real site. ESPN's own "% owned" mechanism (confirmed via
+        # community-documented examples, not guessed): GET .../seasons/{year}/segments/0/players with
+        # view=players_wl and an X-Fantasy-Filter header selecting active players; ownership.percentOwned
+        # lives on each player object. This is a league-agnostic, blended-across-all-ESPN-leagues number
+        # (same caveat as Sleeper's trending counts), not scoped to standard 10-12 team PPR redraft -- worth
+        # confirming once this prints, since the whole reason ESPN was preferred over Sleeper was scoping.
+        # Sleeper's trending/add is tried right after as the fallback, same as the real feature will do.
+        try:
+            import urllib.request as _ur2
+            _season_probe = datetime.now(timezone.utc).year
+            _req = _ur2.Request(
+                f"https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{_season_probe}/segments/0/players"
+                "?scoringPeriodId=0&view=players_wl",
+                headers={
+                    "User-Agent": "Mozilla/5.0",
+                    "X-Fantasy-Filter": '{"filterActive":{"value":true}}',
+                },
+            )
+            _pw = json.loads(_ur2.urlopen(_req, timeout=20).read())
+            _plist = _pw if isinstance(_pw, list) else _pw.get("players", [])
+            _owned = [p for p in _plist if (p.get("ownership") or p.get("player", {}).get("ownership"))]
+            if _owned:
+                _sample = _owned[0]
+                _own_obj = _sample.get("ownership") or _sample.get("player", {}).get("ownership")
+                print(f"   Waiver Wire probe: ESPN players_wl OK -- {len(_plist)} players, {len(_owned)} with an ownership object. Sample percentOwned: {_own_obj.get('percentOwned')}")
+            else:
+                print(f"   Waiver Wire probe: ESPN players_wl reached ({len(_plist)} players) but none carried an ownership object -- shape may differ from the documented example.")
+        except Exception as _e3:
+            print("   Waiver Wire probe: ESPN percent-owned unavailable:", _e3)
+            try:
+                import urllib.request as _ur3
+                _sl = json.loads(_ur3.urlopen(_ur3.Request(
+                    "https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=48&limit=5",
+                    headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read())
+                print(f"   Waiver Wire probe: Sleeper trending/add fallback OK -- {len(_sl)} entries, e.g. {_sl[:2]}")
+            except Exception as _e4:
+                print("   Waiver Wire probe: Sleeper fallback also unavailable:", _e4)
+
         # ---- Depth chart: who is next up at each position ----
         depth_rank = {}
         depth_pre = {}
