@@ -7724,16 +7724,18 @@ function poFirstPct(r){return r.firstProven==='clinched'?'100%':r.firstProven===
 /* siteWk tracks real NFL games (via the site-wide stats pull, same for every visitor); importedWk
    tracks the user's own ESPN fantasy league export. Those two don't finalize on the same schedule --
    NFL games finish through Thursday-Monday, but ESPN doesn't post a fantasy week's FINAL score until
-   Tuesday morning (stat corrections, etc.), so importedWk normally sits exactly one week behind
-   siteWk the whole Thu-Mon stretch even right after a fresh re-import. Only flag that as stale once
-   it's had a chance to actually finalize (Tuesday or later); two or more weeks behind is never normal. */
+   sometime Tuesday (stat corrections, etc. -- confirmed live: a fresh import done at 9am Tuesday still
+   had no scored games at all for the week that had just finished), so importedWk normally sits exactly
+   one week behind siteWk the whole Thu-Mon stretch AND most of Tuesday too, even right after a brand
+   new re-import. Only flag that as stale once it's had a full day to actually finalize (Wednesday or
+   later); two or more weeks behind is never normal. */
 function poStale(){let A=TR.espnAdv;if(!A||!A.sched||!A.sched.length)return false;
  let importedWk=0;A.sched.forEach(g=>{if((g.hp>0||g.ap>0)&&g.w>importedWk)importedWk=g.w});
  let siteWk=(META.next_week||1)-1,gap=siteWk-importedWk;
  if(gap<=0)return false;
  if(gap>1)return true;
  let day=new Date().getDay();
- return day===2||day===3}
+ return day===3}
 /* Same 3-bucket read everywhere a team's scenario shows up: green = in good shape on its own (clinched,
    or controls its own destiny), amber = still has to go win specific games, red = needs help from other
    results, or it's already over. Mirrors the green/yellow/red the Strength tab already uses. */
@@ -8272,12 +8274,18 @@ function trEspnPdfClean(raw){var i=raw.indexOf('{');if(i>0)raw=raw.slice(i);raw=
     (148 pages on a big league = 148 copies of this), landing mid-JSON wherever a page breaks
     mid-object. Strip it before anything else sees it. */
  raw=raw.replace(/\d{1,2}\/\d{1,2}\/\d{2,4},?\s*\d{1,2}:\d{2}\s*[AP]M\s*Page\s*\d+\s*of\s*\d+\s*/gi,'');
- var out=[],inStr=false,escape=false,inBareTok=false,stack=[],BARE=/[0-9+\-.eEtruefalsn]/;
+ var out=[],inStr=false,strIsKey=false,escape=false,inBareTok=false,stack=[],BARE=/[0-9+\-.eEtruefalsn]/;
  function top(){return stack[stack.length-1]}
  function afterVal(){var t=top();if(t)t.state='COMMA'}
  for(var k=0;k<raw.length;k++){var ch=raw[k];
   if(ch==='\n'||ch==='\r'||ch==='\t'||ch==='\f'){
-   if(inStr){var last=out[out.length-1];if(last!==' '&&last!=='"'&&last!=='-')out.push(' ')}
+   /* A key string (an object property name, e.g. "pointsFor") never legitimately contains a
+      space, so a page-wrap landing mid-key must be dropped with no character emitted -- only a
+      value string (a team/player name, a GUID) gets the space-insertion treatment below. Getting
+      this wrong silently turns "pointsFor" into "points For", which JSON.parse accepts fine but
+      which then reads back as undefined (defaulting to 0) wherever the real code looks up
+      .pointsFor -- exactly the zero-PF-for-two-teams bug, with no parse error to flag it. */
+   if(inStr&&!strIsKey){var last=out[out.length-1];if(last!==' '&&last!=='"'&&last!=='-')out.push(' ')}
    continue}
   if(inStr){out.push(ch);if(escape)escape=false;else if(ch==='\\')escape=true;else if(ch==='"'){inStr=false;var t=top();if(t&&t.type==='obj'&&t.state==='KEY')t.state='COLON';else afterVal()}continue}
   if(inBareTok){if(ch===':')continue;if(BARE.test(ch)){out.push(ch);continue}inBareTok=false;afterVal()}
@@ -8288,7 +8296,7 @@ function trEspnPdfClean(raw){var i=raw.indexOf('{');if(i>0)raw=raw.slice(i);raw=
   if(ch==='{'){out.push(ch);stack.push({type:'obj',state:'KEY'});continue}
   if(ch==='['){out.push(ch);stack.push({type:'arr',state:'VALUE'});continue}
   if(ch==='}'||ch===']'){out.push(ch);stack.pop();afterVal();continue}
-  if(ch==='"'){out.push(ch);inStr=true;continue}
+  if(ch==='"'){out.push(ch);inStr=true;strIsKey=!!(t&&t.type==='obj'&&t.state==='KEY');continue}
   if(BARE.test(ch)){out.push(ch);inBareTok=true;continue}
   out.push(ch)}
  return out.join('')}
