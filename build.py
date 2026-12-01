@@ -4911,6 +4911,28 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 .poSpBar{height:5px;border-radius:3px;background:#e4eaf3;overflow:hidden}
 .poSpBar i{display:block;height:100%;background:#2f6bff;border-radius:3px}
 .poSpPct{text-align:right;font-size:11.5px;font-weight:800;color:#16213a}
+.poFind{background:#f3f6fb;border-radius:14px;padding:13px 14px;margin:0 0 14px;box-shadow:inset 0 0 0 1px #dde5f1}
+.poFindH{margin-bottom:10px}
+.poFindH b{display:block;font-size:14px;color:#16213a}
+.poFindH small{display:block;font-size:12px;color:#5b6b85;font-weight:600;margin-top:2px}
+.poFindRow{display:flex;flex-wrap:wrap;gap:8px}
+.poFTeam,.poFGoal{flex:1 1 150px;min-width:0;font:inherit;font-size:13.5px;font-weight:700;color:#0b1220;padding:9px 10px;border-radius:10px;border:1px solid #cfd8e6;background:#fff}
+.poFGo{flex:1 1 100%;border:0;background:#2457b8;color:#fff;font:inherit;font-weight:800;font-size:14px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.poFGo:disabled{opacity:.6;cursor:default}
+.poFLoad{margin-top:12px;text-align:center}
+.poFBar{height:7px;border-radius:99px;background:#e4eaf3;overflow:hidden;position:relative}
+.poFBar i{position:absolute;top:0;bottom:0;width:38%;border-radius:99px;background:#2457b8;animation:poFSlide 1.1s ease-in-out infinite}
+@keyframes poFSlide{0%{left:-40%}50%{left:60%}100%{left:100%}}
+.poFLoad small{display:block;margin-top:7px;font-size:12px;color:#5b6b85;font-weight:700}
+.poFMsg{margin-top:12px;font-size:12.5px;font-weight:700;color:#8a97ad}
+.poFCard{background:#fff;border-radius:12px;padding:11px 12px;margin-top:12px;box-shadow:inset 0 0 0 1px #dde5f1}
+.poFCardH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.poFCardH b{font-size:12.5px;color:#16213a}
+.poFCardH span{font-size:13px;font-weight:800;color:#2457b8}
+.poFReq{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+.poFReqRow{font-size:12.5px;color:#16213a;font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.poFReqRow small{color:#8a97ad;font-weight:700;white-space:nowrap}
+.poFUse{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;background:#eaf1fe;color:#2457b8;font-weight:800;font-size:12.5px;padding:8px;border-radius:9px;cursor:pointer}
 .tmFull{display:block!important;grid-column:1/-1;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;min-height:0!important}
 .tmFull .pfull{display:block!important;padding:0!important}.tmFull .trD>summary{display:none}.tmFull .trDB{padding:0!important}
 .tmFull .ptx,.tmFull .pprev{display:none!important}
@@ -7484,6 +7506,110 @@ function poBuild(forced){
 /* Classic single-elim "reflection" seeding for a bracket of size `size` (a power of 2):
    [1,2] -> [1,4,2,3] -> [1,8,4,5,2,7,3,6] -> ... matches how ESPN and most hosts lay out a bracket. */
 function poBracketSeedOrder(size){let order=[1,2];while(order.length<size){let m=order.length*2+1,next=[];order.forEach(s=>{next.push(s);next.push(m-s)});order=next}return order}
+/* ----- Scenario finder: given a team + a goal (make a top-K cutoff, or land one exact seed),
+   searches the ENTIRE remaining schedule -- not just that team's own games, since a seed often
+   depends on other teams' results too -- for the most probable path there. Each remaining game's
+   win probability comes from the same projected-score model as the main simulation (normal-
+   approximated here instead of Monte Carlo'd, since this runs a search over many candidate seasons
+   and needs to stay fast), and a best-first search over "which games to flip away from the model's
+   favorite" finds the single cheapest (most likely) deviation from the projected season first, then
+   the next several best, without ever enumerating the whole season even when many games remain. */
+function poErf(x){let s=x<0?-1:1;x=Math.abs(x);let a1=.254829592,a2=-.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=.3275911,t=1/(1+p*x);return s*(1-((((a5*t+a4)*t+a3)*t+a2)*t+a1)*t*Math.exp(-x*x))}
+function poNormCdf(z){return .5*(1+poErf(z/Math.SQRT2))}
+/* Tiny binary min-heap keyed by .cost -- the priority queue the best-first search below pops from. */
+function PoHeap(){this.a=[]}
+PoHeap.prototype.push=function(x){let a=this.a;a.push(x);let i=a.length-1;while(i>0){let p=(i-1)>>1;if(a[p].cost<=a[i].cost)break;[a[p],a[i]]=[a[i],a[p]];i=p}};
+PoHeap.prototype.pop=function(){let a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;while(true){let l=2*i+1,r=2*i+2,m=i;if(l<a.length&&a[l].cost<a[m].cost)m=l;if(r<a.length&&a[r].cost<a[m].cost)m=r;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m}}return top};
+/* goal is {type:'topK',k} (make the playoffs / get the bye) or {type:'exact',seed} (land one seed).
+   Returns {possible:true,scenarios:[...]} sorted most-likely first, each scenario listing only the
+   games that actually matter (every other game is free either way and left out); {possible:false}
+   once the search space was fully exhausted with nothing found (proven impossible this season); or
+   {possible:null} if a reasonable search budget ran out first (true answer unknown, not claimed). */
+function poFind(targetI,goal){
+ let A=TR.espnAdv;if(!A||!A.sched||!A.sched.length||!A.regWeeks||!A.playoffTeamCount)return null;
+ let all=TR.lgAll||[],N=all.length;if(targetI==null||targetI<0||!all[targetI])return null;
+ let wk=META.next_week,regEnd=A.regWeeks,sg=.22;
+ function wTot(ti,w){let ids=(all[ti]&&all[ti].ids)||[];if(!ids.length)return 0;let r=trLineupW(ids,w);return (r&&r.tot)||0}
+ let sched=A.sched.filter(gm=>gm.w>=wk&&gm.w<=regEnd&&gm.h<N&&gm.a<N&&gm.h>=0&&gm.a>=0),R=sched.length;
+ if(!R)return {possible:false,scenarios:[]};
+ let g=sched.map(game=>{let ph=wTot(game.h,game.w),pa=wTot(game.a,game.w),sd=Math.sqrt(Math.pow(sg*ph,2)+Math.pow(sg*pa,2))||1e-6,
+   pHome=(ph<=0&&pa<=0)?.5:poNormCdf((ph-pa)/sd),favSide=pHome>=.5?'h':'a',favP=Math.max(pHome,1-pHome),dogP=1-favP;
+  return {game,ph,pa,pHome,favSide,favP,dogP,extraCost:dogP>0?Math.log(favP/Math.max(dogP,1e-9)):0};
+ });
+ function sideWinner(i,side){return side==='h'?g[i].game.h:g[i].game.a}
+ function pOf(i,side){return side==='h'?g[i].pHome:1-g[i].pHome}
+ function buildAssignment(flips){let a=new Array(R);for(let i=0;i<R;i++)a[i]=flips.has(i)?(g[i].favSide==='h'?'a':'h'):g[i].favSide;return a}
+ function seedOf(assignment){
+  let rec=all.map(t=>({w:+t.w||0,t:+t.t||0,pf:+t.pf||0}));
+  for(let i=0;i<R;i++){let gi=g[i].game,side=assignment[i],winner=sideWinner(i,side);rec[gi.h].pf+=g[i].ph;rec[gi.a].pf+=g[i].pa;rec[winner].w++}
+  let order=rec.map((r,i)=>({i,r})).sort((a,b)=>(b.r.w+.5*b.r.t)-(a.r.w+.5*a.r.t)||b.r.pf-a.r.pf);
+  return order.findIndex(o=>o.i===targetI)+1;
+ }
+ function achieves(seed){return goal.type==='topK'?seed<=goal.k:seed===goal.seed}
+ let heap=new PoHeap();heap.push({flips:new Set(),cost:0,lastIdx:-1});
+ let raw=[],pops=0,MAXPOPS=20000,MAXRAW=40;
+ while(heap.a.length&&pops<MAXPOPS&&raw.length<MAXRAW){
+  let node=heap.pop();pops++;
+  let assignment=buildAssignment(node.flips),seed=seedOf(assignment);
+  if(achieves(seed)){raw.push({assignment});continue}
+  for(let j=node.lastIdx+1;j<R;j++){let nf=new Set(node.flips);nf.add(j);heap.push({flips:nf,cost:node.cost+g[j].extraCost,lastIdx:j})}
+ }
+ let exhausted=!heap.a.length;
+ if(!raw.length)return {possible:exhausted?false:null,scenarios:[]};
+ /* Reduce each winning assignment to only its pivotal games: a game is required if, holding every
+    other game at this exact scenario's value, flipping JUST this one breaks the goal. Anything not
+    required is free either way and left out, per how a person actually thinks about "what matters". */
+ let seen=new Map();
+ raw.forEach(({assignment})=>{
+  let req=[];
+  for(let i=0;i<R;i++){let alt=assignment.slice();alt[i]=assignment[i]==='h'?'a':'h';if(!achieves(seedOf(alt)))req.push(i)}
+  let sig=req.map(i=>i+':'+assignment[i]).sort().join(',');
+  if(seen.has(sig))return;
+  let prob=1,reqGames=req.map(i=>{let gi=g[i].game,side=assignment[i],winner=sideWinner(i,side);prob*=pOf(i,side);return {w:gi.w,h:gi.h,a:gi.a,winner,p:pOf(i,side)}});
+  reqGames.sort((a,b)=>a.w-b.w);
+  seen.set(sig,{requiredGames:reqGames,probability:prob});
+ });
+ let scenarios=[...seen.values()].sort((a,b)=>b.probability-a.probability);
+ return {possible:true,scenarios};
+}
+function poFindGoalObj(gkey,PO){
+ if(gkey==='make')return {type:'topK',k:PO.playoffTeamCount};
+ if(gkey==='bye')return {type:'topK',k:PO.byeCount};
+ return {type:'exact',seed:+gkey.split(':')[1]};
+}
+function poFindRun(){
+ let PO=poBuild();if(!PO){TRFBUSY=false;return}
+ let goal=poFindGoalObj(TRFG,PO),result=poFind(TRFT,goal);
+ TRFR={targetI:TRFT,goal:TRFG,result};TRFBUSY=false;trRenderAll();
+}
+function poFindHTML(PO){
+ let all=TR.lgAll||[],nameOf=i=>trEsc((all[i]&&all[i].n)||'?'),N=PO.standings.length;
+ if(TRFT==null)TRFT=PO.me.i;
+ let goalOpts=[['make','Make the Playoffs']].concat(PO.byeCount>0?[['bye','Get the Bye']]:[]);
+ for(let s=1;s<=N;s++)goalOpts.push(['seed:'+s,s===1?'Finish 1st (the #1 seed)':'Land exactly the #'+s+' seed']);
+ let teamOpts=all.map((t,i)=>`<option value="${i}"${TRFT===i?' selected':''}>${trEsc(t.n)}</option>`).join('');
+ let goalHtml=goalOpts.map(([k,t])=>`<option value="${k}"${TRFG===k?' selected':''}>${t}</option>`).join('');
+ let body='';
+ if(TRFBUSY){
+  body=`<div class="poFLoad"><div class="poFBar"><i></i></div><small>Searching every likely combination of remaining games&hellip;</small></div>`;
+ }else if(TRFR&&TRFR.targetI===TRFT&&TRFR.goal===TRFG){
+  let R=TRFR.result;
+  if(!R){body=`<div class="poFMsg">Import an ESPN league the Advanced way first.</div>`;}
+  else if(R.possible===false){body=`<div class="poFMsg">Not possible this season &mdash; every combination of the remaining games was checked and none of them get there.</div>`;}
+  else if(R.possible===null||!R.scenarios.length){body=`<div class="poFMsg">Couldn't find a realistic path there within a reasonable search &mdash; it may still be mathematically possible, just vanishingly unlikely.</div>`;}
+  else{
+   body=R.scenarios.slice(0,6).map((sc,idx)=>{
+    let pctRaw=sc.probability*100,pctLabel=pctRaw<1?'<1%':Math.round(pctRaw)+'%',
+     label=idx===0?'Most likely':'Next most likely #'+(idx+1),
+     rows=sc.requiredGames.length?sc.requiredGames.map(rg=>`<div class="poFReqRow"><span>${nameOf(rg.winner)} beats ${nameOf(rg.winner===rg.h?rg.a:rg.h)}</span><small>Week ${rg.w}</small></div>`).join(''):`<div class="poFReqRow"><span>Already on track &mdash; nothing specific required beyond what's already projected.</span></div>`;
+    return `<div class="poFCard"><div class="poFCardH"><b>${label}</b><span>${pctLabel}</span></div><div class="poFReq">${rows}</div><button type="button" class="poFUse" data-idx="${idx}">Use this scenario</button></div>`;
+   }).join('');
+  }
+ }
+ return `<div class="poFind"><div class="poFindH"><b>Find a scenario</b><small>Pick a team and a goal &mdash; we'll search the whole remaining schedule for the most likely way there.</small></div>
+  <div class="poFindRow"><select class="poFTeam"${TRFBUSY?' disabled':''}>${teamOpts}</select><select class="poFGoal"${TRFBUSY?' disabled':''}>${goalHtml}</select><button type="button" class="poFGo"${TRFBUSY?' disabled':''}>Search</button></div>
+  ${body}</div>`;
+}
 function poPct(r){return r.proven==='clinched'?'100%':r.proven==='eliminated'?'0%':Math.min(99,Math.max(1,Math.round(r.odds*100)))+'%'}
 function poByePct(r){return r.byeProven==='clinched'?'100%':r.byeProven==='eliminated'?'0%':Math.min(99,Math.max(1,Math.round((r.byeOdds||0)*100)))+'%'}
 function poFirstPct(r){return r.firstProven==='clinched'?'100%':r.firstProven==='eliminated'?'0%':Math.min(99,Math.max(1,Math.round((r.firstOdds||0)*100)))+'%'}
@@ -7596,7 +7722,7 @@ function poScenarioHTML(PO){
   return `<div class="poMuMeta">${mine?'YOUR MATCHUP':'WEEK '+TRSCW}</div><div class="poMuRow">${side(g.h,g.a)}<span class="poVs">VS</span>${side(g.a,g.h)}</div>`;
  }).join('');
  let tbl=`<div class="lgSr lgSh"><span>#</span><span>Team</span><span>Odds</span><span>Seed</span></div>${SC.odds.map((r,k)=>{let cat=poScenCat(r.proven,r.k),c=poScenColor(cat);return `<div class="lgSr${r.me?' me':''}"><span class="lgRk">${k+1}</span><span class="lgNm">${trEsc(r.n)}<small style="display:block;color:#8a97ad;font-weight:700">Bye ${poByePct(r)} &middot; 1st ${poFirstPct(r)}</small></span><span style="color:${c};font-weight:800">${poPct(r)}</span><span>${Math.round(r.seed)}</span></div>`}).join('')}`;
- return `${ticket}${wkBar}${mu||'<p class="lgNote">No games left this week.</p>'}
+ return `${poFindHTML(PO)}${ticket}${wkBar}${mu||'<p class="lgNote">No games left this week.</p>'}
   <div class="lgNote" style="margin:14px 0 8px;color:#8a97ad;font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em">Every team's odds, updated live</div>${tbl}
   <p class="lgNote">Lock in a winner for any matchup, this week or any week left, and the real simulation reruns with that result forced in every trial instead of randomized — so these numbers are exact, not illustrative. Everything you don't lock still simulates normally.</p>`;
 }
@@ -8458,6 +8584,7 @@ function trShotOpen(){document.querySelectorAll('.trShot').forEach(x=>x.remove()
 function trNameBox(){return `<div class="kdBox trTop${window.TRNB?' open':''}"><button type="button" class="trSetT"><span>Team settings</span><i>${trEsc(TR.tname||'Name your team')}${KD.on?' \u2022 K + DEF counted':''}</i><em>\u25BE</em></button><label class="trNameL"><span>Team name</span><input type="text" class="trName" maxlength="22" placeholder="Name your team" value="${trEsc(TR.tname)}"></label>${kdInner()}</div>`}
 var TRTO={},TRMT='ov',TRPO='standings',TRPOT='make',TRPOTI=-1;
 var TRSC={},TRSCW=null,TRBK='cur',TRBKSEED=null;
+var TRFT=null,TRFG='make',TRFR=null,TRFBUSY=false;
 function trPv(k,ids,nd,Ll){let c=trCtx(),kd=kdAdd(),w=META.next_week,f1=x=>x==null?'—':(+x).toFixed(1);
  if(k==='plan'){let wk=trWeeks('ros').slice(0,10),A=trAvgTeam(),tot=wk.map(x=>({w:x,t:trLineupWD(ids,x).tot+kdAdd(ids,x),a:(x===w?A.proj:A.later)+kd})),mx=Math.max(1,...tot.map(d=>Math.max(d.t,d.a)))*1.05,L0=trLineupWD(ids,w),V=ids.map(i=>c.V[i]).filter(v=>v&&!v.pl.gone),inS=new Set(L0.st.filter(x=>x.v).map(x=>x.v.p.id)),
    bnA=V.filter(v=>!inS.has(v.p.id)&&v.pl.R===0).map(v=>({v,pp:trWeekPpgD(v,w)})),bn=bnA.filter(e=>e.pp!=null).sort((a,b)=>b.pp-a.pp).slice(0,4),lastE=bnA.find(e=>e.v.p.id===TR.last),ir0=V.filter(v=>v.pl.R>0),ir=ir0.slice(0,2),d0=L0.tot+kdAdd(ids,w)-((w===w?A.proj:A.later)+kd);
@@ -8532,6 +8659,10 @@ function trBind(root){const rm=(arr,id)=>{let i=arr.indexOf(id);if(i>=0)arr.spli
  root.querySelectorAll('.poScWkBtn').forEach(b=>b.onclick=()=>{TRSCW=+b.dataset.w;trRenderAll()});
  root.querySelectorAll('.poPk').forEach(b=>b.onclick=()=>{let key=b.dataset.key,win=+b.dataset.win;if(TRSC[key]===win)delete TRSC[key];else TRSC[key]=win;trRenderAll()});
  root.querySelectorAll('.poTkClr').forEach(b=>b.onclick=()=>{TRSC={};trRenderAll()});
+ root.querySelectorAll('.poFTeam').forEach(s=>s.onchange=()=>{TRFT=+s.value;trRenderAll()});
+ root.querySelectorAll('.poFGoal').forEach(s=>s.onchange=()=>{TRFG=s.value;trRenderAll()});
+ root.querySelectorAll('.poFGo').forEach(b=>b.onclick=()=>{TRFBUSY=true;trRenderAll();setTimeout(poFindRun,30)});
+ root.querySelectorAll('.poFUse').forEach(b=>b.onclick=()=>{let idx=+b.dataset.idx;if(!TRFR||!TRFR.result||!TRFR.result.scenarios||!TRFR.result.scenarios[idx])return;let sc=TRFR.result.scenarios[idx];TRSC={};sc.requiredGames.forEach(rg=>{TRSC[rg.w+'|'+rg.h+'|'+rg.a]=rg.winner});if(sc.requiredGames.length)TRSCW=sc.requiredGames[0].w;trRenderAll();let bar=document.querySelector('.poWk');if(bar)bar.scrollIntoView({behavior:'smooth',block:'center'})});
  root.querySelectorAll('.trShotB').forEach(b=>b.onclick=()=>trOut(trShotOpen));root.querySelectorAll('.trEditB').forEach(b=>b.onclick=trEditRoster);
  root.querySelectorAll('.trVw').forEach(b=>b.onclick=()=>{TRS.view=b.dataset.v;tb()});
  root.querySelectorAll('.trImpT').forEach(b=>b.onclick=()=>{TRI.tab=b.dataset.k;TRI.n=4;ti()});
