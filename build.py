@@ -7245,7 +7245,19 @@ function trLineupW(ids,w){return trPick(trEntSel(ids,v=>trWeekPpg(v,w),w))}
 function trWkSel(v){return v.p.played&&v.p.played.proj!=null?+v.p.played.proj:(v.wk!=null?v.wk:v.later)}
 function trWkAct(v){return v.p.played&&v.p.played.ppr!=null?+v.p.played.ppr:trWkSel(v)}
 function trTax(){let n=TR.n;return n<=8?.13:n<=10?.13-(n-8)*.025:n<=12?.08-(n-10)*.02:Math.max(.025,.04-(n-12)*.005)}
-function trSide(ids,other){let V=trCtx().V,a=ids.map(i=>V[i]).filter(Boolean).sort((x,y)=>y.tv-x.tv),t=0,t4=0,it=a.map((v,i)=>{let w=TRW[Math.min(i,TRW.length-1)];t+=w*v.tv;t4+=w*v.tv4;return {v,w}}),ex=other==null?0:Math.max(0,a.length-other),f=1-Math.min(.4,trTax()*ex);return {it,tot:t*f,tot4:t4*f,tax:ex*trTax()}}
+/* trSide: a side's total trade value is the sum of each player's rank-weighted tv (TRW),
+   with a "too many bodies for what's coming back" tax on the players beyond the other side's
+   headcount. That tax used to be one blanket multiplier (f) applied to the WHOLE total every
+   time -- so adding one more player raised the excess count, which raised the tax on the
+   players ALREADY in the deal too, and that retroactive hit could outweigh the small amount
+   the new player himself was worth. Net effect: adding a real, positive-value player could
+   make the side's total go DOWN (e.g. adding a 34-value RB to a 5-for-1 package dropped the
+   total from 177 to 164) -- the exact "adding Hampton made the value go down" bug. Fixed by
+   taxing each excess player's OWN contribution only, never the players already counted: the
+   total can now only hold steady or grow as you add players, and a big lopsided pile still
+   reads as a pile (each extra body is worth less, capped at 40% off that body's own value, same
+   cap as before) without punishing the whole package for it. */
+function trSide(ids,other){let V=trCtx().V,a=ids.map(i=>V[i]).filter(Boolean).sort((x,y)=>y.tv-x.tv),otherN=other==null?a.length:other,tax=trTax(),t=0,t4=0,it=a.map((v,i)=>{let w=TRW[Math.min(i,TRW.length-1)],exIdx=Math.max(0,i-otherN+1),pf=exIdx>0?Math.max(.6,1-tax*exIdx):1;t+=w*v.tv*pf;t4+=w*v.tv4*pf;return {v,w,pf}}),ex=Math.max(0,a.length-otherN);return {it,tot:t,tot4:t4,tax:ex>0?1-Math.max(.6,1-tax*ex):0}}
 function trRoomScore(a,fn,pos,c,k){let r=c.repl[pos],x=i=>a[i]?fn(a[i]):r,kk=(pos==='RB'||pos==='WR')?Math.max(k,3):k;
  if(kk<2)return x(0)+(pos==='TE'?.2*Math.max(0,x(1)-r):0);
  let w=[];for(let i=0;i<kk;i++)w.push(1.2-.2*i);let sw=w.reduce((s,y)=>s+y,0),t=0;for(let i=0;i<kk;i++)t+=w[i]*x(i);let m=t/sw;
@@ -10856,7 +10868,12 @@ function trStSel(side){var cur=(TR.stand||{})[side]||'auto',au=trGrpAuto(side),o
 function trAdjTv(v,ids,grp){var f=1;if(v.role&&v.role.k==='cuff'&&ids.indexOf(v.role.st.p.id)>=0)f*=(v.role.f+(1-v.role.f)*.5)/v.role.f;
  if(grp){if(v.pl.R>=3&&!v.pl.gone)f*=grp==='top'?1:grp==='bub'?.85:.6;if(v.role&&v.role.k==='fill'&&grp==='low')f*=1.1}
  var k=Math.pow(f,1.3);return {tv:v.tv*k,tv4:v.tv4*k}}
-trSide=function(ids,other,grp){var V=trCtx().V,a=ids.map(function(i){return V[i]}).filter(Boolean).map(function(v){var q=trAdjTv(v,ids,grp);return {v:v,tv:q.tv,tv4:q.tv4}}).sort(function(x,y){return y.tv-x.tv}),t=0,t4=0,it=a.map(function(o,i){var w=TRW[Math.min(i,TRW.length-1)];t+=w*o.tv;t4+=w*o.tv4;return {v:o.v,w:w}}),ex=other==null?0:Math.max(0,a.length-other),f=1-Math.min(.4,trTax()*ex);return {it:it,tot:t*f,tot4:t4*f,tax:ex*trTax()}};
+/* this later reassignment is the one actually used at runtime (it shadows the earlier
+   function trSide() declaration above, adding the grp/trAdjTv standing-aware adjustment) --
+   so the monotonicity fix (see the comment above the original trSide) has to live here too,
+   not just on the dead copy above. Same fix: tax each excess player's own contribution,
+   never the whole side's total. */
+trSide=function(ids,other,grp){var V=trCtx().V,a=ids.map(function(i){return V[i]}).filter(Boolean).map(function(v){var q=trAdjTv(v,ids,grp);return {v:v,tv:q.tv,tv4:q.tv4}}).sort(function(x,y){return y.tv-x.tv}),otherN=other==null?a.length:other,tax=trTax(),t=0,t4=0,it=a.map(function(o,i){var w=TRW[Math.min(i,TRW.length-1)],exIdx=Math.max(0,i-otherN+1),pf=exIdx>0?Math.max(.6,1-tax*exIdx):1;t+=w*o.tv*pf;t4+=w*o.tv4*pf;return {v:o.v,w:w,pf:pf}}),ex=Math.max(0,a.length-otherN);return {it:it,tot:t,tot4:t4,tax:ex>0?1-Math.max(.6,1-tax*ex):0}};
 function trRoleTxt(v){var r=v.role;if(!r)return '';var n=trEsc(r.st.p.name);
  if(r.k==='fill')return n+' is out about '+(r.R>=99?'the rest of the year':r.R+' more week'+(r.R===1?'':'s'))+', so '+trEsc(v.p.name)+' is the lead '+v.p.pos+' for a limited time'+(r.R>=99?'':' (about '+r.R+' game weeks). After that his role depends on '+n+' coming back')+'.';
  return trEsc(v.p.name)+' is a backup behind a healthy '+n+', so he is worth about '+Math.round(r.f*100)+'% of his points'+(r.risk?' (a little more because '+n+' has missed time)':'')+(r.alone?', and he would be startable on his own if '+n+' went down':'')+'. With '+n+' on the same team he is worth more.'}
