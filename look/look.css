@@ -942,3 +942,59 @@ body,button,input,select,textarea,.pill,.rcard,.hc,.hs{font-family:'Barlow','Hel
  #profile .dkGm i{font-style:normal!important;text-decoration:underline!important;text-decoration-color:rgba(255,255,255,.5)!important;margin-left:2px!important}
  #profile .dkTb{grid-column:1/4!important;grid-row:4!important}
 }
+
+/* ===== pass 42: desktop-only approved mocks (Dec 2026) =====
+   HOME: two-column hero (Mock B) -- pills row, headline+tagline+search on the
+   left, "Who should I start?" docked beside it on the right; Explore grid
+   below with the phone-install card spanning 2 of 4 columns. */
+@media(min-width:1000px){
+ #home .homeHero{max-width:1180px!important}
+ #home .hhL{
+   display:grid!important;
+   grid-template-columns:1fr 1fr .85fr!important;
+   grid-template-areas:
+     "pila pilb card"
+     "head head card"
+     "tag  tag  card"
+     "srch srch card"
+     "expl expl expl"
+     "grid grid grid"!important;
+   column-gap:36px!important;row-gap:14px!important;align-items:start!important;
+ }
+ #home .hhL .homeIm{grid-area:pila!important;justify-content:flex-start!important;margin:0!important}
+ #home .hhL .moreApps{grid-area:pilb!important;justify-content:flex-start!important;margin:0!important}
+ #home .hhL h1{grid-area:head!important;text-align:left!important;margin:4px 0 0!important;max-width:none!important;font-size:50px!important;line-height:1.04!important}
+ #home #lkTagline{grid-area:tag!important;text-align:left!important;white-space:normal!important;margin:0!important;font-size:15.5px!important}
+ #home .hhL .homeSearch{grid-area:srch!important;max-width:none!important;margin:0!important;width:100%!important}
+ #home .hhL #lkExploreHd{grid-area:expl!important;margin:16px 0 10px!important}
+ #home .hhL .hmGrid{grid-area:grid!important}
+ /* pills: bigger text filling the same box, left-aligned instead of centered */
+ #home .homeIm .newPill#homeEspn{padding:11px 18px!important}
+ #home .homeIm .newPill#homeEspn .npT b{font-size:16px!important}
+ #home #homeMore{padding:11px 16px!important;font-size:16px!important}
+ #home #homeMore .mi img{width:22px!important;height:22px!important}
+ /* "Who should I start?" docked card: vertical, fills the right column */
+ #home .hhL #hmSS{grid-area:card!important;max-width:none!important;width:100%!important;align-self:center!important}
+ #home .hmSS{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;margin:0!important;padding:22px 24px!important;gap:12px!important;height:auto!important}
+ #home .hmSS::before{display:none!important}
+ #home .hmSS .hsH{font-size:17px!important;white-space:normal!important;max-width:none!important;margin:0 0 4px!important;padding-left:0!important;flex:0 0 auto!important}
+ #home .hmSS .lkHsSub{display:none!important}
+ #home .hmSS .hsR{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;gap:10px!important;width:100%!important;align-items:stretch!important}
+ #home .hmSS .hsR .search{width:100%!important;flex:none!important;min-width:0!important}
+ #home .hmSS .hsR input{width:100%!important;height:46px!important}
+ #home .hmSS .hsGo{width:100%!important;height:46px!important;flex:0 0 auto!important;margin-top:2px!important}
+ #home .hmSS .hsMsg{display:none!important}
+ /* explore grid: 4 columns, phone-install card spans 2 */
+ #home .hhL .hmGrid{grid-template-columns:repeat(4,1fr)!important;gap:14px!important}
+ #home .hhL .hmGrid .a2Tile{grid-column:span 2!important;width:auto!important;max-width:none!important;margin:0!important}
+}
+
+/* PROFILE: Mock A, exact -- drop touch share / snap share tiles entirely,
+   make the three hero stat tiles equal width with bigger numbers. */
+@media(min-width:1000px){
+ #profile .dkKp{display:none!important}
+ #profile .dkTRow{gap:16px!important}
+ #profile .dkTiles .dkT{min-width:150px!important;flex:1 1 0!important;padding:16px 22px!important}
+ #profile .dkTiles .dkT b{font-size:42px!important}
+ #profile .dkTiles .dkT span{font-size:10.5px!important;margin-top:6px!important}
+}
