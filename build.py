@@ -4943,6 +4943,16 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 .poFCardH span{font-size:13px;font-weight:800;color:#2457b8}
 .poFPctBar{height:5px;border-radius:3px;background:#e4eaf3;overflow:hidden;margin-bottom:9px}
 .poFPctBar i{display:block;height:100%;background:#2457b8;border-radius:3px}
+.poFSeed{background:#f8fafc;border-radius:10px;padding:9px 10px 2px;margin-bottom:9px;box-shadow:inset 0 0 0 1px #e3e9f1}
+.poFSeedH{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#8a97ad;margin-bottom:5px}
+.poFSeedRow{display:flex;align-items:baseline;gap:7px;font-size:12px;padding:3px 0;color:#44506a}
+.poFSeedN{flex:none;width:14px;text-align:right;color:#aeb8c9;font-weight:800;font-size:10.5px}
+.poFSeedRow b{color:#16213a;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poFSeedRow small{color:#8a97ad;font-weight:700;white-space:nowrap}
+.poFSeedRow.me{color:#2457b8}
+.poFSeedRow.me b,.poFSeedRow.me .poFSeedN{color:#2457b8}
+.poFCutline{display:flex;align-items:center;gap:6px;margin:1px 0 6px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#aeb8c9}
+.poFCutline::before,.poFCutline::after{content:'';flex:1;border-top:1.5px dashed #d2d9e4}
 .poFCavBtn{all:unset;cursor:pointer;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#eaf1fe;color:#2457b8;font-size:12px;font-weight:800}
 .poFCav{background:#f3f6fb;border-radius:9px;padding:8px 9px;margin-bottom:9px}
 .poFCav p{margin:0;font-size:11.5px;line-height:1.45;color:#44506a;font-weight:600}
@@ -7582,8 +7592,8 @@ function poFind(targetI,goal){
  function pOf(i,side){return side==='h'?g[i].pHome:1-g[i].pHome}
  function buildAssignment(flips){let a=new Array(R);for(let i=0;i<R;i++)a[i]=flips.has(i)?(g[i].favSide==='h'?'a':'h'):g[i].favSide;return a}
  function standingsOf(assignment){
-  let rec=all.map(t=>({w:+t.w||0,t:+t.t||0,pf:+t.pf||0}));
-  for(let i=0;i<R;i++){let gi=g[i].game,side=assignment[i],winner=sideWinner(i,side);rec[gi.h].pf+=g[i].ph;rec[gi.a].pf+=g[i].pa;rec[winner].w++}
+  let rec=all.map(t=>({w:+t.w||0,l:+t.l||0,t:+t.t||0,pf:+t.pf||0}));
+  for(let i=0;i<R;i++){let gi=g[i].game,side=assignment[i],winner=sideWinner(i,side),loser=winner===gi.h?gi.a:gi.h;rec[gi.h].pf+=g[i].ph;rec[gi.a].pf+=g[i].pa;rec[winner].w++;rec[loser].l++}
   return rec.map((r,i)=>({i,r})).sort((a,b)=>(b.r.w+.5*b.r.t)-(a.r.w+.5*a.r.t)||b.r.pf-a.r.pf);
  }
  function seedOf(assignment){return standingsOf(assignment).findIndex(o=>o.i===targetI)+1}
@@ -7628,7 +7638,15 @@ function poFind(targetI,goal){
    let newSeed=swapped.findIndex(o=>o.i===targetI)+1;
    if(achieves(newSeed)!==achieves(order.findIndex(o=>o.i===targetI)+1))caveats.push({upper:A.i,lower:B.i,gap:Math.round(gap),weeksLeft});
   }
-  seen.set(sig,{requiredGames:reqGames,probability:prob,caveats});
+  /* The required-games list only names games that HAD to be forced away from the model's own favorite --
+     a team already projected to fade (like an underdog in every remaining game) correctly never appears
+     there, which reads as if their collapse was ignored rather than priced in. So also hand back where
+     everyone actually lands in this exact scenario (a few spots past the cutoff line), so the UI can show
+     the current top seeds sliding down on their own, with the points-for margin wherever a spot is
+     decided by tiebreak rather than record alone. */
+  let cutoff=goal.type==='topK'?goal.k:goal.seed,
+   finish=order.slice(0,Math.min(order.length,cutoff+2)).map(o=>({i:o.i,w:o.r.w,l:o.r.l,t:o.r.t,pf:Math.round(o.r.pf)}));
+  seen.set(sig,{requiredGames:reqGames,probability:prob,caveats,finish,cutoff});
  });
  let scenarios=[...seen.values()].sort((a,b)=>b.probability-a.probability);
  return {possible:true,scenarios};
@@ -7673,7 +7691,7 @@ function poFindHTML(PO){
   else{
    let curOdds=poFindCurOdds(PO,TRFT,TRFG),topPct=R.scenarios[0].probability*100,
     gapNote=(curOdds!=null&&curOdds*100-topPct>8)?` Its real odds for this are ${Math.round(curOdds*100)}% overall &mdash; well above any single path here, because many different combinations of results get there.`:'',
-    explain=`<p class="poFExplain">Each card is one specific combination of results and shows only the games that actually swing it &mdash; not a full list of every path that works, and not every game on the schedule. A team can simply vanish from the picture because the model already expects it to fade on its own, without needing to force that here.${gapNote}</p>`;
+    explain=`<p class="poFExplain">Each card is one specific combination of results and shows only the games that actually swing it &mdash; not a full list of every path that works, and not every game on the schedule. A team can simply vanish from the picture because the model already expects it to fade on its own without needing to be forced here &mdash; the standings table on each card shows exactly where that leaves them.${gapNote}</p>`;
    body=explain+R.scenarios.slice(0,6).map((sc,idx)=>{
     let pctRaw=sc.probability*100,pctLabel=pctRaw<1?'<1%':Math.round(pctRaw)+'%',
      label=idx===0?'Most likely':'Next most likely #'+(idx+1),
@@ -7683,8 +7701,12 @@ function poFindHTML(PO){
      cavKey=TRFT+'|'+TRFG+'|'+idx,
      cavBtn=sc.caveats&&sc.caveats.length?`<button type="button" class="poFCavBtn" data-k="${cavKey}">&#9432;</button>`:'',
      cavOpen=TRFCAV===cavKey,
-     cavHTML=cavOpen&&sc.caveats&&sc.caveats.length?`<div class="poFCav">${sc.caveats.map(c=>`<p>This assumes <b>${nameOf(c.upper)}</b> finishes with more total points than <b>${nameOf(c.lower)}</b> &mdash; they're only about <b>${c.gap}pt${c.gap===1?'':'s'}</b> apart in our projection with ${c.weeksLeft} week${c.weeksLeft===1?'':'s'} left, close enough it could go either way. If ${nameOf(c.lower)} ends up ahead instead, this scenario doesn't play out as shown.</p>`).join('')}</div>`:'';
-    return `<div class="poFCard"><div class="poFCardH"><b>${label}${cavBtn}</b><span>${pctLabel}</span></div><div class="poFPctBar"><i style="width:${Math.max(2,Math.min(100,pctRaw))}%"></i></div>${cavHTML}<div class="poFReq">${rows}</div><button type="button" class="poFUse" data-idx="${idx}">Use this scenario</button></div>`;
+     cavHTML=cavOpen&&sc.caveats&&sc.caveats.length?`<div class="poFCav">${sc.caveats.map(c=>`<p>This assumes <b>${nameOf(c.upper)}</b> finishes with more total points than <b>${nameOf(c.lower)}</b> &mdash; they're only about <b>${c.gap}pt${c.gap===1?'':'s'}</b> apart in our projection with ${c.weeksLeft} week${c.weeksLeft===1?'':'s'} left, close enough it could go either way. If ${nameOf(c.lower)} ends up ahead instead, this scenario doesn't play out as shown.</p>`).join('')}</div>`:'',
+     seedHTML=(()=>{if(!sc.finish||!sc.finish.length)return'';
+      let cutoff=sc.cutoff,rows2=sc.finish.map((f,i)=>{let line=`<div class="poFSeedRow${f.i===TRFT?' me':''}"><span class="poFSeedN">${i+1}</span><b>${nameOf(f.i)}</b><small>${f.w}-${f.l}${f.t?'-'+f.t:''} &middot; ${f.pf}pf</small></div>`;
+       return i===cutoff-1?line+`<div class="poFCutline">cutoff</div>`:line;}).join('');
+      return `<div class="poFSeed"><div class="poFSeedH">Standings this scenario produces</div>${rows2}</div>`;})();
+    return `<div class="poFCard"><div class="poFCardH"><b>${label}${cavBtn}</b><span>${pctLabel}</span></div><div class="poFPctBar"><i style="width:${Math.max(2,Math.min(100,pctRaw))}%"></i></div>${seedHTML}${cavHTML}<div class="poFReq">${rows}</div><button type="button" class="poFUse" data-idx="${idx}">Use this scenario</button></div>`;
    }).join('');
   }
  }
