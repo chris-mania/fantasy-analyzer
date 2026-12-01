@@ -4844,34 +4844,38 @@ tr.pjFlash td,.rcard.pjFlash{animation:pjF 2.6s ease-out}@keyframes pjF{0%,55%{b
 .tsCtl{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.tsh.hideC .tsCtl{display:none}
 .tsCr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tsCr>span{font-size:12px;font-weight:700;color:#8b97ad;width:50px}
 .tsB{border:0;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;background:#1a2132;color:#9aa6bd;cursor:pointer}.tsB.on{background:#2f6bff;color:#fff}.tsB.act{background:#222b40;color:#e9edf5}
-.tsCard{background:#fff;color:#12151a;border-radius:24px;padding:18px 14px 14px}
-.tsTop{display:flex;justify-content:space-between;align-items:center;margin:0 4px 14px}.tsBr{font-weight:900;font-size:13px;color:#12151a}.tsTt{font-size:12px;font-weight:800;color:#6b7891;text-transform:uppercase}
-.tsCols{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px;align-items:start}
-.tsH{text-align:center;font-size:13px;font-weight:900;color:#5b6678;margin-bottom:10px;text-transform:uppercase}
-.tsMid{align-self:center;text-align:center;font-size:18px;color:#8794ad;margin-top:30px}
-.tsSd{display:flex;flex-direction:column;gap:14px}
-.tsP2{display:flex;flex-direction:column;align-items:center;text-align:center;background:#f4f7fb;border-radius:16px;padding:12px 6px 10px}
+.tsCard{background:#fff;color:#12151a;border-radius:18px;padding:20px 16px 16px;border:1px solid #e7ebf2}
+.tsTop{display:flex;justify-content:space-between;align-items:center;margin:0 2px 16px;padding-bottom:12px;border-bottom:2px solid #12151a}
+.tsTt{font-size:11px;font-weight:800;color:#6b7891;text-transform:uppercase;letter-spacing:.1em}
+.tsBr{font-weight:900;font-size:16px;letter-spacing:.01em;text-transform:uppercase;color:#12151a}.tsBr i{font-style:italic;color:#2f6bff}
+.tsCols{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:8px;align-items:start}
+.tsH{text-align:center;font-size:13px;font-weight:900;color:#12151a;margin-bottom:10px;padding-bottom:7px;border-bottom:3px solid #2f6bff;text-transform:uppercase;letter-spacing:.03em}
+.tsMid{align-self:center;text-align:center;font-size:16px;color:#c3cddd;margin-top:30px}
+.tsSd{display:flex;flex-direction:column;gap:10px}
+.tsP2{display:flex;flex-direction:column;align-items:center;text-align:center;background:#f7f9fc;border:1px solid #e3e8f0;border-radius:10px;padding:12px 8px 10px;position:relative}
 .tsPh{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#d8dee5;display:grid;place-items:center;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ring)}.tsPh img{width:100%;height:100%;object-fit:cover;object-position:top}.tsPh .initials{font-weight:800;color:#5b6678;font-size:20px!important;width:auto!important;height:auto!important;background:none!important;box-shadow:none!important}
-.tsPn{font-weight:800;font-size:14.5px;margin-top:9px;line-height:1.2}.tsPm{font-size:11.5px;font-weight:600;color:#6b7891;margin-top:2px}
-.tsStr{display:flex;justify-content:center;align-items:flex-start;gap:4px;margin-top:10px;width:100%}
-.tsSt{display:flex;flex-direction:column;align-items:center;min-width:0;flex:0 1 auto;padding:0 2px}.tsSt b{font-size:19px;font-weight:900;line-height:1.1}.tsSt small{font-size:9.5px;font-weight:700;color:#6b7891;margin-top:3px;line-height:1.15;text-align:center}
-.tsStr.n1 .tsSt b{font-size:24px}.tsStr.n1 .tsSt small{font-size:10.5px}.tsStr.n2 .tsSt{flex:1}.tsStr.n3 .tsSt{flex:1}.tsStr.n3 .tsSt b{font-size:17px}
-.tsSl{font-style:normal;color:#c3cddd;font-size:20px;font-weight:300;line-height:1.05}
-.tsVd{margin:16px 4px 0;text-align:center;padding:11px;border-radius:14px;font-weight:900;font-size:17px;background:#eef2f8;color:#3b475c}.tsVd.win{background:#e5f6ec;color:#16803f}.tsVd.lose{background:#fdecec;color:#b3271f}
-.tsLg{margin:12px 6px 0;text-align:center;font-size:11px;line-height:1.5;color:#6b7891;font-weight:500}.tsLg b{color:#3b475c}
-.tsFt{text-align:center;margin-top:12px;font-size:11px;font-weight:700;color:#a3aec2}
+.tsPh.sq{border-radius:16px}
+.tsPhWrap{position:relative;display:inline-block;line-height:0}
+.tsLogo{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;object-fit:contain;background:#fff;border-radius:50%;box-shadow:0 2px 6px rgba(10,30,60,.35);padding:3px}.tsLogo.sm{width:20px;height:20px;right:-5px;bottom:-5px;padding:2px}
+.tsPn{font-weight:800;font-size:14.5px;margin-top:9px;line-height:1.2}.tsPm{font-size:11px;font-weight:600;color:#6b7891;margin-top:2px}
+.tsStr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin-top:10px;width:100%;border-top:1px solid #e3e8f0;padding-top:8px}
+.tsSt{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0 4px;border-left:1px solid #e3e8f0}.tsSt:first-child{border-left:0}.tsSt b{font-size:18px;font-weight:900;line-height:1.1;color:#2f6bff}.tsSt small{font-size:9px;font-weight:700;color:#6b7891;margin-top:3px;line-height:1.15;text-align:center}
+.tsStr.n1 .tsSt b{font-size:23px}.tsStr.n1 .tsSt small{font-size:10.5px}.tsStr.n3 .tsSt b{font-size:16px}
+.tsVd{margin:18px 2px 0;text-align:center;padding:12px;border-radius:12px;font-weight:900;font-size:16px;background:#eef2f8;color:#3b475c}.tsVd.win{background:#e5f6ec;color:#16803f}.tsVd.lose{background:#fdecec;color:#b3271f}
+.tsLg{margin:12px 2px 0;text-align:center;font-size:11px;line-height:1.5;color:#6b7891;font-weight:500}.tsLg b{color:#3b475c}
+.tsFt{text-align:center;margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a3aec2}
 .tshW{max-width:480px}@media(min-width:900px){.tshW{max-width:640px}}
-.tsPh.big{width:92px;height:92px}.tsPh.mid{width:70px;height:70px}.tsPh.sm{width:44px;height:44px;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ring)}.tsPh.sm .initials{font-size:15px!important}
-.tsP2.ph,.tsP2.sp{background:none;padding:6px 2px}.tsP2.ph .tsPn{font-size:15.5px}
-.tsCols.s-photo .tsSd,.tsCols.s-strip .tsSd{gap:16px}.tsCols.s-photo .tsMid,.tsCols.s-strip .tsMid{margin-top:60px;font-size:22px}
-.tsSL{font-size:11.5px;font-weight:600;color:#6b7891;margin-top:3px;line-height:1.2}.tsSL b{font-size:14px;font-weight:900;color:#12151a}.tsSL small{font-size:10px;font-weight:700}
-.tsP2.sp .tsPn{font-size:14px;margin-top:8px}
-.tsList{display:flex;flex-direction:column;gap:0}.tsList .tsSd{gap:8px}.tsList .tsH{text-align:left;margin:4px 4px 0}
+.tsPh.big{width:84px;height:84px}.tsPh.mid{width:66px;height:66px}.tsPh.sm{width:44px;height:44px;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ring)}.tsPh.sm .initials{font-size:15px!important}
+.tsP2.ph{background:none;border:0;padding:6px 2px}.tsP2.ph .tsPn{font-size:15px}
+.tsCols.s-photo .tsSd{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px}
+.tsCols.s-card .tsSd{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.tsMore{grid-column:1/-1;text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#8794ad;text-transform:uppercase;padding:6px 0 0}
+.tsList{display:flex;flex-direction:column;gap:0}.tsList .tsSd{gap:6px}.tsList .tsH{text-align:left;margin:4px 4px 2px;padding-bottom:6px}.tsList .tsMore{text-align:left;padding-left:4px}
 .tsMidH{text-align:center;color:#8794ad;font-size:18px;margin:10px 0 4px}
 .tsRh{display:flex;align-items:center;gap:6px;padding:0 10px 0 62px}.tsRh span{flex:1}.tsRh em{font-style:normal;width:54px;text-align:center;font-size:10px;font-weight:800;color:#8794ad;text-transform:uppercase}
-.tsRw{display:flex;align-items:center;gap:10px;background:#f4f7fb;border-radius:14px;padding:8px 10px}
+.tsRw{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e7ebf2;border-left:4px solid #2f6bff;border-radius:8px;padding:9px 12px 9px 10px}
 .tsRn{flex:1;min-width:0;display:flex;flex-direction:column}.tsRn b{font-size:14.5px;font-weight:800;line-height:1.2}.tsRn small{font-size:11.5px;font-weight:600;color:#6b7891;margin-top:1px}
-.tsRc{width:54px;text-align:center}.tsRc b{font-size:17px;font-weight:900}
+.tsRc{width:54px;text-align:center}.tsRc b{font-size:17px;font-weight:900;color:#2f6bff}
 @media(max-width:390px){.tsRc,.tsRh em{width:46px}}
 .hvWide{grid-column:1/-1}.hvWide span{flex:1}.hvWide svg{background:#e3edff;color:#1f5bd6}.hvWide em{font-style:normal;font-size:22px;color:#9fb0cc;margin-left:auto}
 .cmpAT{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 14px;padding:12px 14px;border:0;border-radius:14px;background:#e9f1ff;box-shadow:inset 0 0 0 1px #c9dbfb;text-align:left;font:inherit;cursor:pointer;color:#12151a}
@@ -4879,7 +4883,7 @@ tr.pjFlash td,.rcard.pjFlash{animation:pjF 2.6s ease-out}@keyframes pjF{0%,55%{b
 #compare.cmpRes .cmpAT,#compare[data-m=teams] .cmpAT{display:none}
 .tsVd small{display:block;font-size:12px;font-weight:700;color:#5b6678;margin-top:3px}
 .tsHint{font-size:12px;font-weight:600;color:#8b97ad;margin:-2px 0 0 56px}
-.tsh:not(.hideC) .ed b{border-bottom:2px dotted #9fb0cc;cursor:pointer}.tsh:not(.hideC) .tsSt.ed,.tsh:not(.hideC) .tsSL.ed,.tsh:not(.hideC) .tsRc.ed{cursor:pointer}
+.tsh:not(.hideC) .ed b{border-bottom:2px dotted #9fb0cc;cursor:pointer}.tsh:not(.hideC) .tsSt.ed,.tsh:not(.hideC) .tsRc.ed{cursor:pointer}
 .tsNote{margin:8px auto 0;max-width:94%;font-size:10px;font-weight:700;color:#5b6678;background:#e6ecf5;border-radius:999px;padding:3px 9px;text-align:center;line-height:1.25}
 .tsNt{margin-top:3px;font-size:10px;font-weight:700;color:#5b6678;background:#e6ecf5;border-radius:999px;padding:2px 8px;align-self:flex-start;line-height:1.25}
 .tsEd{position:fixed;inset:0;z-index:5;background:rgba(5,8,14,.62);display:flex;align-items:flex-end;justify-content:center}
@@ -9579,6 +9583,7 @@ function renderCmpQB(){var q=document.getElementById('compareBody');if(!q)return
 /* ===== trade share screenshot page ===== */
 var TSH={s:'card',v:true,m:true,a:true,w:true,hide:false};
 try{var _t=JSON.parse(localStorage.getItem('fm_tsh2')||'null');if(_t)for(var _k in TSH)if(_k in _t)TSH[_k]=_t[_k]}catch(e){}
+if(TSH.s==='strip')TSH.s='card'; /* "Strip" was folded into the redesigned "Cards" style and removed as its own option */
 TSH.ov={};
 function tshSave(){try{localStorage.setItem('fm_tsh2',JSON.stringify({s:TSH.s,v:TSH.v,m:TSH.m,a:TSH.a,w:TSH.w}))}catch(e){}}
 function tshPpg(p){var o=TSH.ov[p.id];if(o&&p.logs&&o.sel.length&&o.sel.length<p.logs.length){var t=0;o.sel.forEach(function(i){t+=p.logs[i].ppr});return t/o.sel.length}return p.m&&p.m.ppr!=null?Number(p.m.ppr):null}
@@ -9594,28 +9599,36 @@ function tshStats(v){var p=v.p,w=META.next_week,o=[];
  return o}
 function tshLast(p){var n=p.name.split(' ');var l=n.slice(1).join(' ')||p.name;return /^(jr|sr|ii|iii|iv|v)\.?$/i.test(n[n.length-1])&&n.length>2?n[n.length-2]+' '+n[n.length-1]:l}
 function tshPh(p,cl){return '<div class="tsPh '+(cl||'')+'" style="--ring:'+ring(p.mania||0)+'">'+pic(p)+'</div>'}
-function tshPlayer(id){var v=trCtx().V[id];if(!v)return '';var p=v.p,st=tshStats(v),n=st.length,S=TSH.s;
- if(S==='photo')return '<div class="tsP2 ph">'+tshPh(p,'big')+'<div class="tsPn">'+trEsc(tshLast(p))+'</div><div class="tsPm">'+p.pos+' • '+(p.team||'')+'</div></div>';
+function tshPlayer(id){var v=trCtx().V[id];if(!v)return '';var p=v.p,st=tshStats(v),n=st.length,S=TSH.s,LG=function(c){return tlogo(p.team,c)};
+ if(S==='photo')return '<div class="tsP2 ph"><div class="tsPhWrap">'+tshPh(p,'big sq')+LG('tsLogo')+'</div><div class="tsPn">'+trEsc(tshLast(p))+'</div><div class="tsPm">'+p.pos+' • '+(p.team||'')+'</div></div>';
  var nt=tshNote(p),NT=nt?'<div class="tsNote">'+trEsc(nt)+'</div>':'',FK=function(c){return ' data-fk="'+id+'|'+c.k+'"'+(c.k==='a'?' data-ed="'+id+'"':'')};
- if(S==='strip')return '<div class="tsP2 sp">'+tshPh(p,'mid')+'<div class="tsPn">'+trEsc(tshLast(p))+'</div><div class="tsPm">'+p.pos+'</div>'+st.map(function(c){return '<div class="tsSL'+(c.k==='a'?' ed':'')+'"'+FK(c)+'><b'+(c.col?' style="color:'+c.col+'"':'')+'>'+c.val+'</b> <small>'+c.sh+'</small></div>'}).join('')+NT+'</div>';
  if(S==='list')return '<div class="tsRw">'+tshPh(p,'sm')+'<div class="tsRn"><b>'+trEsc(p.name)+'</b><small>'+p.pos+' • '+(p.team||'')+'</small>'+(nt?'<span class="tsNt">'+trEsc(nt)+'</span>':'')+'</div>'+st.map(function(c){return '<div class="tsRc'+(c.k==='a'?' ed':'')+'"'+FK(c)+'><b'+(c.col?' style="color:'+c.col+'"':'')+'>'+c.val+'</b></div>'}).join('')+'</div>';
- var cells=st.map(function(c,i){return (i?'<i class="tsSl">/</i>':'')+'<div class="tsSt'+(c.k==='a'?' ed':'')+'"'+FK(c)+'><b'+(c.col?' style="color:'+c.col+'"':'')+'>'+c.val+'</b><small>'+(n===3?c.sh:c.lg)+'</small></div>'}).join('');
- return '<div class="tsP2"><div class="tsPh" style="--ring:'+ring(p.mania||0)+'">'+pic(p)+'</div><div class="tsPn">'+trEsc(p.name)+'</div><div class="tsPm">'+p.pos+' • '+(p.team||'')+'</div>'+(n?'<div class="tsStr n'+n+'">'+cells+'</div>':'')+NT+'</div>'}
+ /* 'card' -- the only remaining stat-tile style, folding in what "Strip" used to do (a stacked
+    value/label stat row) but on a square tile rather than a pale pill, matching the bold
+    rectangular board look used on the rankings/waiver graphics. */
+ var cells=st.map(function(c){return '<div class="tsSt'+(c.k==='a'?' ed':'')+'"'+FK(c)+'><b'+(c.col?' style="color:'+c.col+'"':'')+'>'+c.val+'</b><small>'+(n===3?c.sh:c.lg)+'</small></div>'}).join('');
+ return '<div class="tsP2"><div class="tsPhWrap">'+tshPh(p,'mid sq')+LG('tsLogo sm')+'</div><div class="tsPn">'+trEsc(tshLast(p))+'</div><div class="tsPm">'+p.pos+' • '+(p.team||'')+'</div>'+(n?'<div class="tsStr n'+n+'">'+cells+'</div>':'')+NT+'</div>'}
 function tshSides(){if(TR.mode!=='full')return {give:TR.give.slice(),get:TR.get.slice(),full:false};var V=trCtx().V;
  if(TR.solo)return {give:TR.send.my.filter(function(i){return TR.my.includes(i)&&V[i]}),get:TR.inc.filter(function(i){return V[i]&&!TR.my.includes(i)}),full:true,solo:true};
  return {give:TR.send.my.filter(function(i){return TR.my.includes(i)&&V[i]}),get:TR.send.their.filter(function(i){return TR.their.includes(i)&&V[i]}),full:true,solo:false}}
+/* "I give"/"I get" read as first-person from whoever built the trade, so once the card is shared
+   with someone else there's no way to tell whose "I" it is -- and a verdict like 'Big edge to
+   "I give"' doesn't even read like a labeled side. Give both the quick-trade card and the
+   full-team card the same pair of neutral side labels instead, computed once here so the column
+   headers (tshInner) and the verdict text (tshVerdict) can never drift apart. Real team names are
+   used when this is a genuine two-team full-mode trade and names are on file; otherwise (quick
+   mode, or a full-mode trade with no name saved) fall back to generic Team A / Team B. Solo mode
+   (no second team at all -- just a hypothetical add/drop against your own roster) keeps the
+   original "I give"/"I get" wording, since there's no second side to name. */
+function tshLabels(S){if(!S||!S.full||S.solo)return {a:'Team A',b:'Team B'};
+ var n1=(TR.tname||'').trim(),n2=(TR.lg&&TR.lg[TR.lgi]&&TR.lg[TR.lgi].n||'').trim();
+ return {a:n1||'Team A',b:n2||'Team B'}}
 function tshVerdict(){var S=tshSides();if(!S.give.length||!S.get.length)return null;
  if(!S.full){var G=trSide(S.give,S.get.length),R=trSide(S.get,S.give.length);var a=R.tot,b=G.tot,gap=(a-b)/Math.max(a,b,1),ag=Math.abs(gap),
-  /* "me"/"you" read as addressed to whoever is looking at the shared screenshot, so "Edge to
-     you" sounds favorable no matter which way the trade actually leans -- which is exactly
-     the "it always says it favors me" complaint. Name the actual side instead, using the same
-     "I give"/"I get" labels already printed at the top of each column on this card, so the
-     verdict always points at a labeled side instead of an ambiguous pronoun. */
-  who=gap>0?'"I get"':'"I give"';
   /* the color class used to be "me"/"you", which the CSS styled identically (both green) --
      so the card always painted itself as good news no matter which side actually won.
-     Use win/lose/even so a real edge to "I give" renders differently from a real edge
-     to "I get". */
+     Use win/lose/even so a real edge to Team B renders differently from a real edge to Team A. */
+  L=tshLabels(S),who=gap>0?L.a:L.b;
   return {t:ag<.05?'Even trade':ag<.12?'Slight edge to '+who:ag<.25?'Edge to '+who:'Big edge to '+who,c:ag<.05?'even':gap>0?'win':'lose',sub:''}}
  /* full-team: real lineups for both teams, byes and injuries counted */
  var sgn=function(x){return (x>=0?'+':'')+x.toFixed(1)},wN=TR.hz==='now'?.85:.3,sm,st=null;
@@ -9624,23 +9637,32 @@ function tshVerdict(){var S=tshSides();if(!S.give.length||!S.get.length)return n
  sm=f(TR.my,myAfter);
  if(S.solo){return {t:sm>=1.2?'Big upgrade for my team':sm>=.35?'Makes my team better':sm>-.35?'Barely changes my team':sm>-1.2?'Makes my team a bit worse':'Hurts my team',c:sm>=.35?'win':'',sub:'My lineup '+sgn(sm)+' pts/wk'}}
  var thAfter=TR.their.filter(function(i){return !S.get.includes(i)}).concat(S.give);st=f(TR.their,thAfter);
- /* same "I give"/"I get" fix as the quick-mode verdict above -- this full-team mode's card
-    uses the same literal "I give"/"I get" column labels (see tshInner's side() calls), so
-    "me"/"you" here was exactly as ambiguous as it was there. */
- var d=sm-st,ag=Math.abs(d),who=d>0?'"I get"':'"I give"',t;
+ /* same Team A / Team B labels as the quick-mode verdict above, from the same tshLabels()
+    helper that also names tshInner()'s column headers, so this can't drift from what's
+    printed at the top of each column. */
+ var d=sm-st,ag=Math.abs(d),L=tshLabels(S),who=d>0?L.a:L.b,t;
  if(sm>=.35&&st>=.35)t='Helps both teams';else if(Math.abs(sm)<.35&&Math.abs(st)<.35)t='Barely changes either team';else t=ag<.5?'Even trade':ag<1.5?'Slight edge to '+who:ag<3?'Edge to '+who:'Big edge to '+who;
- return {t:t,c:(t==='Helps both teams'||ag<.5)?'':(d>0?'win':'lose'),sub:'My lineup '+sgn(sm)+' · Yours '+sgn(st)+' pts/wk'}}
-function tshInner(){var w=META.next_week,vd=tshVerdict(),S=TSH.s,V=trCtx().V,SD=tshSides(),
+ return {t:t,c:(t==='Helps both teams'||ag<.5)?'':(d>0?'win':'lose'),sub:L.a+' '+sgn(sm)+' · '+L.b+' '+sgn(st)+' pts/wk'}}
+function tshInner(){var w=META.next_week,vd=tshVerdict(),S=TSH.s,V=trCtx().V,SD=tshSides(),CAP=6,
  on=S==='photo'?[]:[TSH.a?'<b>PPG</b> = season average PPR points per game':'',TSH.w?'<b>Proj W'+w+'</b> = projected points this week':'',TSH.m?'<b>Mania</b> = Mania Rating (0-100)':''].filter(Boolean),
  chip=function(k,l,x){return '<button type="button" class="tsB'+((x==null?TSH[k]:x)?' on':'')+'" data-k="'+k+'"'+(k==='s'?' data-v="'+l[0]+'"':'')+'>'+(k==='s'?l[1]:l)+'</button>'},
- sty=[['photo','Photos'],['strip','Strip'],['card','Cards'],['list','List']],
+ sty=[['photo','Photos'],['card','Cards'],['list','List']],
  ctl='<div class="tsCtl"><div class="tsCr"><span>Style</span>'+sty.map(function(x){return chip('s',x,TSH.s===x[0])}).join('')+'</div>'+(S==='photo'?'':'<div class="tsCr"><span>Show</span>'+chip('a','Season PPG')+chip('w','Proj Wk '+w)+chip('m','Mania Rating')+'</div>')+'<div class="tsCr"><span>Verdict</span>'+chip('v','Who it favors')+'</div>'+(S==='photo'||!TSH.a?'':'<div class="tsHint">Tap a PPG number to choose which games count.</div>')+'<div class="tsCr"><button type="button" class="tsB act" data-k="hide">Hide buttons</button><button type="button" class="tsB act" data-k="close">Close</button></div></div>',
  srt=function(ids){return ids.slice().sort(function(x,y){return (V[y]?V[y].tv:0)-(V[x]?V[x].tv:0)})},
  hdr=function(t){if(S!=='list')return '';var h=[];if(TSH.a)h.push(['a','PPG']);if(TSH.w)h.push(['w','Proj W'+w]);if(TSH.m)h.push(['m','Mania']);return '<div class="tsRh"><span></span>'+h.map(function(x){return '<em data-fk="'+t+'|h|'+x[0]+'">'+x[1]+'</em>'}).join('')+'</div>'},
- side=function(ids,t){return '<div class="tsSd"><div class="tsH">'+t+'</div>'+hdr(t)+ids.map(tshPlayer).join('')+'</div>'},
- G=srt(SD.give),R=srt(SD.get),
- body=S==='list'?'<div class="tsList">'+side(G,'I give')+'<div class="tsMidH">⇅</div>'+side(R,'I get')+'</div>':'<div class="tsCols s-'+S+'">'+side(G,'I give')+'<div class="tsMid">⇄</div>'+side(R,'I get')+'</div>';
- return ctl+'<div class="tsCard"><div class="tsTop"><span class="tsBr">FANTASY MANIA</span><span class="tsTt">Trade proposal</span></div>'+body+(TSH.v&&vd?'<div class="tsVd '+vd.c+'">'+vd.t+(vd.sub?'<small>'+vd.sub+'</small>':'')+'</div>':'')+(on.length?'<div class="tsLg">'+on.join(' · ')+'</div>':'')+'<div class="tsFt">fantasymania.org</div></div>'}
+ /* "I give"/"I get" used to head every column regardless of mode, which is ambiguous once the
+    card leaves this screen. Solo mode (a hypothetical add/drop against just your own roster,
+    with no second team at all) keeps that wording since there's nothing else to call the two
+    piles; every other mode uses the shared tshLabels() side names, with " GETS" appended here
+    for the column header specifically (the bare name is reused as-is in tshVerdict's prose). */
+ side=function(ids,t,more){return '<div class="tsSd"><div class="tsH">'+t+'</div>'+hdr(t)+ids.map(tshPlayer).join('')+(more>0?'<div class="tsMore">+'+more+' more</div>':'')+'</div>'},
+ LB=SD.solo?{a:'I give',b:'I get'}:tshLabels(SD),hB=SD.solo?LB.a:trEsc(LB.b)+' GETS',hA=SD.solo?LB.b:trEsc(LB.a)+' GETS',
+ /* cap each side at 6 on the card itself -- a full-team trade can have more players than that,
+    which gets cramped on a shareable image, so show the 6 highest-value and note the rest. This
+    doesn't touch trade-building anywhere else, only this card's own layout. */
+ Gall=srt(SD.give),Rall=srt(SD.get),G=Gall.slice(0,CAP),R=Rall.slice(0,CAP),
+ body=S==='list'?'<div class="tsList">'+side(G,hB,Gall.length-CAP)+'<div class="tsMidH">⇅</div>'+side(R,hA,Rall.length-CAP)+'</div>':'<div class="tsCols s-'+S+'">'+side(G,hB,Gall.length-CAP)+'<div class="tsMid">⇄</div>'+side(R,hA,Rall.length-CAP)+'</div>';
+ return ctl+'<div class="tsCard"><div class="tsTop"><span class="tsTt">Trade proposal</span><span class="tsBr">FANTASY<i>MANIA</i></span></div>'+body+(TSH.v&&vd?'<div class="tsVd '+vd.c+'">'+vd.t+(vd.sub?'<small>'+vd.sub+'</small>':'')+'</div>':'')+(on.length?'<div class="tsLg">'+on.join(' · ')+'</div>':'')+'<div class="tsFt">fantasymania.org</div></div>'}
 function tshEdit(el,id,redraw){var p=byId(id);if(!p||!p.logs||!p.logs.length)return;var o=TSH.ov[id]||(TSH.ov[id]={sel:p.logs.map(function(_,i){return i}),note:''});
  el.querySelectorAll('.tsEd').forEach(function(x){x.remove()});var d=document.createElement('div');d.className='tsEd';
  var FL=function(){return (p.flags||[]).filter(function(f){return f.btn&&f.use})};
