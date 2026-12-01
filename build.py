@@ -4936,6 +4936,8 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 .poFCardH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .poFCardH b{font-size:12.5px;color:#16213a;display:flex;align-items:center;gap:6px}
 .poFCardH span{font-size:13px;font-weight:800;color:#2457b8}
+.poFPctBar{height:5px;border-radius:3px;background:#e4eaf3;overflow:hidden;margin-bottom:9px}
+.poFPctBar i{display:block;height:100%;background:#2457b8;border-radius:3px}
 .poFCavBtn{all:unset;cursor:pointer;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#eaf1fe;color:#2457b8;font-size:12px;font-weight:800}
 .poFCav{background:#f3f6fb;border-radius:9px;padding:8px 9px;margin-bottom:9px}
 .poFCav p{margin:0;font-size:11.5px;line-height:1.45;color:#44506a;font-weight:600}
@@ -7490,30 +7492,45 @@ function poBuild(forced){
   let rounds=[r1];
   while(rounds[rounds.length-1].length>1){let prev=rounds[rounds.length-1],nxt=[];for(let k=0;k<prev.length;k+=2)nxt.push({fromA:k,fromB:k+1});rounds.push(nxt)}
   let teamOfSeed=s=>s==null?null:(standings[s-1]?standings[s-1].i:null),weekOf=ri=>regEnd+1+ri;
-  /* h2h: a quick side simulation (not the main 2500-trial one) for a single projected playoff game --
-     same scoring model (projected total +/- real variance) as the regular-season sim above. */
-  function h2h(ia,ib,w){let n2=600,win=0,pa=wTot(ia,w),pb=wTot(ib,w);for(let t=0;t<n2;t++){let sa=pa*(1+sg*trGauss()),sb=pb*(1+sg*trGauss());if(sa>sb)win++;else if(sa===sb)win+=.5}return win/n2}
-  let proj=[],prevWinners=null;
-  rounds.forEach((rnd,ri)=>{
-   if(ri===0){
-    let out=rnd.map(p=>{
-     if(p.a==null)return {bye:true,seed:p.b,i:teamOfSeed(p.b)};
-     if(p.b==null)return {bye:true,seed:p.a,i:teamOfSeed(p.a)};
-     let ia=teamOfSeed(p.a),ib=teamOfSeed(p.b),w=weekOf(0),pa=h2h(ia,ib,w),winSeed=pa>=.5?p.a:p.b,winI=pa>=.5?ia:ib,pct=Math.round(Math.max(pa,1-pa)*100);
-     return {bye:false,seedA:p.a,seedB:p.b,iA:ia,iB:ib,winSeed,winI,pct,week:w};
-    });
-    proj.push(out);prevWinners=out.map(o=>({seed:o.bye?o.seed:o.winSeed,i:o.bye?o.i:o.winI}));
-   }else{
-    let out=rnd.map(p=>{
-     let A=prevWinners[p.fromA],B=prevWinners[p.fromB];if(!A||!B)return null;
-     let w=weekOf(ri),pa=h2h(A.i,B.i,w),winSeed=pa>=.5?A.seed:B.seed,winI=pa>=.5?A.i:B.i,pct=Math.round(Math.max(pa,1-pa)*100);
-     return {bye:false,seedA:A.seed,seedB:B.seed,iA:A.i,iB:B.i,winSeed,winI,pct,week:w};
-    });
-    proj.push(out);prevWinners=out.map(o=>o?{seed:o.winSeed,i:o.winI}:null);
-   }
-  });
-  pBracket={rounds,proj,playoffTeamCount,byeCount,
-   champ:prevWinners&&prevWinners[0]?prevWinners[0]:null};
+  /* Win probability for one projected playoff game -- same scoring model (projected total +/- real
+     variance) as the regular-season sim above and the Scenario Finder's search, but closed-form
+     (no trials) so it's cheap enough to try every combination of playoff results, not just the
+     single most-likely winner of each game in isolation. That matters: the most-likely winner of
+     round 1 isn't necessarily part of the single most-likely full bracket, since it might then be a
+     near-coinflip in round 2 while a round-1 underdog could have gone on to a near-lock. So below we
+     enumerate every full bracket outcome (every round's games are independent of *how* each team
+     got there, only *who* -- so the whole bracket's probability is just the product of each game's)
+     and keep the one combination with the highest joint probability. */
+  function h2h(ia,ib,w){let pa=wTot(ia,w),pb=wTot(ib,w),sd=Math.sqrt(Math.pow(sg*pa,2)+Math.pow(sg*pb,2))||1e-6;return (pa<=0&&pb<=0)?.5:poNormCdf((pa-pb)/sd)}
+  let h2hCache=new Map();
+  function h2hC(ia,ib,w){let k=ia+'_'+ib+'_'+w,c=h2hCache.get(k);if(c!=null)return c;let p=h2h(ia,ib,w);h2hCache.set(k,p);return p}
+  let R=rounds.length,best=null;
+  (function rec(ri,prevWinners,projSoFar,logP){
+   let rnd=rounds[ri];
+   (function go(idx,outRow,winners,lp){
+    if(idx===rnd.length){
+     let nextProj=projSoFar.concat([outRow]);
+     if(ri===R-1){if(best===null||lp>best.logP)best={logP:lp,proj:nextProj,champ:winners[0]};}
+     else rec(ri+1,winners,nextProj,lp);
+     return;
+    }
+    if(ri===0){
+     let p=rnd[idx];
+     if(p.a==null){go(idx+1,outRow.concat([{bye:true,seed:p.b,i:teamOfSeed(p.b)}]),winners.concat([{seed:p.b,i:teamOfSeed(p.b)}]),lp);return}
+     if(p.b==null){go(idx+1,outRow.concat([{bye:true,seed:p.a,i:teamOfSeed(p.a)}]),winners.concat([{seed:p.a,i:teamOfSeed(p.a)}]),lp);return}
+     let ia=teamOfSeed(p.a),ib=teamOfSeed(p.b),w=weekOf(0),pa=h2hC(ia,ib,w);
+     go(idx+1,outRow.concat([{bye:false,seedA:p.a,seedB:p.b,iA:ia,iB:ib,winSeed:p.a,winI:ia,pct:Math.round(pa*100),week:w}]),winners.concat([{seed:p.a,i:ia}]),lp+Math.log(Math.max(pa,1e-9)));
+     go(idx+1,outRow.concat([{bye:false,seedA:p.a,seedB:p.b,iA:ia,iB:ib,winSeed:p.b,winI:ib,pct:Math.round((1-pa)*100),week:w}]),winners.concat([{seed:p.b,i:ib}]),lp+Math.log(Math.max(1-pa,1e-9)));
+    }else{
+     let A=prevWinners[rnd[idx].fromA],B=prevWinners[rnd[idx].fromB];
+     if(!A||!B){go(idx+1,outRow.concat([null]),winners.concat([null]),lp);return}
+     let w=weekOf(ri),pa=h2hC(A.i,B.i,w);
+     go(idx+1,outRow.concat([{bye:false,seedA:A.seed,seedB:B.seed,iA:A.i,iB:B.i,winSeed:A.seed,winI:A.i,pct:Math.round(pa*100),week:w}]),winners.concat([{seed:A.seed,i:A.i}]),lp+Math.log(Math.max(pa,1e-9)));
+     go(idx+1,outRow.concat([{bye:false,seedA:A.seed,seedB:B.seed,iA:A.i,iB:B.i,winSeed:B.seed,winI:B.i,pct:Math.round((1-pa)*100),week:w}]),winners.concat([{seed:B.seed,i:B.i}]),lp+Math.log(Math.max(1-pa,1e-9)));
+    }
+   })(0,[],[],logP);
+  })(0,null,[],0);
+  pBracket=best?{rounds,proj:best.proj,playoffTeamCount,byeCount,champ:best.champ}:null;
  }
  let v={wk,regEnd,playoffTeamCount,byeCount,rows,
   odds:rows.slice().sort((a,b)=>b.odds-a.odds||a.seed-b.seed),
@@ -7661,7 +7678,7 @@ function poFindHTML(PO){
      cavBtn=sc.caveats&&sc.caveats.length?`<button type="button" class="poFCavBtn" data-k="${cavKey}">&#9432;</button>`:'',
      cavOpen=TRFCAV===cavKey,
      cavHTML=cavOpen&&sc.caveats&&sc.caveats.length?`<div class="poFCav">${sc.caveats.map(c=>`<p>This assumes <b>${nameOf(c.upper)}</b> finishes with more total points than <b>${nameOf(c.lower)}</b> &mdash; they're only about <b>${c.gap}pt${c.gap===1?'':'s'}</b> apart in our projection with ${c.weeksLeft} week${c.weeksLeft===1?'':'s'} left, close enough it could go either way. If ${nameOf(c.lower)} ends up ahead instead, this scenario doesn't play out as shown.</p>`).join('')}</div>`:'';
-    return `<div class="poFCard"><div class="poFCardH"><b>${label}${cavBtn}</b><span>${pctLabel}</span></div>${cavHTML}<div class="poFReq">${rows}</div><button type="button" class="poFUse" data-idx="${idx}">Use this scenario</button></div>`;
+    return `<div class="poFCard"><div class="poFCardH"><b>${label}${cavBtn}</b><span>${pctLabel}</span></div><div class="poFPctBar"><i style="width:${Math.max(2,Math.min(100,pctRaw))}%"></i></div>${cavHTML}<div class="poFReq">${rows}</div><button type="button" class="poFUse" data-idx="${idx}">Use this scenario</button></div>`;
    }).join('');
   }
  }
