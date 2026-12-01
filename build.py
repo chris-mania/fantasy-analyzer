@@ -2845,12 +2845,29 @@ try:
             if x >= lo:
                 return v
         return T[-1][1]
-    _sp = pd.read_csv(stats_url, low_memory=False)
-    _tm = pd.read_csv(f"{BASE}/stats_team/stats_team_week_{SEASON}.csv", low_memory=False)
+    # github.com/.../releases/download/... redirects to a short-lived signed URL (nflverse-data
+    # hosts these as release assets). By the time this section runs -- late in the build, after
+    # several other slow fetches -- that signed token can have already expired, which surfaced as
+    # "HTTP Error 618: jwt:expired" and silently skipped the whole kicker/defense section (caught
+    # by the except below, so the build still "succeeded" with K/D quietly falling back to 0.0 on
+    # the live site). A fresh pd.read_csv() re-resolves the github.com URL and gets a brand-new,
+    # unexpired signed redirect each time, so retrying on failure is enough -- no caching involved.
+    def _kd_get(url, tries=3):
+        _last = None
+        for _i in range(tries):
+            try:
+                return pd.read_csv(url, low_memory=False)
+            except Exception as _e2:
+                _last = _e2
+                if _i < tries - 1:
+                    _t.sleep(3 * (_i + 1))
+        raise _last
+    _sp = _kd_get(stats_url)
+    _tm = _kd_get(f"{BASE}/stats_team/stats_team_week_{SEASON}.csv")
     _sch = None
     for _u in (f"{BASE}/schedules/games.csv", f"{BASE}/schedules/games.csv.gz"):
         try:
-            _sch = pd.read_csv(_u, low_memory=False)
+            _sch = _kd_get(_u)
             break
         except Exception:
             pass
@@ -10270,10 +10287,13 @@ function kdVsHTML(p){var r=p.r,isK=r.pos==='K',opp=r.opp;if(!opp||r.bye)return '
  }catch(e){console.error(e)}return res}})();
 
 function trKdRows(ids,w,mt,sc){if(!KD.on||sc==='bench')return '';var T=kdTeam(ids,w),h='',FUT=w>META.next_week;
- function one(r,slot,lab,av){if(!r){return '<div class="tslot trTs empty2"><span class="tpos">'+slot+'</span><span></span><div class="tnm"><b>No '+lab+' on this roster</b><small>Counted as the league average</small></div><div class="tv">'+(FUT||mt==='mania'?'':av.toFixed(1))+'</div></div>'}
+ function one(r,slot,lab,av,empty){if(!r){return '<div class="tslot trTs empty2"><span class="tpos">'+slot+'</span><span></span><div class="tnm"><b>No '+lab+' on this roster</b><small>Counted as the league average</small></div><div class="tv">'+(FUT||mt==='mania'?'':empty?'—':av.toFixed(1))+'</div></div>'}
   var p=kdPl(r.id),val=mt==='mania'?(r.rating==null?'\u2014':r.rating.toFixed(1)):mt==='avg'?r.ppg.toFixed(1):(FUT?'\u2014':(function(){var x=kdWk(r,w);return x==null?'\u2014':(+x).toFixed(1)})()),opp=r.bye?'Bye':(r.opp?(r.home?'vs ':'at ')+r.opp:'');
   return '<div class="tslot trTs"><span class="tpos">'+slot+'</span>'+thumb(p)+'<div class="tnm"><b class="tlink" data-kdopen="'+r.id+'">'+trEsc(r.name)+'</b><small>'+r.team+' \u2022 '+(r.pos==='K'?'K':'D/ST')+(opp?' \u2022 '+opp:'')+'</small></div><div class="tv'+(mt==='mania'&&r.rating!=null?' '+grade(r.rating):'')+'">'+val+'</div></div>'}
- var av=kdAvg();if(T.kon)h+=one(T.k,'K','kicker',av.k);if(T.don)h+=one(T.d,'D/ST','defense',av.d);return h}
+ /* if the kicker/defense data source came back empty this build (e.g. a transient fetch failure),
+    kdAvg() has nothing to average and returns 0 -- show "--" instead of a misleading "0.0". */
+ var av=kdAvg(),kEmpty=!(KDX.k&&KDX.k.length),dEmpty=!(KDX.d&&KDX.d.length);
+ if(T.kon)h+=one(T.k,'K','kicker',av.k,kEmpty);if(T.don)h+=one(T.d,'D/ST','defense',av.d,dEmpty);return h}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-kdopen]');if(!t)return;var q=kdPl(t.dataset.kdopen);if(q)openKDP(q)});
 /* ===== K / D rankings board v187: many stats, sortable, each with rank n/32 and color ===== */
 var KDS={k:'wk',dir:-1};
