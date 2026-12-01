@@ -9984,7 +9984,12 @@ function loadLeague(m,us,lg){var B=m.querySelector('.trModalB');B.innerHTML='<b>
   var miss=[],umap={},smap={};usr.forEach(function(x){umap[x.user_id]=x});
   var teams=ros.map(function(r,k){var o=umap[r.owner_id]||{},nm=((o.metadata&&o.metadata.team_name)||o.display_name||('Team '+(k+1))).slice(0,30),ids=[];
    (r.players||[]).forEach(function(sid){var s=P[sid];if(!s)return;if(/^(K|DEF)$/.test(s.position||'')){var kq=kdSl(s,sid);if(kq){smap[sid]=kq;if(ids.indexOf(kq)<0)ids.push(kq)}return}if(!/^(QB|RB|WR|TE)$/.test(s.position||''))return;var c=idx[trEspnKey(s.full_name||((s.first_name||'')+' '+(s.last_name||'')))]||[],p=c.find(function(x){return x.pos===s.position})||c[0];if(p){smap[sid]=p.id;if(ids.indexOf(p.id)<0)ids.push(p.id)}else miss.push(s.full_name)});
-   var st=r.settings||{},w=+st.wins||0,l=+st.losses||0,t=+st.ties||0;return {n:nm,ids:ids,w:w,l:l,t:t,rec:w+'-'+l+(t?'-'+t:'')}});
+   /* Sleeper splits points into a whole number plus a separate decimal field (fpts/fpts_decimal,
+      fpts_against/fpts_against_decimal) instead of one float like ESPN's pointsFor/pointsAgainst --
+      this was never read here, so every Sleeper team's PF/PA silently stayed 0 (pf/pa default to 0
+      in lgApply). Match ESPN's team shape (pf/pa) so standings, the real-points tiebreaker and the
+      playoff-odds engine's tiebreaker all work the same for a Sleeper league as they do for ESPN. */
+   var st=r.settings||{},w=+st.wins||0,l=+st.losses||0,t=+st.ties||0,pf=(+st.fpts||0)+(+st.fpts_decimal||0)/100,pa=(+st.fpts_against||0)+(+st.fpts_against_decimal||0)/100;return {n:nm,ids:ids,w:w,l:l,t:t,rec:w+'-'+l+(t?'-'+t:''),pf:pf,pa:pa}});
   var me=ros.findIndex(function(r){return r.owner_id===us.user_id});
   var rp=lg.roster_positions||[],cnt={};rp.forEach(function(x){cnt[x]=(cnt[x]||0)+1});
   var set={n:teams.length,QB:Math.max(1,cnt.QB||1),RB:cnt.RB||0,WR:cnt.WR||0,TE:cnt.TE||0,FLEX:(cnt.FLEX||0)+(cnt.REC_FLEX||0)+(cnt.WRRB_FLEX||0)+(cnt.SUPER_FLEX||0),sf:(cnt.SUPER_FLEX||0)>0,K:(cnt.K||0)>0,DST:(cnt.DEF||0)>0};
@@ -10032,8 +10037,8 @@ function refresh(force){var l=cur();if(!l||!l.sl||busy)return;if(!navigator.onLi
    if(P){var idx={};Object.values(trCtx().V).forEach(function(v){var k=trEspnKey(v.p.name);(idx[k]=idx[k]||[]).push(v.p)});
     need.forEach(function(sid){var s=P[sid],p=null,kq=s&&/^(K|DEF)$/.test(s.position||'')?kdSl(s,sid):0;if(s&&/^(QB|RB|WR|TE)$/.test(s.position||'')){var c=idx[trEspnKey(s.full_name||((s.first_name||'')+' '+(s.last_name||'')))]||[];p=c.find(function(x){return x.pos===s.position})||c[0]}if(p)map[sid]=p.id;else if(kq)map[sid]=kq;else if(s&&/^(K|DEF)$/.test(s.position||''))delete map[sid];else map[sid]=0})}
    var um={};usr.forEach(function(x){um[x.user_id]=x});
-   var teams=ros.map(function(r,k){var o=um[r.owner_id]||{},st=r.settings||{},w=+st.wins||0,lo=+st.losses||0,t=+st.ties||0,ids=[];(r.players||[]).forEach(function(s){var q=map[s];if(q&&ids.indexOf(q)<0)ids.push(q)});
-    return {n:((o.metadata&&o.metadata.team_name)||o.display_name||('Team '+(k+1))).slice(0,30),ids:ids,w:w,l:lo,t:t,rec:w+'-'+lo+(t?'-'+t:'')}});
+   var teams=ros.map(function(r,k){var o=um[r.owner_id]||{},st=r.settings||{},w=+st.wins||0,lo=+st.losses||0,t=+st.ties||0,ids=[],pf=(+st.fpts||0)+(+st.fpts_decimal||0)/100,pa=(+st.fpts_against||0)+(+st.fpts_against_decimal||0)/100;(r.players||[]).forEach(function(s){var q=map[s];if(q&&ids.indexOf(q)<0)ids.push(q)});
+    return {n:((o.metadata&&o.metadata.team_name)||o.display_name||('Team '+(k+1))).slice(0,30),ids:ids,w:w,l:lo,t:t,rec:w+'-'+lo+(t?'-'+t:''),pf:pf,pa:pa}});
    var me=ros.findIndex(function(r){return r.owner_id===l.sl.uid});if(me<0){if(force)toast('Your team was not found in this Sleeper league.',1);return}if(!teams.length)return;
    l.sl.map=map;var c2=cur();if(c2!==l)return;
    if(sig(teams)!==sig(l.lgAll)){var off=TR.lgOff;lgApply(teams,me,true);TR.lgOff=off;lgSaveCur();lgRefresh();if(force)toast('Updated from Sleeper. Rosters changed.')}
