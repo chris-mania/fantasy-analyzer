@@ -4879,7 +4879,11 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 .poPk{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 11px;border-radius:12px;background:#f3f6fb;box-shadow:inset 0 0 0 1px #dde5f1;min-width:0}
 .poPk b{font-size:13px;color:#16213a;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .poPk small{font-size:11px;color:#6b7a94;font-weight:600}
-.poPk.win{background:#e8f1ff;box-shadow:inset 0 0 0 2px #2f6bff}
+.poPk.win{background:#e8f9ef;box-shadow:inset 0 0 0 2px #0b8a47}
+.poPk.win b{color:#0b8a47;font-weight:800}
+.poPk.los{opacity:.5}
+.poPk.los b{text-decoration:line-through;text-decoration-color:#c8d0df}
+.poMuLocked{color:#0b8a47;font-weight:800;letter-spacing:0}
 .poVs{font-size:11px;font-weight:800;color:#8a97ad}
 .poTicket{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-radius:16px;padding:13px 15px;margin-bottom:14px}
 .poTicket b{font-size:21px;font-weight:900}
@@ -4932,6 +4936,7 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 .poFLoad small{display:block;margin-top:7px;font-size:12px;color:#5b6b85;font-weight:700}
 .poFMsg{margin-top:12px;font-size:12.5px;font-weight:700;color:#8a97ad}
 .poFNote{margin:0 0 12px;font-size:12px;font-weight:600;color:#6b5a0a;background:#fff8e1;border-radius:10px;padding:9px 10px;box-shadow:inset 0 0 0 1px #f0dfa0}
+.poFExplain{margin:0 0 12px;font-size:11.5px;line-height:1.45;font-weight:600;color:#5b6b85;background:#fff;border-radius:10px;padding:9px 10px;box-shadow:inset 0 0 0 1px #dde5f1}
 .poFCard{background:#fff;border-radius:12px;padding:11px 12px;margin-top:12px;box-shadow:inset 0 0 0 1px #dde5f1}
 .poFCardH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .poFCardH b{font-size:12.5px;color:#16213a;display:flex;align-items:center;gap:6px}
@@ -7667,8 +7672,9 @@ function poFindHTML(PO){
   else if(R.possible===null||!R.scenarios.length){body=`<div class="poFMsg">Couldn't find a realistic path there within a reasonable search &mdash; it may still be mathematically possible, just vanishingly unlikely.</div>`;}
   else{
    let curOdds=poFindCurOdds(PO,TRFT,TRFG),topPct=R.scenarios[0].probability*100,
-    note=(curOdds!=null&&curOdds*100-topPct>8)?`<p class="poFNote">Its real odds for this are ${Math.round(curOdds*100)}% &mdash; well above any single path below, because many different combinations of results get there. These are just the handful of most likely individual paths, not the full picture.</p>`:'';
-   body=note+R.scenarios.slice(0,6).map((sc,idx)=>{
+    gapNote=(curOdds!=null&&curOdds*100-topPct>8)?` Its real odds for this are ${Math.round(curOdds*100)}% overall &mdash; well above any single path here, because many different combinations of results get there.`:'',
+    explain=`<p class="poFExplain">Each card is one specific combination of results and shows only the games that actually swing it &mdash; not a full list of every path that works, and not every game on the schedule. A team can simply vanish from the picture because the model already expects it to fade on its own, without needing to force that here.${gapNote}</p>`;
+   body=explain+R.scenarios.slice(0,6).map((sc,idx)=>{
     let pctRaw=sc.probability*100,pctLabel=pctRaw<1?'<1%':Math.round(pctRaw)+'%',
      label=idx===0?'Most likely':'Next most likely #'+(idx+1),
      rowHTML=rg=>{let loser=rg.winner===rg.h?rg.a:rg.h,side=ti=>`<span class="poFSide${ti===rg.winner?' win':' los'}${ti===TRFT?' me':''}">${nameOf(ti)}</span>`;
@@ -7693,10 +7699,19 @@ function poFirstPct(r){return r.firstProven==='clinched'?'100%':r.firstProven===
    import doesn't know about yet -- a score of 0 both sides just means that game hasn't been imported
    as final, so it never counts as "played". Catches "it's Tuesday and they forgot to re-import" without
    any day-of-week guesswork: it only fires once there is an actual gap, and clears the moment they do. */
+/* siteWk tracks real NFL games (via the site-wide stats pull, same for every visitor); importedWk
+   tracks the user's own ESPN fantasy league export. Those two don't finalize on the same schedule --
+   NFL games finish through Thursday-Monday, but ESPN doesn't post a fantasy week's FINAL score until
+   Tuesday morning (stat corrections, etc.), so importedWk normally sits exactly one week behind
+   siteWk the whole Thu-Mon stretch even right after a fresh re-import. Only flag that as stale once
+   it's had a chance to actually finalize (Tuesday or later); two or more weeks behind is never normal. */
 function poStale(){let A=TR.espnAdv;if(!A||!A.sched||!A.sched.length)return false;
  let importedWk=0;A.sched.forEach(g=>{if((g.hp>0||g.ap>0)&&g.w>importedWk)importedWk=g.w});
- let siteWk=(META.next_week||1)-1;
- return siteWk>importedWk}
+ let siteWk=(META.next_week||1)-1,gap=siteWk-importedWk;
+ if(gap<=0)return false;
+ if(gap>1)return true;
+ let day=new Date().getDay();
+ return day===2||day===3}
 /* Same 3-bucket read everywhere a team's scenario shows up: green = in good shape on its own (clinched,
    or controls its own destiny), amber = still has to go win specific games, red = needs help from other
    results, or it's already over. Mirrors the green/yellow/red the Strength tab already uses. */
@@ -7815,8 +7830,8 @@ function poScenarioHTML(PO){
  let wkBar=`<div class="poWk"><button type="button" class="poWkN" data-d="-1"${TRSCW===PO.wk?' disabled':''}>&lsaquo;</button><div class="poWkS">${weeks.map(w=>{let has=Object.keys(TRSC).some(k=>k.indexOf(w+'|')===0);return `<button type="button" class="poScWkBtn${w===TRSCW?' on':''}" data-w="${w}">Week ${w}${has&&w!==TRSCW?' &bull;':''}</button>`}).join('')}</div><button type="button" class="poWkN" data-d="1"${TRSCW===PO.regEnd?' disabled':''}>&rsaquo;</button></div>`;
  let games=(A.sched||[]).filter(g=>g.w===TRSCW);
  let mu=games.map(g=>{let key=g.w+'|'+g.h+'|'+g.a,winner=TRSC[key],mine=g.h===PO.me.i||g.a===PO.me.i,
-   side=(ti,oti)=>`<button type="button" class="poPk${winner===ti?' win':''}" data-key="${key}" data-win="${ti}"><b>${nameOf(ti)}</b><small>${trEsc((all[ti]&&all[ti].rec)||'')}</small></button>`;
-  return `<div class="poMuMeta">${mine?'YOUR MATCHUP':'WEEK '+TRSCW}</div><div class="poMuRow">${side(g.h,g.a)}<span class="poVs">VS</span>${side(g.a,g.h)}</div>`;
+   side=ti=>{let picked=winner!=null,isWin=winner===ti;return `<button type="button" class="poPk${isWin?' win':''}${picked&&!isWin?' los':''}" data-key="${key}" data-win="${ti}"><b>${isWin?'&#10003; ':''}${nameOf(ti)}</b><small>${trEsc((all[ti]&&all[ti].rec)||'')}</small></button>`};
+  return `<div class="poMuMeta">${mine?'YOUR MATCHUP':'WEEK '+TRSCW}${winner!=null?' <span class=\"poMuLocked\">&#128274; Locked</span>':''}</div><div class="poMuRow">${side(g.h)}<span class="poVs">VS</span>${side(g.a)}</div>`;
  }).join('');
  let tbl=`<div class="lgSr lgSh"><span>#</span><span>Team</span><span>Odds</span><span>Seed</span></div>${SC.odds.map((r,k)=>{let cat=poScenCat(r.proven,r.k),c=poScenColor(cat);return `<div class="lgSr${r.me?' me':''}"><span class="lgRk">${k+1}</span><span class="lgNm">${trEsc(r.n)}<small style="display:block;color:#8a97ad;font-weight:700">Bye ${poByePct(r)} &middot; 1st ${poFirstPct(r)}</small></span><span style="color:${c};font-weight:800">${poPct(r)}</span><span>${Math.round(r.seed)}</span></div>`}).join('')}`;
  return `${poFindHTML(PO)}${ticket}${wkBar}${mu||'<p class="lgNote">No games left this week.</p>'}
