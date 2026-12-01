@@ -88,8 +88,7 @@ function drawWaiver(){
  '<div class="it" style="position:absolute;left:34px;top:212px;font-size:130px;line-height:.9;letter-spacing:-.01em;white-space:nowrap"><span style="color:#0a63ff">'+esc(POS)+' RANKINGS</span></div>'+
  '<div style="position:absolute;left:34px;top:349px;display:flex;align-items:center;height:48px">'+
   '<div class="it" style="background:#0b0f17;color:#fff;font-size:32px;padding:5px 32px 5px 22px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%);text-transform:uppercase">Week '+(D.week||'')+'</div>'+
-  '<span class="posb" style="background:'+pc+';margin-left:-10px">'+esc(POS)+'</span>'+
-  '<div style="font:800 24px \'Barlow Condensed\';background:#e9eef7;padding:13px 22px 11px;letter-spacing:.04em;text-transform:uppercase;color:#36435a">Top '+rows.length+' '+NAMES[POS]+' <span style="color:#0a63ff;margin:0 8px">|</span> Pickups To Target</div></div><div class="rows">';
+  '<div style="font:800 24px \'Barlow Condensed\';background:#e9eef7;padding:13px 22px 11px;letter-spacing:.04em;text-transform:uppercase;margin-left:-10px;color:#36435a">Top '+rows.length+' '+NAMES[POS]+' <span style="color:#0a63ff;margin:0 8px">|</span> Pickups To Target</div></div><div class="rows">';
  rows.forEach(function(p,i){
   h+='<div class="r"><div class="n">'+(i+1)+'</div><div class="hd2">'+imgTag(p.h,p.n)+'</div><div class="lg">'+imgTag(p.l,p.t)+'</div><div style="padding-left:16px;border-left:2px solid #d7deea;height:100%;display:grid;align-content:center;min-width:0"><div class="nm">'+esc(p.n)+'</div><div class="sb">'+esc(p.t)+' '+esc(POS)+' &middot; vs '+esc(p.o)+'</div></div><div class="pj"><small>PROJ</small><b>'+p.p.toFixed(1)+'</b>'+(typeof p.a==='number'?'<div style="font:700 13px Barlow;color:#1ea85d;margin-top:3px;letter-spacing:.03em">'+Math.round(p.a)+'% AVAIL</div>':'')+'</div></div>'
  });
