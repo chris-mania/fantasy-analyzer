@@ -7872,14 +7872,26 @@ function poFindHTML(PO){
   else if(R.possible===null||!R.scenarios.length){body=`<div class="poFMsg">Couldn't find a realistic path there within a reasonable search &mdash; it may still be mathematically possible, just vanishingly unlikely.</div>`;}
   else{
    let curOdds=poFindCurOdds(PO,TRFT,TRFG),topPct=R.scenarios[0].probability*100,
-    gapNote=(curOdds!=null&&curOdds*100-topPct>8)?` Its real odds for this are ${Math.round(curOdds*100)}% overall &mdash; well above any single path here, because many different combinations of results get there.`:'',
+    /* When the top scenario needs no single game forced (every remaining game already goes the way
+       the model favors), its "probability" as computed here is the empty product -- 1, i.e. 100%.
+       That is not really a probability: it only means no ONE swap away from the model's own forecast
+       costs the goal. It says nothing about SEVERAL things going wrong at once (this team losing
+       games it's favored in while a rival close behind wins theirs), which is exactly what can still
+       cost a "should be fine" bye or seed, and exactly what the real Monte-Carlo odds (curOdds) already
+       price in. So once nothing is required, show the real simulated odds instead of a false 100%, and
+       say so plainly instead of implying it's locked up. Only the first (cheapest/most-likely) scenario
+       can ever have zero required games -- the search dedupes by required-game signature, so a second
+       scenario with the same (empty) signature is never stored. */
+    topReq0=R.scenarios[0].requiredGames.length===0,
+    gapNote=(curOdds!=null&&!topReq0&&curOdds*100-topPct>8)?` Its real odds for this are ${Math.round(curOdds*100)}% overall &mdash; well above any single path here, because many different combinations of results get there.`:'',
     explain=`<p class="poFExplain">Each card is one specific combination of results and shows only the games that actually swing it &mdash; not a full list of every path that works, and not every game on the schedule. A team can simply vanish from the picture because the model already expects it to fade on its own without needing to be forced here &mdash; the standings table on each card shows exactly where that leaves them.${gapNote}</p>`;
    body=explain+R.scenarios.slice(0,6).map((sc,idx)=>{
-    let pctRaw=sc.probability*100,pctLabel=pctRaw<1?'<1%':Math.round(pctRaw)+'%',
+    let req0=sc.requiredGames.length===0,soften=idx===0&&req0&&curOdds!=null&&curOdds<.995,
+     pctRaw=soften?curOdds*100:sc.probability*100,pctLabel=pctRaw<1?'<1%':Math.round(pctRaw)+'%',
      label=idx===0?'Most likely':'Next most likely #'+(idx+1),
      rowHTML=rg=>{let loser=rg.winner===rg.h?rg.a:rg.h,side=ti=>`<span class="poFSide${ti===rg.winner?' win':' los'}${ti===TRFT?' me':''}">${nameOf(ti)}</span>`;
       return `<div class="poFReqRow"><span class="poFVs">${side(rg.winner)}<i class="poFBeat">beat</i>${side(loser)}</span><small>Week ${rg.w}</small></div>`;},
-     rows=sc.requiredGames.length?sc.requiredGames.map(rowHTML).join(''):`<div class="poFReqRow"><span>Already on track &mdash; nothing specific required beyond what's already projected.</span></div>`,
+     rows=sc.requiredGames.length?sc.requiredGames.map(rowHTML).join(''):soften?`<div class="poFReqRow"><span>This is the model's own forecast, and no single upset among the remaining games alone would cost it &mdash; but it isn't fully clinched yet. The real odds (${Math.round(curOdds*100)}%) already price in more than one thing going wrong at once, like this team losing games it's favored in while a team close behind wins out.</span></div>`:`<div class="poFReqRow"><span>Already on track &mdash; nothing specific required beyond what's already projected.</span></div>`,
      cavKey=TRFT+'|'+TRFG+'|'+idx,
      cavBtn=sc.caveats&&sc.caveats.length?`<button type="button" class="poFCavBtn" data-k="${cavKey}">&#9432;</button>`:'',
      cavOpen=TRFCAV===cavKey,
