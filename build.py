@@ -10358,7 +10358,7 @@ function build(){
  var pj=hpj?hpj.querySelector('b'):null,pjTxt=hpj?txt(hpj):'',rg=(pjTxt.match(/typical range[^)]*/)||[''])[0],chg=hpj?txt(hpj.querySelector('.pjChg,.pjD,.since')||{textContent:''}):'',pjSub=rg?rg:(p.pos==='QB'||!p.kd?'PPR':'points');
  var wkN=(wLab.match(/\d+/)||[''])[0];
  var wTile=tile(fv(wBig)||'—',wLab.toUpperCase(),'',wBig?wBig.className.replace('scorebig','').trim():'');
- var pjTile=tile(pj?txt(pj):'—',(wkN?'WEEK '+wkN+' ':'')+'PROJECTION','','',!!(hpj&&hpj.querySelector('[data-pj],.pjMore,a,button')));
+ var pjTile=tile(pj?txt(pj):'—',(wkN?'WEEK '+wkN+' ':'')+'PROJ.','','',!!(hpj&&hpj.querySelector('[data-pj],.pjMore,a,button')));
  var tRow=top.querySelector('.dkTRow');tRow.innerHTML=wTile+pjTile;tRow.insertBefore(ov,tRow.firstChild);tRow.children[1].classList.add('dkWk');tRow.children[2].classList.add('dkPj');
  var kp=[];
  if(p.kd){var r=p.r,st=r.st||{};if(r.pos==='K')kp.push(tile((+r.ppg).toFixed(1),'POINTS / GAME','season average'),tile(st.fgp==null?'—':st.fgp+'%','FIELD GOAL %','season'));else kp.push(tile((+r.ppg).toFixed(1),'POINTS / GAME','season average'),tile(st.pa==null?'—':st.pa,'POINTS ALLOWED','per game'))}
