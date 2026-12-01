@@ -1069,3 +1069,83 @@ body,button,input,select,textarea,.pill,.rcard,.hc,.hs{font-family:'Barlow','Hel
 @media(min-width:801px){
  .topbar .nav{justify-content:space-between!important}
 }
+
+/* ===== pass 45: MY TEAM desktop header cleanup (Dec 2026) =====
+   Only the "MY TEAM" title, the league control card and the OVERVIEW..PLAYOFFS tab bar change,
+   and only at desktop widths (>=1024px) -- the tab bar's own look and everything below it (and
+   the Trade/Compare tabs' own lgBox, scoped separately under #trade/#cmpTeams) stay untouched.
+
+   1) Alignment: build.py caps the league card at max-width:1180px and the tab bar at 900px
+      ("#team .lgBox.on{max-width:1180px...}" / "#team .tmTabs{max-width:900px...}"), while the
+      "TEAM GRADE" card (.trRC) and the "MY TEAM" <h1 class="title"> have no cap at all and both
+      just fill their shared parent's full width -- build.py's own "#team #teamBody,#team .tcol"
+      1180px rule (meant to match it) is dead code (neither #teamBody nor .tcol exists under
+      #team -- #teamBody only exists under Compare's own team-vs-team body, and .tcol is never
+      used anywhere), so despite appearances the card was never actually 1180px-capped. Confirmed
+      via live measurement that title/lgBox/tabs all share one parent with .trRC at the exact
+      same width, so the real fix is to drop the 1180px/900px caps (not match them) and let the
+      card and tab bar fill that same parent width too, exactly like the title and the card do.
+   2) Replace the soft drop shadow on the league card with a crisp bordered card, matching
+      COMPARE's clean container look (#F8FAFC fill, 1px #E2E8F0 border, 12px radius). build.py's
+      own "#team .lgBox.on" rule sets that shadow with an ID+2-class selector, which beats this
+      file's earlier blanket ".lgBox{box-shadow:none!important}" (line 13) on specificity alone,
+      so it's re-declared off here at matching (and loaded-later) specificity instead.
+   3) Two clean rows instead of one crowded flex-wrap line: info+selectors on row 1, action
+      buttons on row 2 behind a 1px divider. build.py's .lgBtns is already display:contents
+      ("#team .lgBox.on .lgBtns{display:contents}"), so its children (both selects, the three
+      buttons, the More details) already lay out as direct flex siblings of the info <div> inside
+      .lgBox.on -- reordered here with `order`, with a zero-height ::after flex item
+      (flex-basis:100%) forcing the wrap point between the two rows. Button colors (blue primary
+      "Fantasy App view", dark "Refresh league", light-blue "Add league or team") are already
+      right from build.py's own .faOpenB/.lgUpd/.lgImp rules -- only height/padding/gaps change.
+   4) Full team/league names: build.py truncated TR.tname and saved league names to 22-28
+      characters in JS (lgApply/lgStore/the rename handler), which is the real reason names like
+      "Chris's Competitive Team" or a longer league name got cut off -- fixed at the source in
+      build.py itself (not a CSS fix). Here, the old select max-width:132px cap is dropped so the
+      two dropdowns can actually show those full names side by side with real breathing room. */
+@media(min-width:1024px){
+ #team>h1.title{
+  max-width:none;margin-left:0!important;margin-right:0!important;
+  font-family:'Barlow Condensed','Arial Narrow',sans-serif!important;
+  font-weight:800!important;text-transform:uppercase;letter-spacing:.02em;
+ }
+ #team .tmTabs{max-width:none!important;margin-left:0!important;margin-right:0!important}
+
+ #team .lgBox.on{
+  max-width:none!important;margin-left:0!important;margin-right:0!important;
+  background:#F8FAFC!important;border:1px solid #E2E8F0!important;border-radius:12px!important;
+  box-shadow:none!important;
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px 16px!important;padding:18px 20px!important;
+ }
+ #team .lgBox.on>div:first-child{order:1;flex:1 1 280px!important;min-width:220px}
+ #team .lgBox.on>div:first-child>b{font-size:17px!important;white-space:normal!important}
+ #team .lgBox.on>div:first-child>span{white-space:normal!important}
+
+ #team .lgBox.on .lgSwL{
+  order:2;flex:0 1 auto!important;display:flex!important;align-items:center!important;
+  gap:6px!important;font-size:12px!important;color:#5B6472!important;font-weight:700!important;
+  white-space:nowrap!important;
+ }
+ #team .lgBox.on .lgSwL:has(.lgLs){flex:0 1 auto!important}
+ #team .lgBox.on .lgSwL select{
+  max-width:none!important;width:auto!important;min-width:220px!important;
+  height:38px!important;font-size:13.5px!important;padding:0 28px 0 12px!important;
+ }
+
+ /* forced row break + divider between the selectors (row 1) and the action toolbar (row 2) */
+ #team .lgBox.on::after{content:'';order:3;flex-basis:100%;height:0;margin-top:2px;border-top:1px solid #E2E8F0}
+
+ #team .lgBox.on .lgImp.lgUpd{order:4}
+ #team .lgBox.on .faOpenB{order:5;flex:0 0 auto!important;width:auto!important}
+ #team .lgBox.on .lgImp.lgAddV{order:6}
+ #team .lgBox.on .lgMng{order:7}
+ #team .lgBox.on .lgImp,
+ #team .lgBox.on .faOpenB{
+  height:40px!important;min-height:0!important;
+  padding:0 16px!important;font-size:13px!important;
+  border-radius:10px!important;display:inline-flex!important;align-items:center!important;
+  gap:6px!important;white-space:nowrap!important;
+ }
+}
