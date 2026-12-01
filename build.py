@@ -7502,7 +7502,7 @@ document.addEventListener('change',e=>{let t=e.target;if(!t.classList||!t.classL
 document.addEventListener('click',e=>{let t=e.target.closest&&e.target.closest('.lgRn,.lgDel');if(!t)return;let l=TR.leagues&&TR.leagues[TR.lgCur];if(!l)return;if(t.classList.contains('lgRn'))lgNameModal('Rename league',l.name,v=>{l.name=(v||'').trim().slice(0,28)||l.name;lgRefresh()});else lgNameModal('Delete league','',()=>{TR.leagues.splice(TR.lgCur,1);if(TR.leagues.length)lgUseLeague(0);else{TR.lgCur=-1;TR.lg=[];TR.lgAll=[];TR.lgMe=-1;TR.lgi=-1;TR.lgOff=false;lgRefresh()}},'This removes "'+trEsc(l.name)+'" from this device. You can import it again any time.')});
 function lgOwned(){let m={};(TR.lg||[]).forEach(t=>t.ids.forEach(i=>m[i]=t.n));return m}
 function lgAllIds(){let st=new Set(TR.my);(TR.lg||[]).forEach(t=>t.ids.forEach(i=>st.add(i)));if(TR.lgi<0)TR.their.forEach(i=>st.add(i));return st}
-function lgApply(all,me,fresh){TR.lgAll=all.map(t=>({n:t.n,ids:t.ids.slice(),rec:t.rec||'',w:t.w,l:t.l,t:t.t,seed:t.seed||0,pf:t.pf||0,pa:t.pa||0}));TR.lgMe=me;if(fresh)TR.lgTs=Date.now();let m=all[me],oth=all.filter((t,i)=>i!==me).map(t=>({n:t.n,ids:t.ids.slice()}));
+function lgApply(all,me,fresh){TR.lgAll=all.map(t=>({n:t.n,ids:t.ids.slice(),rec:t.rec||'',w:t.w,l:t.l,t:t.t,seed:t.seed||0,pf:t.pf||0,pa:t.pa||0,eid:t.eid||0}));TR.lgMe=me;if(fresh)TR.lgTs=Date.now();let m=all[me],oth=all.filter((t,i)=>i!==me).map(t=>({n:t.n,ids:t.ids.slice()}));
  TR.my=m.ids.slice();TR.tname=m.n.slice(0,22);TR.lg=oth;TR.lgi=oth.length?0:-1;TR.their=oth.length?oth[0].ids.slice():[];TR.send={my:[],their:[]};TR.give=[];TR.get=[];TR.inc=[];TR.n=Math.max(6,Math.min(20,all.length));TRIC=null;
  trSave();trRenderAll();try{tAutoMine();renderTeams()}catch(e){}}
 function trEspnWhy(txt,r){let t=(txt||'').trim();if(!t)return 'The box is empty. Paste the Rosters page you copied from ESPN.';
@@ -8538,6 +8538,18 @@ function trEspnModal(){
   lgPickBody(m,r.teams,r.me,r.miss,r.set,r.name||'')};
  m.querySelectorAll('.espnGo').forEach(function(btn){btn.onclick=function(){var k=btn.dataset.k,P=m.querySelector('.espnP[data-k="'+k+'"]'),E=P.querySelector('.espnErr');E.textContent='';
   var id=P.querySelector('.espnId').value.replace(/\D/g,''),y=parseInt(P.querySelector('.espnY').value,10)||yr;if(!id){E.textContent='Enter your league ID.';return}
+  if(k==='pub'){
+   /* A public league needs no login, so unlike a private one (which only ever gets here by the
+      user pasting fresh data -- we never hold a session for it) there is nothing stopping us from
+      refetching it later with nothing but this id+year. Tag the league record with them once the
+      team-pick step actually finishes (poll until the modal closes, same trick used below for
+      Sleeper), so espnPubRefresh() can silently refresh it without the user ever retyping the id.
+      meEid is the ESPN team id of whichever team they picked -- stable even if ESPN reorders teams,
+      unlike an array index. TR.lgMe is set synchronously by lgApply() inside lgPickBody's own click
+      handler, before the modal is removed, so it is still correct at the moment this poll fires. */
+   var t0=Date.now();
+   var tag=setInterval(function(){if(!document.body.contains(m)){clearInterval(tag);var l=(TR.leagues||[])[TR.lgCur];if(l&&l.lgTs&&l.lgTs>=t0&&TR.lgAll&&TR.lgAll[TR.lgMe]){l.espn={id:id,year:y,meEid:TR.lgAll[TR.lgMe].eid||0};trSave()}}},400)
+  }
   trEspnCall(m,{league:id,year:y},btn,E)}});
  document.body.appendChild(m)}
 function trFullTog(){return `<div class="tseg trSoloT"><button type="button" class="tsb trSoloB${TR.solo?'':' on'}" data-v="0">Both teams</button><button type="button" class="tsb trSoloB${TR.solo?' on':''}" data-v="1">Just my team</button></div>`}
@@ -10016,16 +10028,17 @@ function loadLeague(m,us,lg){var B=m.querySelector('.trModalB');B.innerHTML='<b>
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.lgImp');if(!t)return;
  var add=t.dataset.add==='1'||!(TR.leagues&&TR.leagues.length),c=curL();
  if(add){e.stopImmediatePropagation();e.preventDefault();chooser();return}
+ if(c&&c.espn){e.stopImmediatePropagation();e.preventDefault();if(window.espnRefreshNow)espnRefreshNow();return}
  if(c&&c.sl){e.stopImmediatePropagation();e.preventDefault();if(window.slRefreshNow)slRefreshNow();return}
  if(c&&c.manual){e.stopImmediatePropagation();e.preventDefault();chooser()}},true);
 /* save by-hand players into their saved team */
 var _ts=trSave;trSave=function(){try{var l=curL();if(l&&l.manual&&!TR.lgOff){l.lgAll=[{n:(TR.tname||l.name).slice(0,22),ids:(TR.my||[]).slice()}];l.lgMe=0;l.st=JSON.parse(JSON.stringify(TR.st));l.sf=TR.sf}}catch(x){}return _ts.apply(this,arguments)};
 /* box for a team by hand */
 var _lb=lgBox;lgBox=function(cx){var c=curL();if(c&&!c.manual){var o=_lb.apply(this,arguments),kind=c.sl?'Sleeper':'ESPN';
-  o=o.replace(/<span>(\d+ teams)/,'<span>'+kind+' league &middot; $1').replace('Re-import this league',c.sl?'Refresh from Sleeper now':'Re-import this league (paste again)');
+  o=o.replace(/<span>(\d+ teams)/,'<span>'+kind+' league &middot; $1').replace('Re-import this league',c.espn?'Refresh league now':c.sl?'Refresh from Sleeper now':'Re-import this league (paste again)');
   if(!cx||cx==='trade'){o=o.replace('<div class="lgBtns">','<div class="lgBtns"><label class="lgUse lgUseV"><input type="checkbox" class="lgUseC"'+(lgOn()?' checked':'')+'> Use my league team</label>');if(!lgOn())o=o.replace(/<span>No team selected\.[^<]*<\/span>/,'<span>Not using a league team, so you can just check a trade. Tick the box to use '+kind+' again.</span>')}
   if(o.indexOf('lgAddV')<0)o=o.replace('<details class="lgMng"','<button type="button" class="lgImp lgAddV" data-add="1">Add league or team</button><details class="lgMng"');
-  if(o.indexOf('lgAddV')<0)o=o.replace(/<button type="button" class="lgImp" data-add="1">Add league<\/button>/,'<button type="button" class="lgImp lgAddV" data-add="1">Add league or team</button>');if(o.indexOf('lgUpd')<0){var ub='<button type="button" class="lgImp lgUpd">'+(c.sl?'Refresh from Sleeper':'Update ESPN league')+'</button>';o=o.indexOf('<button type="button" class="lgImp lgAddV"')>=0?o.replace('<button type="button" class="lgImp lgAddV"',ub+'<button type="button" class="lgImp lgAddV"'):o.replace('<details class="lgMng"',ub+'<details class="lgMng"')}
+  if(o.indexOf('lgAddV')<0)o=o.replace(/<button type="button" class="lgImp" data-add="1">Add league<\/button>/,'<button type="button" class="lgImp lgAddV" data-add="1">Add league or team</button>');if(o.indexOf('lgUpd')<0){var ub='<button type="button" class="lgImp lgUpd">'+(c.espn?'Refresh league':c.sl?'Refresh from Sleeper':'Update ESPN league')+'</button>';o=o.indexOf('<button type="button" class="lgImp lgAddV"')>=0?o.replace('<button type="button" class="lgImp lgAddV"',ub+'<button type="button" class="lgImp lgAddV"'):o.replace('<details class="lgMng"',ub+'<details class="lgMng"')}
  return o}
  if(!c||!c.manual||TR.lgOff)return _lb.apply(this,arguments);
  var LS=TR.leagues||[],sel=LS.length>1?'<label class="lgSwL">Saved <select class="lgLs">'+LS.map(function(l,i){return '<option value="'+i+'"'+(i===TR.lgCur?' selected':'')+'>'+esc(l.name)+'</option>'}).join('')+'</select></label>':'';
@@ -10063,6 +10076,36 @@ window.addEventListener('load',function(){setTimeout(function(){last=0;refresh(t
 window.addEventListener('pageshow',function(){refresh()});window.addEventListener('focus',function(){refresh()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
 window.slRefreshNow=function(){refresh(true)};
+})();
+
+/* ===== public ESPN leagues refresh themselves too, same as Sleeper leagues already do above -----
+   Before this, importing a public (no-login) ESPN league never saved the league id/year anywhere,
+   so "updating" it meant reopening the whole import flow and retyping the league id every time --
+   and since nothing ever re-checked on its own, data could go stale (a week behind) with no notice.
+   A public league needs no ESPN session to refetch, unlike a private one, so this only ever applies
+   when l.espn is set (tagged right after a successful public import, see the espnGo handler above). */
+(function(){var busy=0,last=0;
+function cur(){return (TR.leagues||[])[TR.lgCur]}
+function sig(a){return JSON.stringify((a||[]).map(function(t){return [t.n,(t.ids||[]).slice().sort(),t.w,t.l,t.t,t.pf,t.pa]}))}
+function toast(m,bad){try{var t=document.getElementById('slToast');if(!t){t=document.createElement('div');t.id='slToast';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:#0b1830;color:#fff;padding:10px 16px;border-radius:12px;font:700 13px system-ui;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)';document.body.appendChild(t)}t.textContent=m;t.style.background=bad?'#b3271f':'#0b1830';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},4200)}catch(e){}}
+function refresh(force){var l=cur();if(!l||!l.espn||busy)return;if(!navigator.onLine){if(force)toast('You are offline.',1);return}if(!force&&Date.now()-last<240000)return;if(!l.espn.id){if(force)toast('This league was saved without its ESPN id. Use Add league and import it once more.',1);return}busy=1;last=Date.now();
+ fetch('/api/espn',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({league:l.espn.id,year:l.espn.year})}).then(function(r){return r.json().catch(function(){return {error:'failed'}})}).then(function(j){
+  if(j.error){if(force)toast('ESPN did not answer. Try again in a moment.',1);busy=0;return}
+  var r;try{r=trEspnFromApi(j,Object.values(trCtx().V).map(function(v){return v.p}),'')}catch(e){if(force)toast('Could not read the ESPN data.',1);busy=0;return}
+  if(!r.teams.length){if(force)toast('ESPN did not return any teams.',1);busy=0;return}
+  var me=r.teams.findIndex(function(t){return t.eid===l.espn.meEid});
+  if(me<0){if(force)toast('Your team was not found in this league anymore. Re-import it once.',1);busy=0;return}
+  var c2=cur();if(c2!==l){busy=0;return}
+  TR.espnPj=r.pj;TR.espnAdv=(r.sched&&r.sched.length)?{sched:r.sched,regWeeks:r.regWeeks,playoffTeamCount:r.playoffTeamCount,seedRule:r.seedRule}:null;
+  if(sig(r.teams)!==sig(l.lgAll)){var off=TR.lgOff;lgApply(r.teams,me,true);TR.lgOff=off;lgSaveCur();lgRefresh();if(force)toast('Updated from ESPN. Rosters changed.')}
+  else{l.espnPj=TR.espnPj;l.espnAdv=TR.espnAdv;l.lgTs=Date.now();TR.lgTs=l.lgTs;trSave();if(force)toast('Already up to date with ESPN.')}
+  busy=0
+ }).catch(function(){if(force)toast('Could not reach the import service. Try again in a moment.',1);busy=0})}
+var _u2=lgUseLeague;lgUseLeague=function(i){var r=_u2.apply(this,arguments);last=0;setTimeout(refresh,300);return r};
+window.addEventListener('load',function(){setTimeout(function(){last=0;refresh(true)},1500)});
+window.addEventListener('pageshow',function(){refresh()});window.addEventListener('focus',function(){refresh()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+window.espnRefreshNow=function(){refresh(true)};
 })();
 
 /* ===== v175 profile top tidy ===== */
