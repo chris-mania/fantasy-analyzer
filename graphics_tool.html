@@ -70,22 +70,28 @@ function draw(){
  document.getElementById('board').innerHTML=h;fit()}
 function drawWaiver(){
  document.getElementById('board').classList.add('ww');
- // Phase-1.5 placeholder pool: a real >=40%-available filter needs working ownership data, which
- // isn't confirmed yet (ESPN's players_wl probe 404'd in production; Sleeper's trending/add fallback
- // only returns raw add counts, not a percentage -- see CLAUDE.md). Until that's wired up, skip the
- // very top of the board (those players are rarely real waiver adds) and take the next few
- // automatically -- same data.json pool every position tab already uses, no hand-picked names and no
- // fabricated availability number shown on the real board.
- var all=D.pos[POS]||[],rows=all.slice(10,14),pc=WPOSCOLOR[POS]||'#0a63ff';
+ // Real >=40%-available filter, using the "a" field build.py now fills in from ESPN's live
+ // leaguedefaults/3 percent-owned feed (confirmed working in production). If a build ever ships
+ // without that data (ESPN unreachable that run), fall back to the old deeper-slice placeholder
+ // rather than show nothing -- and never invent an avail% badge when we don't have a real one.
+ var all=D.pos[POS]||[],pc=WPOSCOLOR[POS]||'#0a63ff',rows;
+ var withAvail=all.filter(function(p){return typeof p.a==='number'});
+ if(withAvail.length){
+  var elig=withAvail.filter(function(p){return p.a>=40});
+  var rest=withAvail.filter(function(p){return p.a<40}).sort(function(x,y){return y.a-x.a});
+  rows=elig.concat(rest).slice(0,4);
+ } else {
+  rows=all.slice(10,14);
+ }
  var h='<img src="'+WORD+'" style="position:absolute;left:34px;top:30px;height:52px"><div class="deco"></div>'+
  '<div class="it" style="position:absolute;left:34px;top:90px;font-size:130px;line-height:.9;letter-spacing:-.01em;white-space:nowrap"><span style="color:#0b0f17">WAIVER WIRE</span></div>'+
- '<div class="it" style="position:absolute;left:34px;top:212px;font-size:130px;line-height:.9;letter-spacing:-.01em;white-space:nowrap"><span style="color:#0a63ff">RATINGS</span></div>'+
+ '<div class="it" style="position:absolute;left:34px;top:212px;font-size:130px;line-height:.9;letter-spacing:-.01em;white-space:nowrap"><span style="color:#0a63ff">'+esc(POS)+' RANKINGS</span></div>'+
  '<div style="position:absolute;left:34px;top:349px;display:flex;align-items:center;height:48px">'+
   '<div class="it" style="background:#0b0f17;color:#fff;font-size:32px;padding:5px 32px 5px 22px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%);text-transform:uppercase">Week '+(D.week||'')+'</div>'+
   '<span class="posb" style="background:'+pc+';margin-left:-10px">'+esc(POS)+'</span>'+
   '<div style="font:800 24px \'Barlow Condensed\';background:#e9eef7;padding:13px 22px 11px;letter-spacing:.04em;text-transform:uppercase;color:#36435a">Top '+rows.length+' '+NAMES[POS]+' <span style="color:#0a63ff;margin:0 8px">|</span> Pickups To Target</div></div><div class="rows">';
  rows.forEach(function(p,i){
-  h+='<div class="r"><div class="n">'+(i+1)+'</div><div class="hd2">'+imgTag(p.h,p.n)+'</div><div class="lg">'+imgTag(p.l,p.t)+'</div><div style="padding-left:16px;border-left:2px solid #d7deea;height:100%;display:grid;align-content:center"><div class="nm">'+esc(p.n)+'</div><div class="sb">'+esc(p.t)+' '+esc(POS)+' &middot; vs '+esc(p.o)+'</div></div><div class="pj"><small>PROJ</small><b>'+p.p.toFixed(1)+'</b></div></div>'
+  h+='<div class="r"><div class="n">'+(i+1)+'</div><div class="hd2">'+imgTag(p.h,p.n)+'</div><div class="lg">'+imgTag(p.l,p.t)+'</div><div style="padding-left:16px;border-left:2px solid #d7deea;height:100%;display:grid;align-content:center;min-width:0"><div class="nm">'+esc(p.n)+'</div><div class="sb">'+esc(p.t)+' '+esc(POS)+' &middot; vs '+esc(p.o)+'</div></div><div class="pj"><small>PROJ</small><b>'+p.p.toFixed(1)+'</b>'+(typeof p.a==='number'?'<div style="font:700 13px Barlow;color:#1ea85d;margin-top:3px;letter-spacing:.03em">'+Math.round(p.a)+'% AVAIL</div>':'')+'</div></div>'
  });
  h+='</div><div class="foot"><div class="l">More waiver wire targets at</div><div class="rr">fantasymania.org &rsaquo;</div></div>';
  document.getElementById('board').innerHTML=h;fit()}

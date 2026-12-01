@@ -45,6 +45,12 @@ BUCKET_W = {
 def safe_num(s):
     return pd.to_numeric(s, errors="coerce").fillna(0)
 
+def _name_key(n):
+    # Same normalization the ESPN injury-report matching uses (strip Jr/Sr/II/III/IV, lowercase,
+    # letters only) but defined here at module scope so it's always available regardless of whether
+    # that other, separately-fallible, network-dependent block ran or succeeded this build.
+    return re.sub(r"[^a-z]", "", re.sub(r"\b(jr|sr|ii|iii|iv|v)\b\.?", "", str(n).lower()))
+
 def weighted_mean(values, weights):
     v = np.asarray(values, dtype=float)
     w = np.asarray(weights, dtype=float)
@@ -3007,6 +3013,36 @@ except Exception as _e:
     VSX = {"t": {}}
     print("   Game logs against teams skipped:", _e)
 
+# ---------- Waiver Wire availability: real ESPN global percent-owned, for real this time ----------
+# Confirmed live in production (round-2 probe): leaguedefaults/3 (no league ID needed) with an
+# X-Fantasy-Filter asking for percentOwned, sorted, returns real ownership for ~1000 players. This is
+# blended across every ESPN league regardless of size/scoring (the caveat noted in CLAUDE.md since the
+# start), not scoped to standard 10-12 team PPR redraft -- but it is real, live data, not a placeholder.
+# Matched onto our own players by normalized name + position, same pattern as the ESPN injury report
+# above (_ek). Wrapped in try/except like everything else that calls out: if this fails, Waiver Wire
+# just ships with no avail% that build rather than breaking anything.
+_avail_by_key = {}
+try:
+    import urllib.request as _urA
+    _ESPN_POS_ID = {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "DST"}
+    _ld2 = json.loads(_urA.urlopen(_urA.Request(
+        f"https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{SEASON}/segments/0/leaguedefaults/3?view=kona_player_info",
+        headers={
+            "User-Agent": "Mozilla/5.0",
+            "X-Fantasy-Filter": json.dumps({"players": {"limit": 2000, "sortPercOwned": {"sortAsc": False, "sortPriority": 1}}}),
+        },
+    ), timeout=25).read())
+    for _pe in (_ld2.get("players", []) if isinstance(_ld2, dict) else []):
+        _pp = _pe.get("player") or {}
+        _nm2 = _pp.get("fullName") or ""
+        _ps2 = _ESPN_POS_ID.get(_pp.get("defaultPositionId"))
+        _own = (_pp.get("ownership") or {}).get("percentOwned")
+        if _nm2 and _ps2 and _own is not None:
+            _avail_by_key[(_name_key(_nm2), _ps2)] = round(100 - float(_own), 1)
+    print(f"   Waiver Wire: real ESPN percent-owned loaded for {len(_avail_by_key)} players.")
+except Exception as _eA:
+    print("   Waiver Wire: real ESPN percent-owned unavailable, shipping this build without avail%:", _eA)
+
 # ---------- data file for the separate weekly-rankings graphics tool (public/graphics/) ----------
 # Same projections the app shows. Keep GFX_OUT in step with FMOUT in the page script (name -> first week back; 99 = out for the year).
 GFX_OUT = {"Lamar Jackson": 99, "Michael Wilson": 99, "De'Von Achane": 99, "Gardner Minshew": 99, "Puka Nacua": 99, "Josh Jacobs": 14}
@@ -3032,10 +3068,14 @@ try:
             if GFX_OUT.get(str(x_.get("name")), 0) > next_week or x_.get("out"):
                 continue
             _t = str(x_.get("team") or "")
-            _rows_g.append({"n": str(x_["name"]), "t": _t, "o": str(opp_), "p": round(float(pts_), 1), "h": str(x_.get("headshot") or "") if _ps != "DST" else "",
-                            "l": _gl(_t), "c": _gc(_t)})
+            _av2 = _avail_by_key.get((_name_key(str(x_["name"])), _ps))
+            _row_g = {"n": str(x_["name"]), "t": _t, "o": str(opp_), "p": round(float(pts_), 1), "h": str(x_.get("headshot") or "") if _ps != "DST" else "",
+                      "l": _gl(_t), "c": _gc(_t)}
+            if _av2 is not None:
+                _row_g["a"] = _av2
+            _rows_g.append(_row_g)
         _rows_g.sort(key=lambda z: -z["p"])
-        _gx["pos"][_ps] = _rows_g[:40]
+        _gx["pos"][_ps] = _rows_g[:50]
     os.makedirs("public/graphics", exist_ok=True)
     with open("public/graphics/data.json", "w") as _f:
         json.dump(_gx, _f, separators=(",", ":"))

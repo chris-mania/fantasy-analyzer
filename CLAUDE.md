@@ -97,17 +97,29 @@
   has no network access to either host): ESPN's players_wl + X-Fantasy-Filter came back a flat 404.
   Sleeper's trending/add worked but only returns raw add-counts ({'count':1101667,'player_id':'13322'}),
   not a percentage -- confirming the scoping caveat above, not fixing it.
-  Round-2 probe added (same diagnostic-only, try/except-and-print pattern, still changes nothing else):
-  (1) ESPN leaguedefaults/3 (global PPR defaults, no league ID) with X-Fantasy-Filter set to
-  {"players":{"limit":1000,"sortPercOwned":{"sortAsc":false,"sortPriority":1}}} -- this is the same
-  leaguedefaults/{id} shape abandoned earlier in this file as undocumented; trying it again with the
-  correct header since it may have been missing that the first time. (2) The same players_wl endpoint
-  with no custom header at all, in case the header itself was triggering the 404. (3) Sleeper's full
-  /v1/players/nfl dump -- not ownership%, but real injury_status/status (active/out/etc) and an espn_id
-  that maps back onto our own ESPN player IDs, which is directly useful for the ranking algorithm's
-  "hard-exclude anyone currently injured" step regardless of what happens with ownership%. (4) Sleeper's
-  trending/add again (unchanged). (5) Fleaflicker's public FetchPlayerListing as a third, unrelated free
-  source. Not yet confirmed live -- waiting on the next build log.
+  Round-2 probe results, confirmed live in production: ESPN's leaguedefaults/3 (global PPR defaults, no
+  league ID) with X-Fantasy-Filter set to {"players":{"limit":2000,"sortPercOwned":{"sortAsc":false,
+  "sortPriority":1}}} WORKS -- returned 1000 players, all with a real ownership.percentOwned. This is
+  the same leaguedefaults/{id} shape abandoned earlier in this file as undocumented; it needed the
+  X-Fantasy-Filter header, which the first attempt (round 1) didn't send to this particular endpoint.
+  players_wl with no header also worked but caps at 50 players (not worth using over leaguedefaults/3).
+  Sleeper's full /v1/players/nfl dump also works (real injury_status/status + espn_id) but isn't wired
+  in yet -- not needed since our own existing ESPN-injury-report pipeline already excludes OUT/IR/PUP
+  players from the graphics data before Waiver Wire ever sees them. Fleaflicker 404'd -- dropped.
+  NOW WIRED FOR REAL (not just a probe): build.py fetches leaguedefaults/3 every build and attaches a
+  real "a" (available%, i.e. 100-percentOwned) field to each graphics-data player, matched by name+
+  position via a module-level `_name_key()` helper. (Found and fixed a real bug here during review:
+  the first version reused the existing `_ek()` normalizer from the ESPN-injury-report block, but that
+  function is only defined AFTER that block's own network call succeeds -- so if ESPN's injury feed
+  ever fails, `_ek` never gets bound, and the NameError would have silently broken the ENTIRE graphics
+  data file, not just Waiver Wire. `_name_key()` is a standalone module-level function with no such
+  dependency.) graphics_tool.html's Waiver Wire view now filters to real avail>=40%, sorted by
+  projection among eligible players first then backfilled by next-most-available if fewer than 4 clear
+  the bar, and shows a real "XX% AVAIL" badge on each row. If a build ever ships with no "a" data at all
+  (ESPN unreachable that run), it falls back to the old deeper-slice placeholder with no avail% shown --
+  never fabricated. Not yet done: the hot-streak/recency boost (ranking step 5) and the per-slot manual
+  override UI -- still pending, lower priority than getting real availability data wired, which was the
+  main blocker.
   Ranking logic the user wants, in this exact order (decided, not just brainstormed):
     1. Start from Fantasy Mania's own upcoming-week projection/rating for every player at the position
        (already computed each build; ready "by Tuesday morning" per the existing stale-banner logic).
