@@ -135,3 +135,27 @@
   Manual override UI: each of the 5 slots is tappable; tapping one reveals a hidden "Edit" affordance
   (invisible until clicked) to swap in a different player by hand, for whenever the algorithm's pick
   doesn't make sense to the user.
+- Trade analyzer, "Quick trade check" (no teams entered, trQuickRaw() in build.py): investigated a user
+  report that it can look "broken" on an uneven trade (e.g. several good-not-great players for one elite
+  player). Root-caused with real numbers pulled live via Playwright from trCtx(): every player's trade
+  value (`.tv = raw^1.3`) is already points-above-replacement-level, so a true scrub/backup already
+  contributes almost nothing to a side's total regardless of body count (verified: Jordan Mason + George
+  Pickens for Christian McCaffrey isn't close, 76 vs 162). But two genuinely good complementary players
+  CAN legitimately add up to close to one elite player's value (verified: James Cook + Pickens vs McCaffrey
+  alone, 171 vs 162, ~5% apart) -- that's not a bug, that's realistic trade value, and the existing tiered
+  verdict wording (ag<.05 "Basically even", <.12 "Close, slight edge", <.25 "Leans", else "Big edge") was
+  already in place and already said things like "Close, slight edge to them" rather than flatly declaring
+  a loser -- so the actual gap wasn't the per-player math or the verdict tiering, it was that the app gave
+  no guidance for HOW to judge a close call without knowing either roster. Added (not a rewrite of the
+  value math, just a new paragraph appended to the existing verdict card): when the two sides have a
+  different player count AND the trade is inside the "not a blowout" zone (ag<.25), a generated line names
+  which side is getting the "pile" (with its position breakdown, e.g. "4 WR, 1 RB") and which side is
+  getting the concentrated star(s), and tells each side what to check on their own bench to decide if it's
+  good for them -- e.g. "It favors them if they actually need depth at 1 RB, 1 WR -- not if their bench
+  there already looks like this. It favors you if Christian McCaffrey clearly beats what you already have
+  at RB." Shown only in that close/uneven zone -- a true blowout (Mason+Pickens case) or an even 1-for-1
+  trade shows no such line, since the value gap alone already answers it there. Verified all cases (a
+  blowout, a close 2-for-1, the original 5-for-1, an even 1-for-1, and the reverse direction of the close
+  trade) live via Playwright against a rebuilt local copy, including a full-page screenshot of the close
+  case to confirm it renders cleanly inside the existing verdict card. No change made to trSide(), TRW,
+  trTax(), or the tv=raw^1.3 stretch -- those were all confirmed correct, only the verdict copy changed.
