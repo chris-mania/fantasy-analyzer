@@ -4888,11 +4888,17 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 .poTicket small{display:block;font-size:11px;opacity:.9;margin-top:2px}
 .poTicket .poTkClr{margin-top:8px;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:11.5px;padding:6px 12px;border-radius:999px;cursor:pointer}
 .poTicket .poTkClr:disabled{opacity:.35;cursor:default}
-.poBk{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 0 10px}
-.poBkCol{flex:none;width:128px}
-.poBkH{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8a97ad;text-align:center;margin-bottom:8px}
-.poBkPair{background:#f3f6fb;border-radius:10px;overflow:hidden;margin-bottom:12px;box-shadow:inset 0 0 0 1px #dde5f1}
-.poBkT{display:flex;align-items:center;gap:5px;padding:7px 8px;font-size:11px;border-top:1px solid #e3e9f2}
+.poBkScroll{overflow-x:auto;padding-bottom:4px;margin:0 0 10px}
+.poBkHeads{position:relative;height:28px}
+.poBkH{position:absolute;top:0;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8a97ad;text-align:center}
+.poBk{position:relative}
+.poBkLines{position:absolute;top:0;left:0;pointer-events:none}
+.poBkLines line{stroke:#c7d2e3;stroke-width:1.5}
+.poBkBoxWrap{position:absolute}
+.poBkBoxWrap .poBkPair{height:58px;display:flex;flex-direction:column;justify-content:center}
+.poBkBoxWrap .poBkBye,.poBkBoxWrap .poBkTbd{min-height:58px;box-sizing:border-box}
+.poBkPair{background:#f3f6fb;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px #dde5f1}
+.poBkT{display:flex;align-items:center;gap:5px;padding:7px 8px;font-size:11px;border-top:1px solid #e3e9f2;flex:1}
 .poBkT:first-child{border-top:0}
 .poBkT.win{background:#e8f1ff}
 .poBkSeed{font-size:9px;font-weight:800;color:#5b6b85;background:#e4eaf3;border-radius:5px;padding:2px 5px;cursor:pointer;border:0;font-family:inherit;flex:none}
@@ -4925,13 +4931,27 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 @keyframes poFSlide{0%{left:-40%}50%{left:60%}100%{left:100%}}
 .poFLoad small{display:block;margin-top:7px;font-size:12px;color:#5b6b85;font-weight:700}
 .poFMsg{margin-top:12px;font-size:12.5px;font-weight:700;color:#8a97ad}
+.poFNote{margin:0 0 12px;font-size:12px;font-weight:600;color:#6b5a0a;background:#fff8e1;border-radius:10px;padding:9px 10px;box-shadow:inset 0 0 0 1px #f0dfa0}
 .poFCard{background:#fff;border-radius:12px;padding:11px 12px;margin-top:12px;box-shadow:inset 0 0 0 1px #dde5f1}
 .poFCardH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.poFCardH b{font-size:12.5px;color:#16213a}
+.poFCardH b{font-size:12.5px;color:#16213a;display:flex;align-items:center;gap:6px}
 .poFCardH span{font-size:13px;font-weight:800;color:#2457b8}
+.poFCavBtn{all:unset;cursor:pointer;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#eaf1fe;color:#2457b8;font-size:12px;font-weight:800}
+.poFCav{background:#f3f6fb;border-radius:9px;padding:8px 9px;margin-bottom:9px}
+.poFCav p{margin:0;font-size:11.5px;line-height:1.45;color:#44506a;font-weight:600}
+.poFCav p+p{margin-top:6px}
+.poFCav b{color:#16213a}
 .poFReq{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
-.poFReqRow{font-size:12.5px;color:#16213a;font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.poFReqRow{font-size:12.5px;color:#16213a;font-weight:600;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
 .poFReqRow small{color:#8a97ad;font-weight:700;white-space:nowrap}
+.poFVs{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.poFBeat{font-style:normal;font-size:10.5px;font-weight:700;color:#aeb8c9;text-transform:uppercase}
+.poFSide{font-weight:600}
+.poFSide.win{font-weight:800;color:#0b8a47}
+.poFSide.win::before{content:'\2713\0020';font-size:10px}
+.poFSide.los{color:#9aa4b8;text-decoration:line-through;text-decoration-color:#c8d0df}
+.poFSide.me{text-decoration-line:underline;text-decoration-style:dotted;text-underline-offset:2px}
+.poFSide.me.los{text-decoration-line:line-through underline}
 .poFUse{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;background:#eaf1fe;color:#2457b8;font-weight:800;font-size:12.5px;padding:8px;border-radius:9px;cursor:pointer}
 .tmFull{display:block!important;grid-column:1/-1;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;min-height:0!important}
 .tmFull .pfull{display:block!important;padding:0!important}.tmFull .trD>summary{display:none}.tmFull .trDB{padding:0!important}
@@ -7539,13 +7559,19 @@ function poFind(targetI,goal){
  function sideWinner(i,side){return side==='h'?g[i].game.h:g[i].game.a}
  function pOf(i,side){return side==='h'?g[i].pHome:1-g[i].pHome}
  function buildAssignment(flips){let a=new Array(R);for(let i=0;i<R;i++)a[i]=flips.has(i)?(g[i].favSide==='h'?'a':'h'):g[i].favSide;return a}
- function seedOf(assignment){
+ function standingsOf(assignment){
   let rec=all.map(t=>({w:+t.w||0,t:+t.t||0,pf:+t.pf||0}));
   for(let i=0;i<R;i++){let gi=g[i].game,side=assignment[i],winner=sideWinner(i,side);rec[gi.h].pf+=g[i].ph;rec[gi.a].pf+=g[i].pa;rec[winner].w++}
-  let order=rec.map((r,i)=>({i,r})).sort((a,b)=>(b.r.w+.5*b.r.t)-(a.r.w+.5*a.r.t)||b.r.pf-a.r.pf);
-  return order.findIndex(o=>o.i===targetI)+1;
+  return rec.map((r,i)=>({i,r})).sort((a,b)=>(b.r.w+.5*b.r.t)-(a.r.w+.5*a.r.t)||b.r.pf-a.r.pf);
  }
+ function seedOf(assignment){return standingsOf(assignment).findIndex(o=>o.i===targetI)+1}
  function achieves(seed){return goal.type==='topK'?seed<=goal.k:seed===goal.seed}
+ /* Rough "could this points-for tiebreak realistically still flip" threshold: the combined std-dev of
+    two teams' total remaining score, estimated from the league's own average weekly score and the same
+    variance the main simulation uses -- not precise, just enough to tell a 200-point lead (safe to
+    assume holds) from a near-tie (worth a caveat) the way a person sizing it up would. */
+ let avgScore=g.length?g.reduce((s,x)=>s+x.ph+x.pa,0)/(g.length*2):100,weeksLeft=Math.max(1,regEnd-wk+1),
+  pfSigma=sg*avgScore*Math.sqrt(2*weeksLeft);
  let heap=new PoHeap();heap.push({flips:new Set(),cost:0,lastIdx:-1});
  let raw=[],pops=0,MAXPOPS=20000,MAXRAW=40;
  while(heap.a.length&&pops<MAXPOPS&&raw.length<MAXRAW){
@@ -7567,7 +7593,20 @@ function poFind(targetI,goal){
   if(seen.has(sig))return;
   let prob=1,reqGames=req.map(i=>{let gi=g[i].game,side=assignment[i],winner=sideWinner(i,side);prob*=pOf(i,side);return {w:gi.w,h:gi.h,a:gi.a,winner,p:pOf(i,side)}});
   reqGames.sort((a,b)=>a.w-b.w);
-  seen.set(sig,{requiredGames:reqGames,probability:prob});
+  /* Does this scenario's outcome actually lean on a tight points-for tiebreak? Scan adjacent teams in
+     the final standings tied on record; if the gap between them is within the "could flip" range AND
+     swapping who wins that tiebreak would change whether the target hits the goal, surface it. */
+  let order=standingsOf(assignment),caveats=[];
+  for(let k=0;k<order.length-1;k++){
+   let A=order[k],B=order[k+1];
+   if(Math.abs((A.r.w+.5*A.r.t)-(B.r.w+.5*B.r.t))>1e-9)continue;
+   let gap=A.r.pf-B.r.pf;
+   if(gap>pfSigma)continue;
+   let swapped=order.slice();[swapped[k],swapped[k+1]]=[swapped[k+1],swapped[k]];
+   let newSeed=swapped.findIndex(o=>o.i===targetI)+1;
+   if(achieves(newSeed)!==achieves(order.findIndex(o=>o.i===targetI)+1))caveats.push({upper:A.i,lower:B.i,gap:Math.round(gap),weeksLeft});
+  }
+  seen.set(sig,{requiredGames:reqGames,probability:prob,caveats});
  });
  let scenarios=[...seen.values()].sort((a,b)=>b.probability-a.probability);
  return {possible:true,scenarios};
@@ -7581,6 +7620,18 @@ function poFindRun(){
  let PO=poBuild();if(!PO){TRFBUSY=false;return}
  let goal=poFindGoalObj(TRFG,PO),result=poFind(TRFT,goal);
  TRFR={targetI:TRFT,goal:TRFG,result};TRFBUSY=false;trRenderAll();
+}
+/* The team-vs-current-odds number (so the "most likely single path" percentage, which is always lower
+   than the team's real overall odds since many other paths also work, can be explained rather than
+   look like a contradiction) -- only defined for goals this app already simulates odds for exactly. */
+function poFindCurOdds(PO,targetI,gkey){
+ let r=PO.rows.find(x=>x.i===targetI);if(!r)return null;
+ if(gkey==='make')return r.odds;
+ if(gkey==='bye')return r.byeOdds;
+ if(gkey==='seed:1')return r.firstOdds;
+ let m=/^seed:(\d+)$/.exec(gkey),list=m&&PO.seedOdds&&PO.seedOdds[+m[1]];
+ if(!list)return null;
+ let e=list.find(x=>x.i===targetI);return e?e.pct/100:null;
 }
 function poFindHTML(PO){
  let all=TR.lgAll||[],nameOf=i=>trEsc((all[i]&&all[i].n)||'?'),N=PO.standings.length;
@@ -7598,11 +7649,19 @@ function poFindHTML(PO){
   else if(R.possible===false){body=`<div class="poFMsg">Not possible this season &mdash; every combination of the remaining games was checked and none of them get there.</div>`;}
   else if(R.possible===null||!R.scenarios.length){body=`<div class="poFMsg">Couldn't find a realistic path there within a reasonable search &mdash; it may still be mathematically possible, just vanishingly unlikely.</div>`;}
   else{
-   body=R.scenarios.slice(0,6).map((sc,idx)=>{
+   let curOdds=poFindCurOdds(PO,TRFT,TRFG),topPct=R.scenarios[0].probability*100,
+    note=(curOdds!=null&&curOdds*100-topPct>8)?`<p class="poFNote">Its real odds for this are ${Math.round(curOdds*100)}% &mdash; well above any single path below, because many different combinations of results get there. These are just the handful of most likely individual paths, not the full picture.</p>`:'';
+   body=note+R.scenarios.slice(0,6).map((sc,idx)=>{
     let pctRaw=sc.probability*100,pctLabel=pctRaw<1?'<1%':Math.round(pctRaw)+'%',
      label=idx===0?'Most likely':'Next most likely #'+(idx+1),
-     rows=sc.requiredGames.length?sc.requiredGames.map(rg=>`<div class="poFReqRow"><span>${nameOf(rg.winner)} beats ${nameOf(rg.winner===rg.h?rg.a:rg.h)}</span><small>Week ${rg.w}</small></div>`).join(''):`<div class="poFReqRow"><span>Already on track &mdash; nothing specific required beyond what's already projected.</span></div>`;
-    return `<div class="poFCard"><div class="poFCardH"><b>${label}</b><span>${pctLabel}</span></div><div class="poFReq">${rows}</div><button type="button" class="poFUse" data-idx="${idx}">Use this scenario</button></div>`;
+     rowHTML=rg=>{let loser=rg.winner===rg.h?rg.a:rg.h,side=ti=>`<span class="poFSide${ti===rg.winner?' win':' los'}${ti===TRFT?' me':''}">${nameOf(ti)}</span>`;
+      return `<div class="poFReqRow"><span class="poFVs">${side(rg.winner)}<i class="poFBeat">beat</i>${side(loser)}</span><small>Week ${rg.w}</small></div>`;},
+     rows=sc.requiredGames.length?sc.requiredGames.map(rowHTML).join(''):`<div class="poFReqRow"><span>Already on track &mdash; nothing specific required beyond what's already projected.</span></div>`,
+     cavKey=TRFT+'|'+TRFG+'|'+idx,
+     cavBtn=sc.caveats&&sc.caveats.length?`<button type="button" class="poFCavBtn" data-k="${cavKey}">&#9432;</button>`:'',
+     cavOpen=TRFCAV===cavKey,
+     cavHTML=cavOpen&&sc.caveats&&sc.caveats.length?`<div class="poFCav">${sc.caveats.map(c=>`<p>This assumes <b>${nameOf(c.upper)}</b> finishes with more total points than <b>${nameOf(c.lower)}</b> &mdash; they're only about <b>${c.gap}pt${c.gap===1?'':'s'}</b> apart in our projection with ${c.weeksLeft} week${c.weeksLeft===1?'':'s'} left, close enough it could go either way. If ${nameOf(c.lower)} ends up ahead instead, this scenario doesn't play out as shown.</p>`).join('')}</div>`:'';
+    return `<div class="poFCard"><div class="poFCardH"><b>${label}${cavBtn}</b><span>${pctLabel}</span></div>${cavHTML}<div class="poFReq">${rows}</div><button type="button" class="poFUse" data-idx="${idx}">Use this scenario</button></div>`;
    }).join('');
   }
  }
@@ -7666,33 +7725,54 @@ function poPanelHTML(PO){
 }
 /* ----- Playoff bracket (Odds tab): current seeding with byes, a Current/Projected toggle, and a
    tap-a-seed breakdown of who's still in the running for it. ----- */
+/* A real bracket needs round 2's box sitting between its two round-1 feeders, not stacked top-down --
+   so instead of flowing boxes in document order, each box's vertical center is computed from a simple
+   binary-tree midpoint rule (a round's box centers on the midpoint of the two boxes that feed it) and
+   placed with absolute position; a small SVG drawn to the same coordinates connects them with the
+   usual elbow-shaped bracket lines. Byes still occupy a slot and still feed a line forward, same as a
+   real pair, so no special-casing is needed in the position math -- only in what text a box shows. */
 function poBracketHTML(PO){
  let BK=PO.bracket;if(!BK)return '';
  let all=TR.lgAll||[],nameOf=i=>trEsc((all[i]&&all[i].n)||'?'),mode=TRBK==='proj'?'proj':'cur';
  let roundLabel=ri=>ri===0?'Round 1':(ri===BK.rounds.length-1?'Championship':'Round '+(ri+1));
- let cols=BK.rounds.map((rnd,ri)=>{
-  let wk=PO.regEnd+1+ri;
-  let items=rnd.map((p,pi)=>{
-   let o=(BK.proj[ri]||[])[pi];
-   if(mode==='cur'){
-    if(ri===0){
-     if(!o)return '';
-     if(o.bye)return `<div class="poBkBye"><button type="button" class="poBkSeed" data-seed="${o.seed}">#${o.seed}</button> BYE &middot; ${nameOf(o.i)}</div>`;
-     return `<div class="poBkPair"><div class="poBkT"><button type="button" class="poBkSeed" data-seed="${o.seedA}">#${o.seedA}</button><span class="poBkNm">${nameOf(o.iA)}</span></div><div class="poBkT"><button type="button" class="poBkSeed" data-seed="${o.seedB}">#${o.seedB}</button><span class="poBkNm">${nameOf(o.iB)}</span></div></div>`;
-    }
-    return `<div class="poBkTbd">TBD<br>Week ${wk}</div>`;
+ const COLW=128,COLGAP=30,BOXH=58,SLOTGAP=14,UNIT=BOXH+SLOTGAP,R=BK.rounds.length;
+ let centers=[];
+ for(let ri=0;ri<R;ri++){
+  if(ri===0){let n=BK.rounds[0].length,a=[];for(let j=0;j<n;j++)a.push((j+.5)*UNIT);centers.push(a);}
+  else{let prev=centers[ri-1],a=[];for(let j=0;j*2+1<prev.length;j++)a.push((prev[2*j]+prev[2*j+1])/2);centers.push(a);}
+ }
+ let totalH=centers[0].length*UNIT,totalW=R*COLW+(R-1)*COLGAP;
+ let boxHTML=(ri,pi)=>{
+  let p=BK.rounds[ri][pi],o=(BK.proj[ri]||[])[pi];
+  if(mode==='cur'){
+   if(ri===0){
+    if(!o)return '';
+    if(o.bye)return `<div class="poBkBye"><button type="button" class="poBkSeed" data-seed="${o.seed}">#${o.seed}</button> BYE &middot; ${nameOf(o.i)}</div>`;
+    return `<div class="poBkPair"><div class="poBkT"><button type="button" class="poBkSeed" data-seed="${o.seedA}">#${o.seedA}</button><span class="poBkNm">${nameOf(o.iA)}</span></div><div class="poBkT"><button type="button" class="poBkSeed" data-seed="${o.seedB}">#${o.seedB}</button><span class="poBkNm">${nameOf(o.iB)}</span></div></div>`;
    }
-   if(!o)return '';
-   if(o.bye)return `<div class="poBkBye"><button type="button" class="poBkSeed" data-seed="${o.seed}">#${o.seed}</button> BYE &middot; ${nameOf(o.i)}</div>`;
-   return `<div class="poBkPair"><div class="poBkT${o.winSeed===o.seedA?' win':''}"><button type="button" class="poBkSeed" data-seed="${o.seedA}">#${o.seedA}</button><span class="poBkNm">${nameOf(o.iA)}</span>${o.winSeed===o.seedA?`<span class="poBkPct">${o.pct}%</span>`:''}</div><div class="poBkT${o.winSeed===o.seedB?' win':''}"><button type="button" class="poBkSeed" data-seed="${o.seedB}">#${o.seedB}</button><span class="poBkNm">${nameOf(o.iB)}</span>${o.winSeed===o.seedB?`<span class="poBkPct">${o.pct}%</span>`:''}</div></div>`;
-  }).join('');
-  return `<div class="poBkCol"><div class="poBkH">${roundLabel(ri)} &middot; Wk ${wk}</div>${items}</div>`;
- }).join('');
+   return `<div class="poBkTbd">TBD<br>Week ${PO.regEnd+1+ri}</div>`;
+  }
+  if(!o)return '';
+  if(o.bye)return `<div class="poBkBye"><button type="button" class="poBkSeed" data-seed="${o.seed}">#${o.seed}</button> BYE &middot; ${nameOf(o.i)}</div>`;
+  return `<div class="poBkPair"><div class="poBkT${o.winSeed===o.seedA?' win':''}"><button type="button" class="poBkSeed" data-seed="${o.seedA}">#${o.seedA}</button><span class="poBkNm">${nameOf(o.iA)}</span>${o.winSeed===o.seedA?`<span class="poBkPct">${o.pct}%</span>`:''}</div><div class="poBkT${o.winSeed===o.seedB?' win':''}"><button type="button" class="poBkSeed" data-seed="${o.seedB}">#${o.seedB}</button><span class="poBkNm">${nameOf(o.iB)}</span>${o.winSeed===o.seedB?`<span class="poBkPct">${o.pct}%</span>`:''}</div></div>`;
+ };
+ let heads=`<div class="poBkHeads" style="width:${totalW}px">${BK.rounds.map((rnd,ri)=>`<div class="poBkH" style="width:${COLW}px;left:${ri*(COLW+COLGAP)}px">${roundLabel(ri)} &middot; Wk ${PO.regEnd+1+ri}</div>`).join('')}</div>`;
+ let boxes=BK.rounds.map((rnd,ri)=>rnd.map((p,pi)=>{let h=boxHTML(ri,pi);if(!h)return '';return `<div class="poBkBoxWrap" style="left:${ri*(COLW+COLGAP)}px;top:${centers[ri][pi]-BOXH/2}px;width:${COLW}px">${h}</div>`}).join('')).join('');
+ let lines='';
+ for(let ri=0;ri<R-1;ri++){
+  let x1=ri*(COLW+COLGAP)+COLW,xmid=x1+COLGAP/2,x2=(ri+1)*(COLW+COLGAP);
+  for(let k=0;k*2+1<centers[ri].length;k++){
+   let yA=centers[ri][2*k],yB=centers[ri][2*k+1],yC=centers[ri+1][k];
+   lines+=`<line x1="${x1}" y1="${yA}" x2="${xmid}" y2="${yA}"/><line x1="${x1}" y1="${yB}" x2="${xmid}" y2="${yB}"/><line x1="${xmid}" y1="${yA}" x2="${xmid}" y2="${yB}"/><line x1="${xmid}" y1="${yC}" x2="${x2}" y2="${yC}"/>`;
+  }
+ }
+ let svg=`<svg class="poBkLines" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">${lines}</svg>`;
  let champ=mode==='proj'&&BK.champ?`<div class="poBkChamp">&#127942; Projected champion: ${nameOf(BK.champ.i)}</div>`:'';
  let seedPanel=TRBKSEED?poSeedPanelHTML(PO,TRBKSEED):'';
  return `<div class="lgNote" style="margin:16px 0 8px;color:#8a97ad;font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em">Playoff bracket</div>
   <div class="poWk"><div class="poWkS"><button type="button" class="poBkMode${mode==='cur'?' on':''}" data-m="cur">Current</button><button type="button" class="poBkMode${mode==='proj'?' on':''}" data-m="proj">Projected</button></div></div>
-  <div class="poBk">${cols}</div>${champ?`<div style="margin:0 0 12px">${champ}</div>`:''}${seedPanel}
+  <div class="poBkScroll"><div style="position:relative;width:${totalW}px">${heads}<div class="poBk" style="width:${totalW}px;height:${totalH}px">${svg}${boxes}</div></div></div>
+  ${champ?`<div style="margin:0 0 12px">${champ}</div>`:''}${seedPanel}
   <p class="lgNote">Tap any seed number to see every remaining team's odds of landing that exact seed. Seeding and matchups are real; <b>Projected</b> runs a quick side simulation of just the playoff games, separate from the main odds above.</p>`;
 }
 function poSeedPanelHTML(PO,seed){
@@ -8584,7 +8664,7 @@ function trShotOpen(){document.querySelectorAll('.trShot').forEach(x=>x.remove()
 function trNameBox(){return `<div class="kdBox trTop${window.TRNB?' open':''}"><button type="button" class="trSetT"><span>Team settings</span><i>${trEsc(TR.tname||'Name your team')}${KD.on?' \u2022 K + DEF counted':''}</i><em>\u25BE</em></button><label class="trNameL"><span>Team name</span><input type="text" class="trName" maxlength="22" placeholder="Name your team" value="${trEsc(TR.tname)}"></label>${kdInner()}</div>`}
 var TRTO={},TRMT='ov',TRPO='standings',TRPOT='make',TRPOTI=-1;
 var TRSC={},TRSCW=null,TRBK='cur',TRBKSEED=null;
-var TRFT=null,TRFG='make',TRFR=null,TRFBUSY=false;
+var TRFT=null,TRFG='make',TRFR=null,TRFBUSY=false,TRFCAV=null;
 function trPv(k,ids,nd,Ll){let c=trCtx(),kd=kdAdd(),w=META.next_week,f1=x=>x==null?'—':(+x).toFixed(1);
  if(k==='plan'){let wk=trWeeks('ros').slice(0,10),A=trAvgTeam(),tot=wk.map(x=>({w:x,t:trLineupWD(ids,x).tot+kdAdd(ids,x),a:(x===w?A.proj:A.later)+kd})),mx=Math.max(1,...tot.map(d=>Math.max(d.t,d.a)))*1.05,L0=trLineupWD(ids,w),V=ids.map(i=>c.V[i]).filter(v=>v&&!v.pl.gone),inS=new Set(L0.st.filter(x=>x.v).map(x=>x.v.p.id)),
    bnA=V.filter(v=>!inS.has(v.p.id)&&v.pl.R===0).map(v=>({v,pp:trWeekPpgD(v,w)})),bn=bnA.filter(e=>e.pp!=null).sort((a,b)=>b.pp-a.pp).slice(0,4),lastE=bnA.find(e=>e.v.p.id===TR.last),ir0=V.filter(v=>v.pl.R>0),ir=ir0.slice(0,2),d0=L0.tot+kdAdd(ids,w)-((w===w?A.proj:A.later)+kd);
@@ -8663,6 +8743,7 @@ function trBind(root){const rm=(arr,id)=>{let i=arr.indexOf(id);if(i>=0)arr.spli
  root.querySelectorAll('.poFGoal').forEach(s=>s.onchange=()=>{TRFG=s.value;trRenderAll()});
  root.querySelectorAll('.poFGo').forEach(b=>b.onclick=()=>{TRFBUSY=true;trRenderAll();setTimeout(poFindRun,30)});
  root.querySelectorAll('.poFUse').forEach(b=>b.onclick=()=>{let idx=+b.dataset.idx;if(!TRFR||!TRFR.result||!TRFR.result.scenarios||!TRFR.result.scenarios[idx])return;let sc=TRFR.result.scenarios[idx];TRSC={};sc.requiredGames.forEach(rg=>{TRSC[rg.w+'|'+rg.h+'|'+rg.a]=rg.winner});if(sc.requiredGames.length)TRSCW=sc.requiredGames[0].w;trRenderAll();let bar=document.querySelector('.poWk');if(bar)bar.scrollIntoView({behavior:'smooth',block:'center'})});
+ root.querySelectorAll('.poFCavBtn').forEach(b=>b.onclick=()=>{let k=b.dataset.k;TRFCAV=(TRFCAV===k)?null:k;trRenderAll()});
  root.querySelectorAll('.trShotB').forEach(b=>b.onclick=()=>trOut(trShotOpen));root.querySelectorAll('.trEditB').forEach(b=>b.onclick=trEditRoster);
  root.querySelectorAll('.trVw').forEach(b=>b.onclick=()=>{TRS.view=b.dataset.v;tb()});
  root.querySelectorAll('.trImpT').forEach(b=>b.onclick=()=>{TRI.tab=b.dataset.k;TRI.n=4;ti()});
