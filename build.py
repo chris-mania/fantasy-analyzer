@@ -1100,6 +1100,68 @@ if not AS_OF_WEEK:
             except Exception as _e4:
                 print("   Waiver Wire probe: Sleeper fallback also unavailable:", _e4)
 
+        # ---- Waiver Wire data-source probe, round 2 (diagnostic only, changes nothing else) ----
+        # Round 1 found ESPN's players_wl (with X-Fantasy-Filter) 404ing in production, and Sleeper's
+        # trending/add working but only giving raw add counts, not a percentage. This round tries the
+        # user's follow-up plan: ESPN's leaguedefaults/3 (global PPR defaults, no league ID, with a
+        # percentOwned-sort X-Fantasy-Filter), the same players_wl endpoint with no custom header at all
+        # (in case the header itself was the problem), Sleeper's full player dump (real injury/active
+        # status and an espn_id to map back onto our own player IDs, not just trending counts), and
+        # Fleaflicker's public FetchPlayerListing as a third, unrelated free source. Still just prints.
+        try:
+            _ld = json.loads(_ur2.urlopen(_ur2.Request(
+                f"https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{_season_probe}/segments/0/leaguedefaults/3?view=kona_player_info",
+                headers={
+                    "User-Agent": "Mozilla/5.0",
+                    "X-Fantasy-Filter": json.dumps({"players": {"limit": 1000, "sortPercOwned": {"sortAsc": False, "sortPriority": 1}}}),
+                },
+            ), timeout=20).read())
+            _ld_players = _ld.get("players", []) if isinstance(_ld, dict) else []
+            _ld_owned = [p for p in _ld_players if (p.get("player") or {}).get("ownership") or p.get("ownership")]
+            if _ld_owned:
+                _s = _ld_owned[0]
+                _o = (_s.get("player") or {}).get("ownership") or _s.get("ownership")
+                print(f"   Waiver Wire probe (round 2): ESPN leaguedefaults/3 OK -- {len(_ld_players)} players, {len(_ld_owned)} with ownership. Sample percentOwned: {_o.get('percentOwned')}")
+            else:
+                print(f"   Waiver Wire probe (round 2): ESPN leaguedefaults/3 reached ({len(_ld_players)} players) but none carried ownership -- shape differs from expected.")
+        except Exception as _e5:
+            print("   Waiver Wire probe (round 2): ESPN leaguedefaults/3 unavailable:", _e5)
+
+        try:
+            _pw2 = json.loads(_ur2.urlopen(_ur2.Request(
+                f"https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{_season_probe}/players?scoringPeriodId=0&view=players_wl",
+                headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read())
+            _plist2 = _pw2 if isinstance(_pw2, list) else _pw2.get("players", [])
+            print(f"   Waiver Wire probe (round 2): ESPN players_wl, no custom header, OK -- {len(_plist2)} players.")
+        except Exception as _e6:
+            print("   Waiver Wire probe (round 2): ESPN players_wl, no custom header, unavailable:", _e6)
+
+        try:
+            _sp = json.loads(_ur2.urlopen(_ur2.Request(
+                "https://api.sleeper.app/v1/players/nfl", headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read())
+            _sp_id = next(iter(_sp), None) if isinstance(_sp, dict) else None
+            _sp_one = _sp.get(_sp_id) if _sp_id else None
+            print(f"   Waiver Wire probe (round 2): Sleeper full player dump OK -- {len(_sp)} players. Sample: status={_sp_one.get('status') if _sp_one else None}, injury_status={_sp_one.get('injury_status') if _sp_one else None}, espn_id={_sp_one.get('espn_id') if _sp_one else None}")
+        except Exception as _e7:
+            print("   Waiver Wire probe (round 2): Sleeper full player dump unavailable:", _e7)
+
+        try:
+            _sl2 = json.loads(_ur2.urlopen(_ur2.Request(
+                "https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=24&limit=50",
+                headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read())
+            print(f"   Waiver Wire probe (round 2): Sleeper trending/add OK -- {len(_sl2)} entries, e.g. {_sl2[:2]}")
+        except Exception as _e8:
+            print("   Waiver Wire probe (round 2): Sleeper trending/add unavailable:", _e8)
+
+        try:
+            _fl = json.loads(_ur2.urlopen(_ur2.Request(
+                "https://www.fleaflicker.com/api/FetchPlayerListing?sport=NFL",
+                headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read())
+            _fl_players = _fl.get("players", []) if isinstance(_fl, dict) else []
+            print(f"   Waiver Wire probe (round 2): Fleaflicker FetchPlayerListing OK -- {len(_fl_players)} players. Sample keys: {list(_fl_players[0].keys()) if _fl_players else []}")
+        except Exception as _e9:
+            print("   Waiver Wire probe (round 2): Fleaflicker unavailable:", _e9)
+
         # ---- Depth chart: who is next up at each position ----
         depth_rank = {}
         depth_pre = {}

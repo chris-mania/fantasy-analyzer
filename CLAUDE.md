@@ -93,6 +93,21 @@
   wiring either into the feature for real.
   Availability threshold: settled at >=40% available (rostered in <=60% of leagues) -- user's call,
   closing out the 40-vs-50 discussion above.
+  Round-1 probe results (from the live GitHub Actions build log, production, not this sandbox which
+  has no network access to either host): ESPN's players_wl + X-Fantasy-Filter came back a flat 404.
+  Sleeper's trending/add worked but only returns raw add-counts ({'count':1101667,'player_id':'13322'}),
+  not a percentage -- confirming the scoping caveat above, not fixing it.
+  Round-2 probe added (same diagnostic-only, try/except-and-print pattern, still changes nothing else):
+  (1) ESPN leaguedefaults/3 (global PPR defaults, no league ID) with X-Fantasy-Filter set to
+  {"players":{"limit":1000,"sortPercOwned":{"sortAsc":false,"sortPriority":1}}} -- this is the same
+  leaguedefaults/{id} shape abandoned earlier in this file as undocumented; trying it again with the
+  correct header since it may have been missing that the first time. (2) The same players_wl endpoint
+  with no custom header at all, in case the header itself was triggering the 404. (3) Sleeper's full
+  /v1/players/nfl dump -- not ownership%, but real injury_status/status (active/out/etc) and an espn_id
+  that maps back onto our own ESPN player IDs, which is directly useful for the ranking algorithm's
+  "hard-exclude anyone currently injured" step regardless of what happens with ownership%. (4) Sleeper's
+  trending/add again (unchanged). (5) Fleaflicker's public FetchPlayerListing as a third, unrelated free
+  source. Not yet confirmed live -- waiting on the next build log.
   Ranking logic the user wants, in this exact order (decided, not just brainstormed):
     1. Start from Fantasy Mania's own upcoming-week projection/rating for every player at the position
        (already computed each build; ready "by Tuesday morning" per the existing stale-banner logic).
