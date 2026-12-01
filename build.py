@@ -4859,6 +4859,58 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 .tmTabsN{grid-template-columns:repeat(6,1fr)!important}
 .tmTabsN .tmT{font-size:10.5px!important;padding:8px 0!important}
 .poRow{cursor:pointer}
+.poScLink{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:11px;width:100%;cursor:pointer;background:#eaf1fe;border-radius:14px;padding:11px 12px;margin:0 0 4px}
+.poScLI{font-size:19px;flex:none}
+.poScLT{flex:1;min-width:0}
+.poScLT b{display:block;font-size:13px;color:#16213a}
+.poScLT small{font-size:11.5px;color:#5b6b85}
+.poScLA{font-size:16px;color:#2f6bff;flex:none}
+.poStale{display:flex;gap:10px;align-items:flex-start;background:#fdecea;border:1px solid #f6c2c2;color:#b42318;border-radius:13px;padding:11px 13px;margin:0 0 12px;font-size:12.5px;line-height:1.5}
+.poStale b{color:#b42318}
+.poStale .poStI{font-size:15px;line-height:1.3;flex:none}
+.poWk{display:flex;align-items:center;gap:4px;margin:0 0 12px}
+.poWk .poWkN{border:0;background:#f3f6fb;width:28px;height:28px;border-radius:50%;font-size:14px;color:#16213a;cursor:pointer;flex:none}
+.poWk .poWkN:disabled{opacity:.3;cursor:default}
+.poWkS{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.poWkS button{flex:none;border:1px solid #dde5f1;background:#fff;color:#5b6b85;font:inherit;font-weight:700;font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.poWkS button.on{background:#0b1220;color:#fff;border-color:#0b1220}
+.poMuMeta{text-align:center;font-size:10.5px;font-weight:800;color:#8a97ad;letter-spacing:.03em;margin-bottom:6px}
+.poMuRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:10px}
+.poPk{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 11px;border-radius:12px;background:#f3f6fb;box-shadow:inset 0 0 0 1px #dde5f1;min-width:0}
+.poPk b{font-size:13px;color:#16213a;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poPk small{font-size:11px;color:#6b7a94;font-weight:600}
+.poPk.win{background:#e8f1ff;box-shadow:inset 0 0 0 2px #2f6bff}
+.poVs{font-size:11px;font-weight:800;color:#8a97ad}
+.poTicket{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-radius:16px;padding:13px 15px;margin-bottom:14px}
+.poTicket b{font-size:21px;font-weight:900}
+.poTicket .poTkD{font-size:12.5px;font-weight:800;margin-left:6px}
+.poTicket .poTkD.up{color:#bdf4d6}.poTicket .poTkD.down{color:#ffc9ce}
+.poTicket small{display:block;font-size:11px;opacity:.9;margin-top:2px}
+.poTicket .poTkClr{margin-top:8px;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:11.5px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.poTicket .poTkClr:disabled{opacity:.35;cursor:default}
+.poBk{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 0 10px}
+.poBkCol{flex:none;width:128px}
+.poBkH{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8a97ad;text-align:center;margin-bottom:8px}
+.poBkPair{background:#f3f6fb;border-radius:10px;overflow:hidden;margin-bottom:12px;box-shadow:inset 0 0 0 1px #dde5f1}
+.poBkT{display:flex;align-items:center;gap:5px;padding:7px 8px;font-size:11px;border-top:1px solid #e3e9f2}
+.poBkT:first-child{border-top:0}
+.poBkT.win{background:#e8f1ff}
+.poBkSeed{font-size:9px;font-weight:800;color:#5b6b85;background:#e4eaf3;border-radius:5px;padding:2px 5px;cursor:pointer;border:0;font-family:inherit;flex:none}
+.poBkSeed:hover{background:#2f6bff;color:#fff}
+.poBkNm{flex:1;min-width:0;font-weight:700;color:#16213a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poBkPct{font-size:10px;font-weight:800;color:#2f6bff;flex:none}
+.poBkBye{display:flex;align-items:center;gap:6px;padding:9px 8px;font-size:10.5px;font-weight:700;color:#8a5c09;background:#fdf3e2;border-radius:10px;margin-bottom:12px}
+.poBkTbd{display:flex;align-items:center;justify-content:center;padding:13px 8px;font-size:9.5px;font-weight:700;color:#8a97ad;background:#f3f6fb;border:1px dashed #dde5f1;border-radius:10px;margin-bottom:12px;text-align:center;line-height:1.4}
+.poBkChamp{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 8px;font-size:11px;font-weight:700;color:#2457b8;background:#eaf1fe;border-radius:10px;text-align:center}
+.poSeedPanel{display:none;background:#f3f6fb;border-radius:12px;padding:11px 12px;margin:0 0 10px;box-shadow:inset 0 0 0 1px #dde5f1}
+.poSeedPanel.open{display:block}
+.poSeedPanel .poSpH{font-size:11.5px;font-weight:800;color:#16213a;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.poSeedPanel .poSpX{border:0;background:none;color:#8a97ad;font-size:17px;cursor:pointer;padding:0 4px;line-height:1}
+.poSpRow{display:grid;grid-template-columns:1fr 1fr 36px;gap:8px;align-items:center;margin-bottom:6px}
+.poSpRow span:first-child{font-size:12px;color:#16213a;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poSpBar{height:5px;border-radius:3px;background:#e4eaf3;overflow:hidden}
+.poSpBar i{display:block;height:100%;background:#2f6bff;border-radius:3px}
+.poSpPct{text-align:right;font-size:11.5px;font-weight:800;color:#16213a}
 .tmFull{display:block!important;grid-column:1/-1;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;min-height:0!important}
 .tmFull .pfull{display:block!important;padding:0!important}.tmFull .trD>summary{display:none}.tmFull .trDB{padding:0!important}
 .tmFull .ptx,.tmFull .pprev{display:none!important}
@@ -7249,7 +7301,8 @@ function lgStandHTML(){if(!lgOn()||!TR.my.length)return '';let R=lgRankRows().sl
  return `<div class="lgPw lgSt"><div class="lgPwH"><b>Team rankings</b><small>You are <b>#${me.st}</b> of ${N}${me.w!=null?' at '+me.w+'-'+me.l+(me.tt?'-'+me.tt:''):''}, grade <b>${me.g}</b>. Tap a heading to sort.</small></div><div class="lgSr lgSh">${so('s','#')}<span>Team</span>${so('g','Grade')}${so('m','Mania')}${so('w','Wk '+wk)}${so('p','Pts/G')}</div>${R.map((r,k)=>`<div class="lgSr${r.me?' me':''}"><span class="lgRk">${k+1}</span><span class="lgNm">${trEsc(r.n)}${r.w!=null?' <small style="color:#8a97ad;font-weight:700">'+r.w+'-'+r.l+(r.tt?'-'+r.tt:'')+'</small>':''}</span><span><i class="lgGr g${r.g.charAt(0)}">${r.g}</i></span><span>${r.mania==null?'&mdash;':Math.round(r.mania)}</span><span>${r.wkp.toFixed(0)}</span><span>${r.ppg.toFixed(0)}</span></div>`).join('')}<p class="lgNote"><b>#</b> is your current league standing and the record is the real one, both from your last import. <b>Grade</b> ranks each team's best lineup against your league. <b>Mania</b> is the average Mania Rating of that lineup. <b>Wk ${wk}</b> is this week's projected points for it, and <b>Pts/G</b> is what it averages a game so far${kdAdd()?' (both include kicker and defense)':''}. These update on their own. For the newest rosters, import again${lgDate()?' (last imported '+lgDate()+')':''}.</p></div>`}
 function trGauss(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 var POR=null;
-function poBuild(){
+function poBuild(forced){
+ forced=forced||null;
  if(!lgOn()||!TR.my.length)return null;
  let A=TR.espnAdv;if(!A||!A.sched||!A.sched.length||!A.regWeeks||!A.playoffTeamCount)return null;
  let all=TR.lgAll||[],N=all.length,me=TR.lgMe;if(me<0||!all[me])return null;
@@ -7261,7 +7314,7 @@ function poBuild(){
  let bracket=1;while(bracket<playoffTeamCount)bracket*=2;let byeCount=playoffTeamCount>1?bracket-playoffTeamCount:0;
  if(wk>regEnd)return null;
  let ck=wk+'|'+regEnd+'|'+N+'|'+me+'|'+(TR.lgTs||0);
- if(POR&&POR.ck===ck)return POR.v;
+ if(!forced&&POR&&POR.ck===ck)return POR.v;
  let sched=A.sched.filter(g=>g.w>=wk&&g.w<=regEnd&&g.h<N&&g.a<N&&g.h>=0&&g.a>=0);
  function wTot(ti,w){let ids=(all[ti]&&all[ti].ids)||[];if(!ids.length)return 0;let r=trLineupW(ids,w);return (r&&r.tot)||0}
  let avgByWeek={};
@@ -7284,8 +7337,14 @@ function poBuild(){
     proven in or out of the top seeds that get a first-round bye. */
  function provenByeClinched(i){if(byeCount<=0)return false;let f=floorW(i),dang=0;for(let j=0;j<N;j++){if(j===i)continue;if(ceilW(j)>=f)dang++}return dang<byeCount}
  function provenByeEliminated(i){if(byeCount<=0)return true;let c=ceilW(i),ahead=0;for(let j=0;j<N;j++){if(j===i)continue;if(floorW(j)>c)ahead++}return ahead>=byeCount}
- let TRIALS=2500,sg=.22,made=new Array(N).fill(0),seedSum=new Array(N).fill(0),byeMade=new Array(N).fill(0),
-  addWins=Array.from({length:N},()=>new Array(TRIALS)),madeArr=Array.from({length:N},()=>new Array(TRIALS)),byeArr=Array.from({length:N},()=>new Array(TRIALS));
+ /* Same proofs again, against a cutoff of exactly 1 -- clinched/eliminated from the #1 overall seed. */
+ function provenFirstClinched(i){let f=floorW(i),dang=0;for(let j=0;j<N;j++){if(j===i)continue;if(ceilW(j)>=f)dang++}return dang<1}
+ function provenFirstEliminated(i){let c=ceilW(i),ahead=0;for(let j=0;j<N;j++){if(j===i)continue;if(floorW(j)>c)ahead++}return ahead>=1}
+ let TRIALS=2500,sg=.22,made=new Array(N).fill(0),seedSum=new Array(N).fill(0),byeMade=new Array(N).fill(0),firstMade=new Array(N).fill(0),
+  /* seedLand[k][i] = how many trials team i finished in seed slot k+1 (0-indexed rank) -- the data
+     behind "odds of landing exactly seed #N", used by the playoff-bracket seed breakdown below. */
+  seedLand=Array.from({length:N},()=>new Array(N).fill(0)),
+  addWins=Array.from({length:N},()=>new Array(TRIALS)),madeArr=Array.from({length:N},()=>new Array(TRIALS)),byeArr=Array.from({length:N},()=>new Array(TRIALS)),firstArr=Array.from({length:N},()=>new Array(TRIALS));
  /* Full matchup-by-matchup matrix (every win/loss combo for a team's own remaining games, not just a
     win-count total) -- only makes sense, and only stays readable, once a team is down to <=3 games left
     (2^3=8 rows at most). For each such team, track which SPECIFIC remaining games it wins each trial
@@ -7299,15 +7358,23 @@ function poBuild(){
   for(let w=wk;w<=regEnd;w++)sched.filter(g=>g.w===w).forEach(g=>{
    let mh=wTot(g.h,w),ma=wTot(g.a,w),sh=mh*(1+sg*trGauss()),sa=ma*(1+sg*trGauss());
    rec[g.h].pf+=sh;rec[g.a].pf+=sa;
-   let hWon;
-   if(sh>sa){rec[g.h].w++;hWon=true}else if(sa>sh){rec[g.a].w++;hWon=false}else{rec[g.h].t++;rec[g.a].t++;hWon=null}
+   /* A scenario lock fixes who wins this game, not the score -- points for still come from the real
+      variance draw above, so the tiebreaker stays realistic even for a forced result. */
+   let fw=forced&&forced[g.w+'|'+g.h+'|'+g.a],hWon;
+   if(fw!=null){hWon=(fw===g.h)}
+   else if(sh>sa){hWon=true}else if(sa>sh){hWon=false}else{hWon=null}
+   if(hWon===true)rec[g.h].w++;else if(hWon===false)rec[g.a].w++;else{rec[g.h].t++;rec[g.a].t++}
    let hits=gameBitMap[g.w+'|'+g.h+'|'+g.a];
    if(hits)hits.forEach(({i,bit})=>{let iWon=hWon===null?false:(g.h===i?hWon:!hWon);if(iWon)comboWin[i][tr]|=(1<<bit)});
   });
   let order=rec.map((r,i)=>({i,r})).sort((a,b)=>{let wa=a.r.w+.5*a.r.t,wb=b.r.w+.5*b.r.t;return (wb-wa)||(b.r.pf-a.r.pf)});
-  order.forEach((o,k)=>{let mk=k<playoffTeamCount,bk=k<byeCount;made[o.i]+=mk?1:0;byeMade[o.i]+=bk?1:0;seedSum[o.i]+=k+1;addWins[o.i][tr]=rec[o.i].w-(+all[o.i].w||0);madeArr[o.i][tr]=mk;byeArr[o.i][tr]=bk});
+  order.forEach((o,k)=>{let mk=k<playoffTeamCount,bk=k<byeCount,fk=k<1;made[o.i]+=mk?1:0;byeMade[o.i]+=bk?1:0;firstMade[o.i]+=fk?1:0;seedSum[o.i]+=k+1;seedLand[k][o.i]++;addWins[o.i][tr]=rec[o.i].w-(+all[o.i].w||0);madeArr[o.i][tr]=mk;byeArr[o.i][tr]=bk;firstArr[o.i][tr]=fk});
  }
- let odds=made.map(x=>x/TRIALS),avgSeed=seedSum.map(x=>x/TRIALS),byeOdds=byeMade.map(x=>x/TRIALS);
+ let odds=made.map(x=>x/TRIALS),avgSeed=seedSum.map(x=>x/TRIALS),byeOdds=byeMade.map(x=>x/TRIALS),firstOdds=firstMade.map(x=>x/TRIALS);
+ /* Odds of landing each exact seed, across every team -- a team missing from a seed's list never
+    landed it in any trial, i.e. is out of contention for that seed. Seeds beyond playoffTeamCount are
+    skipped; nobody asks about "making seed 9" in a 6-team bracket. */
+ let seedOdds={};for(let k=0;k<Math.min(N,playoffTeamCount);k++){let list=[];for(let i=0;i<N;i++){let pct=Math.round(seedLand[k][i]/TRIALS*100);if(pct>0)list.push({i,pct})}list.sort((a,b)=>b.pct-a.pct);seedOdds[k+1]=list}
  /* matrixFor: every possible combination of win/loss across a qualifying team's own remaining games
     (<=3, so <=8 rows), each with its own conditional playoff (or bye) odds -- not pooled by win count,
     the exact path. Sorted so the next game up is the primary sort key (win before loss), matching how
@@ -7331,6 +7398,7 @@ function poBuild(){
     single threshold sentence. */
  function breakdownFor(i){let rg=remGamesFor(i),out=[];for(let k=0;k<=rg;k++){let tot=0,mdd=0;for(let tr=0;tr<TRIALS;tr++)if(addWins[i][tr]>=k){tot++;if(madeArr[i][tr])mdd++}out.push({k,p:tot>0?mdd/tot:(out.length?out[out.length-1].p:odds[i])})}return out}
  function byeBreakdownFor(i){if(byeCount<=0)return [];let rg=remGamesFor(i),out=[];for(let k=0;k<=rg;k++){let tot=0,mdd=0;for(let tr=0;tr<TRIALS;tr++)if(addWins[i][tr]>=k){tot++;if(byeArr[i][tr])mdd++}out.push({k,p:tot>0?mdd/tot:(out.length?out[out.length-1].p:byeOdds[i])})}return out}
+ function firstBreakdownFor(i){let rg=remGamesFor(i),out=[];for(let k=0;k<=rg;k++){let tot=0,mdd=0;for(let tr=0;tr<TRIALS;tr++)if(addWins[i][tr]>=k){tot++;if(firstArr[i][tr])mdd++}out.push({k,p:tot>0?mdd/tot:(out.length?out[out.length-1].p:firstOdds[i])})}return out}
  /* The k=0 row of breakdownFor above reads "wins AT LEAST 0 more", which every simulation trivially
     satisfies -- so it is just the team's overall odds again, not what losing every remaining game would
     actually do to them. That is a genuinely different, usually much lower, number: the EXACT condition
@@ -7345,28 +7413,88 @@ function poBuild(){
    byeK=byeClinched?0:byeEliminated?null:(byeBd.find(x=>x.p>=.97)||{}).k,
    byeProven=byeCount<=0?null:byeClinched?'clinched':byeEliminated?'eliminated':null,
    byeScen=byeCount<=0?'':byeClinched?'Clinched the first-round bye':byeEliminated?'Eliminated from bye contention':byeK==null?'Needs help even winning out':byeK===0?'Controls its own destiny for the bye':('Win '+byeK+' of its last '+rg+' to clinch the bye'),
+   firstBd=firstBreakdownFor(i),firstClinched=provenFirstClinched(i),firstEliminated=!firstClinched&&provenFirstEliminated(i),
+   firstK=firstClinched?0:firstEliminated?null:(firstBd.find(x=>x.p>=.97)||{}).k,
+   firstProven=firstClinched?'clinched':firstEliminated?'eliminated':null,
+   firstScen=firstClinched?'Clinched the #1 overall seed':firstEliminated?'Eliminated from the #1 seed':firstK==null?'Needs help even winning out':firstK===0?'Controls its own destiny for the #1 seed':('Win '+firstK+' of its last '+rg+' to clinch the #1 seed'),
    /* True "what if it loses every remaining game" odds -- distinct from bd[0]/byeBd[0], which are really
       the unconditional overall odds (see loseOutFor above). Clamp the proven cases instead of trusting a
       thin simulation slice: a clinched team is in even at 0-for-the-rest, an eliminated one is out either way. */
    loseOut=clinched?1:eliminated?0:loseOutFor(i,madeArr),
    byeLoseOut=byeCount<=0?null:byeClinched?1:byeEliminated?0:loseOutFor(i,byeArr),
-   matrix=matrixFor(i,madeArr),byeMatrix=byeCount>0?matrixFor(i,byeArr):null,matrixGames=matrixGamesFor(i);
+   firstLoseOut=firstClinched?1:firstEliminated?0:loseOutFor(i,firstArr),
+   matrix=matrixFor(i,madeArr),byeMatrix=byeCount>0?matrixFor(i,byeArr):null,firstMatrix=matrixFor(i,firstArr),matrixGames=matrixGamesFor(i);
   return {i,n:t.n||'',me:i===me,w:+t.w||0,l:+t.l||0,t:+t.t||0,pf:+t.pf||0,odds:o,seed:avgSeed[i],rg,scen,proven,k,breakdown:bd,loseOut,matrix,matrixGames,
-   byeOdds:byeOdds[i],byeProven,byeK,byeScen,byeBreakdown:byeBd,byeLoseOut,byeMatrix};
+   byeOdds:byeOdds[i],byeProven,byeK,byeScen,byeBreakdown:byeBd,byeLoseOut,byeMatrix,
+   firstOdds:firstOdds[i],firstProven,firstK,firstScen,firstBreakdown:firstBd,firstLoseOut,firstMatrix};
  });
  let sos=all.map((t,i)=>{
   let ws=[];for(let w=wk;w<=regEnd;w++){let o=oppOf(i,w);if(o==null)continue;ws.push(wTot(o,w)/(avgByWeek[w]||1))}
   return {i,n:t.n||'',me:i===me,sos:ws.length?ws.reduce((s,x)=>s+x,0)/ws.length:1,rg:ws.length};
  });
+ let standings=rows.slice().sort((a,b)=>(b.w+.5*b.t)-(a.w+.5*a.t)||b.pf-a.pf);
+ /* ----- Playoff bracket (Odds tab) -----
+    Seeds fill a standard single-elimination bracket of size `bracketSz` (next power of 2 >=
+    playoffTeamCount); any slot whose seed number exceeds playoffTeamCount doesn't exist, so its
+    opponent gets a bye. poBracketSeedOrder gives the classic reflection seeding (1v8,4v5,2v7,3v6 for
+    an 8-slot bracket), which is how ESPN and most hosts lay the bracket out -- a fixed tree, not
+    re-seeded round to round. Skipped entirely for a forced scenario call; the bracket only reflects
+    today's real bracket, not a hypothetical one. */
+ let pBracket=null;
+ if(!forced&&playoffTeamCount>=2){
+  let bracketSz=1;while(bracketSz<playoffTeamCount)bracketSz*=2;
+  let order=poBracketSeedOrder(bracketSz),r1=[];
+  for(let k=0;k<order.length;k+=2){let a=order[k],b=order[k+1];r1.push({a:a<=playoffTeamCount?a:null,b:b<=playoffTeamCount?b:null})}
+  let rounds=[r1];
+  while(rounds[rounds.length-1].length>1){let prev=rounds[rounds.length-1],nxt=[];for(let k=0;k<prev.length;k+=2)nxt.push({fromA:k,fromB:k+1});rounds.push(nxt)}
+  let teamOfSeed=s=>s==null?null:(standings[s-1]?standings[s-1].i:null),weekOf=ri=>regEnd+1+ri;
+  /* h2h: a quick side simulation (not the main 2500-trial one) for a single projected playoff game --
+     same scoring model (projected total +/- real variance) as the regular-season sim above. */
+  function h2h(ia,ib,w){let n2=600,win=0,pa=wTot(ia,w),pb=wTot(ib,w);for(let t=0;t<n2;t++){let sa=pa*(1+sg*trGauss()),sb=pb*(1+sg*trGauss());if(sa>sb)win++;else if(sa===sb)win+=.5}return win/n2}
+  let proj=[],prevWinners=null;
+  rounds.forEach((rnd,ri)=>{
+   if(ri===0){
+    let out=rnd.map(p=>{
+     if(p.a==null)return {bye:true,seed:p.b,i:teamOfSeed(p.b)};
+     if(p.b==null)return {bye:true,seed:p.a,i:teamOfSeed(p.a)};
+     let ia=teamOfSeed(p.a),ib=teamOfSeed(p.b),w=weekOf(0),pa=h2h(ia,ib,w),winSeed=pa>=.5?p.a:p.b,winI=pa>=.5?ia:ib,pct=Math.round(Math.max(pa,1-pa)*100);
+     return {bye:false,seedA:p.a,seedB:p.b,iA:ia,iB:ib,winSeed,winI,pct,week:w};
+    });
+    proj.push(out);prevWinners=out.map(o=>({seed:o.bye?o.seed:o.winSeed,i:o.bye?o.i:o.winI}));
+   }else{
+    let out=rnd.map(p=>{
+     let A=prevWinners[p.fromA],B=prevWinners[p.fromB];if(!A||!B)return null;
+     let w=weekOf(ri),pa=h2h(A.i,B.i,w),winSeed=pa>=.5?A.seed:B.seed,winI=pa>=.5?A.i:B.i,pct=Math.round(Math.max(pa,1-pa)*100);
+     return {bye:false,seedA:A.seed,seedB:B.seed,iA:A.i,iB:B.i,winSeed,winI,pct,week:w};
+    });
+    proj.push(out);prevWinners=out.map(o=>o?{seed:o.winSeed,i:o.winI}:null);
+   }
+  });
+  pBracket={rounds,proj,playoffTeamCount,byeCount,
+   champ:prevWinners&&prevWinners[0]?prevWinners[0]:null};
+ }
  let v={wk,regEnd,playoffTeamCount,byeCount,rows,
   odds:rows.slice().sort((a,b)=>b.odds-a.odds||a.seed-b.seed),
-  standings:rows.slice().sort((a,b)=>(b.w+.5*b.t)-(a.w+.5*a.t)||b.pf-a.pf),
+  standings,
   sos:sos.slice().sort((a,b)=>a.sos-b.sos),
+  seedOdds:forced?null:seedOdds,bracket:pBracket,
   me:rows.find(r=>r.me)};
- POR={ck,v};return v;
+ if(!forced)POR={ck,v};return v;
 }
+/* Classic single-elim "reflection" seeding for a bracket of size `size` (a power of 2):
+   [1,2] -> [1,4,2,3] -> [1,8,4,5,2,7,3,6] -> ... matches how ESPN and most hosts lay out a bracket. */
+function poBracketSeedOrder(size){let order=[1,2];while(order.length<size){let m=order.length*2+1,next=[];order.forEach(s=>{next.push(s);next.push(m-s)});order=next}return order}
 function poPct(r){return r.proven==='clinched'?'100%':r.proven==='eliminated'?'0%':Math.min(99,Math.max(1,Math.round(r.odds*100)))+'%'}
 function poByePct(r){return r.byeProven==='clinched'?'100%':r.byeProven==='eliminated'?'0%':Math.min(99,Math.max(1,Math.round((r.byeOdds||0)*100)))+'%'}
+function poFirstPct(r){return r.firstProven==='clinched'?'100%':r.firstProven==='eliminated'?'0%':Math.min(99,Math.max(1,Math.round((r.firstOdds||0)*100)))+'%'}
+/* True once the site itself has seen a completed week (via real, scored games) that the user's last
+   import doesn't know about yet -- a score of 0 both sides just means that game hasn't been imported
+   as final, so it never counts as "played". Catches "it's Tuesday and they forgot to re-import" without
+   any day-of-week guesswork: it only fires once there is an actual gap, and clears the moment they do. */
+function poStale(){let A=TR.espnAdv;if(!A||!A.sched||!A.sched.length)return false;
+ let importedWk=0;A.sched.forEach(g=>{if((g.hp>0||g.ap>0)&&g.w>importedWk)importedWk=g.w});
+ let siteWk=(META.next_week||1)-1;
+ return siteWk>importedWk}
 /* Same 3-bucket read everywhere a team's scenario shows up: green = in good shape on its own (clinched,
    or controls its own destiny), amber = still has to go win specific games, red = needs help from other
    results, or it's already over. Mirrors the green/yellow/red the Strength tab already uses. */
@@ -7375,8 +7503,8 @@ function poScenColor(cat){return cat==='gd'?'#0B8A47':cat==='bd'?'#D12B3A':'#C98
 /* The small gray tagline text ("Win 1 of its last 3 to clinch") stays accurate everywhere else; this is
    only the bigger, punchier headline for the top of a team's modal, where a clean "win K to clinch" is
    worth calling out plainly -- and "win 1" especially reads better as "one more win" than as a fraction. */
-function poHeadline(scen,proven,k,bye){
- if(k===1)return bye?'One more win clinches the bye':'One more win clinches a playoff spot';
+function poHeadline(scen,proven,k,label){
+ if(k===1)return 'One more win clinches '+label;
  return scen;
 }
 function poPanelHTML(PO){
@@ -7387,12 +7515,15 @@ function poPanelHTML(PO){
  let meSosRank=PO.sos.findIndex(s=>s.me),sosN=PO.sos.length,sosGrn=Math.round(sosN/3),sosRed=sosN-Math.round(sosN/3),
   sosLbl2=meSosRank<0?'an about average':meSosRank<sosGrn?'an easier than average':meSosRank>=sosRed?'a harder than average':'an about average',
   meSeed=PO.standings.findIndex(r=>r.me)+1;
+ let stale=poStale(),
+  staleHTML=stale?`<div class="poStale"><span class="poStI">&#9888;&#65039;</span><div><b>Your league looks a week behind.</b> This week's games are final, but your imported data still shows last week. Re-import your ESPN league the Advanced way to pull in this week's results &mdash; this clears as soon as you do.</div></div>`:'';
  let hero=`<div class="lgPwH"><b>Your playoff odds: ${poPct(me)}</b><small>Currently seed <b>#${meSeed}</b> of ${N} at <b>${me.w}-${me.l}${me.t?'-'+me.t:''}</b>, projected finish seed <b>#${Math.round(me.seed)}</b>. ${trEsc(me.scen)}. The rest of the way has ${sosLbl2} schedule.</small></div>`,
-  tabs=[['standings','Standings'],['odds','Odds'],['sos','Strength']],
-  bar=`<div class="poTabs">${tabs.map(([k,t])=>`<button type="button" class="tmT poSubT${TRPO===k?' on':''}" data-k="${k}">${t}</button>`).join('')}</div>`,
+  scenarioLink=`<button type="button" class="poScLink" data-k="scenarios"><span class="poScLI">&#127919;</span><span class="poScLT"><b>Build a scenario</b><small>Force a result and see how your odds move</small></span><span class="poScLA">&rsaquo;</span></button>`,
+  tabs=[['standings','Standings'],['odds','Odds'],['sos','Strength'],['scenarios','Scenarios']],
+  bar=`<div class="poTabs" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k,t])=>`<button type="button" class="tmT poSubT${TRPO===k?' on':''}" data-k="${k}">${t}</button>`).join('')}</div>`,
   body='';
  if(TRPO==='odds'){
-  body=`<div class="lgSr lgSh"><span>#</span><span>Team</span><span>Odds</span><span>Seed</span></div>${PO.odds.map((r,k)=>{let cat=poScenCat(r.proven,r.k),c=poScenColor(cat);return `<div class="lgSr poRow${r.me?' me':''}" data-i="${r.i}"><span class="lgRk">${k+1}</span><span class="lgNm">${trEsc(r.n)}<small style="display:block;color:${c};font-weight:700">${trEsc(r.scen)} &rsaquo;</small></span><span style="color:${c};font-weight:800">${poPct(r)}</span><span>${Math.round(r.seed)}</span></div>`}).join('')}<p class="lgNote">Odds and projected seed come from simulating the rest of the season thousands of times with each team's optimal projected lineup each week plus real variance, then applying your league's own tiebreaker (wins, then total points for). A team only shows 100%/0% once it is mathematically proven, not just heavily favored. <b style="color:#0B8A47">Green</b> means clinched or in full control, <b style="color:#C98A0E">yellow</b> means it needs to win specific games of its own, and <b style="color:#D12B3A">red</b> means it needs help from other results (or it's already over). Tap a team for the full breakdown.</p>`;
+  body=`<div class="lgSr lgSh"><span>#</span><span>Team</span><span>Odds</span><span>Seed</span></div>${PO.odds.map((r,k)=>{let cat=poScenCat(r.proven,r.k),c=poScenColor(cat);return `<div class="lgSr poRow${r.me?' me':''}" data-i="${r.i}"><span class="lgRk">${k+1}</span><span class="lgNm">${trEsc(r.n)}<small style="display:block;color:${c};font-weight:700">${trEsc(r.scen)} &rsaquo;</small></span><span style="color:${c};font-weight:800">${poPct(r)}</span><span>${Math.round(r.seed)}</span></div>`}).join('')}<p class="lgNote">Odds and projected seed come from simulating the rest of the season thousands of times with each team's optimal projected lineup each week plus real variance, then applying your league's own tiebreaker (wins, then total points for). A team only shows 100%/0% once it is mathematically proven, not just heavily favored. <b style="color:#0B8A47">Green</b> means clinched or in full control, <b style="color:#C98A0E">yellow</b> means it needs to win specific games of its own, and <b style="color:#D12B3A">red</b> means it needs help from other results (or it's already over). Tap a team for the full breakdown &mdash; it also has Get the Bye and Get 1st Place tabs.</p>${poBracketHTML(PO)}`;
  }else if(TRPO==='sos'){
   /* Color by rank within the league, not a fixed number -- in a small league "1.06" might be the
      hardest schedule there is, and in a big one it might be solidly in the middle. PO.sos is already
@@ -7400,10 +7531,74 @@ function poPanelHTML(PO){
      and whatever is left in between is yellow. */
   let NS=PO.sos.length,grn=Math.round(NS/3),red=NS-Math.round(NS/3);
   body=`<div class="lgSr lgSh"><span>#</span><span>Team</span><span>SOS</span></div>${PO.sos.map((r,k)=>{let c=k<grn?'#0B8A47':k>=red?'#D12B3A':'#C98A0E';return `<div class="lgSr${r.me?' me':''}"><span class="lgRk">${k+1}</span><span class="lgNm">${trEsc(r.n)}</span><span style="color:${c};font-weight:800">${r.sos.toFixed(2)}</span></div>`}).join('')}<p class="lgNote">Strength of schedule averages each remaining opponent's projected weekly output against the league average that week. Lower is easier. <b style="color:#0B8A47">Green</b> is the easiest third of the league's remaining schedules, <b style="color:#D12B3A">red</b> the hardest third, and <b style="color:#C98A0E">yellow</b> is in between.</p>`;
+ }else if(TRPO==='scenarios'){
+  body=poScenarioHTML(PO);
  }else{
   body=`<div class="lgSr lgSh"><span>#</span><span>Team</span><span>Rec</span><span>PF</span></div>${PO.standings.map((r,k)=>`<div class="lgSr${r.me?' me':''}"><span class="lgRk">${k+1}</span><span class="lgNm">${trEsc(r.n)}</span><span>${r.w}-${r.l}${r.t?'-'+r.t:''}</span><span>${Math.round(r.pf)}</span></div>`).join('')}<p class="lgNote">Standings use your league's real records from your last import and your own tiebreaker: most total points for (PF).</p>`;
  }
- return `<div class="lgPw poPanel"><p class="lgNote" style="margin:0 0 10px;color:#8a97ad;font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em">Advanced import only</p>${hero}${bar}${body}</div>`;
+ return `<div class="lgPw poPanel"><p class="lgNote" style="margin:0 0 10px;color:#8a97ad;font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em">Advanced import only</p>${staleHTML}${hero}${TRPO==='scenarios'?'':scenarioLink}${bar}${body}</div>`;
+}
+/* ----- Playoff bracket (Odds tab): current seeding with byes, a Current/Projected toggle, and a
+   tap-a-seed breakdown of who's still in the running for it. ----- */
+function poBracketHTML(PO){
+ let BK=PO.bracket;if(!BK)return '';
+ let all=TR.lgAll||[],nameOf=i=>trEsc((all[i]&&all[i].n)||'?'),mode=TRBK==='proj'?'proj':'cur';
+ let roundLabel=ri=>ri===0?'Round 1':(ri===BK.rounds.length-1?'Championship':'Round '+(ri+1));
+ let cols=BK.rounds.map((rnd,ri)=>{
+  let wk=PO.regEnd+1+ri;
+  let items=rnd.map((p,pi)=>{
+   let o=(BK.proj[ri]||[])[pi];
+   if(mode==='cur'){
+    if(ri===0){
+     if(!o)return '';
+     if(o.bye)return `<div class="poBkBye"><button type="button" class="poBkSeed" data-seed="${o.seed}">#${o.seed}</button> BYE &middot; ${nameOf(o.i)}</div>`;
+     return `<div class="poBkPair"><div class="poBkT"><button type="button" class="poBkSeed" data-seed="${o.seedA}">#${o.seedA}</button><span class="poBkNm">${nameOf(o.iA)}</span></div><div class="poBkT"><button type="button" class="poBkSeed" data-seed="${o.seedB}">#${o.seedB}</button><span class="poBkNm">${nameOf(o.iB)}</span></div></div>`;
+    }
+    return `<div class="poBkTbd">TBD<br>Week ${wk}</div>`;
+   }
+   if(!o)return '';
+   if(o.bye)return `<div class="poBkBye"><button type="button" class="poBkSeed" data-seed="${o.seed}">#${o.seed}</button> BYE &middot; ${nameOf(o.i)}</div>`;
+   return `<div class="poBkPair"><div class="poBkT${o.winSeed===o.seedA?' win':''}"><button type="button" class="poBkSeed" data-seed="${o.seedA}">#${o.seedA}</button><span class="poBkNm">${nameOf(o.iA)}</span>${o.winSeed===o.seedA?`<span class="poBkPct">${o.pct}%</span>`:''}</div><div class="poBkT${o.winSeed===o.seedB?' win':''}"><button type="button" class="poBkSeed" data-seed="${o.seedB}">#${o.seedB}</button><span class="poBkNm">${nameOf(o.iB)}</span>${o.winSeed===o.seedB?`<span class="poBkPct">${o.pct}%</span>`:''}</div></div>`;
+  }).join('');
+  return `<div class="poBkCol"><div class="poBkH">${roundLabel(ri)} &middot; Wk ${wk}</div>${items}</div>`;
+ }).join('');
+ let champ=mode==='proj'&&BK.champ?`<div class="poBkChamp">&#127942; Projected champion: ${nameOf(BK.champ.i)}</div>`:'';
+ let seedPanel=TRBKSEED?poSeedPanelHTML(PO,TRBKSEED):'';
+ return `<div class="lgNote" style="margin:16px 0 8px;color:#8a97ad;font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em">Playoff bracket</div>
+  <div class="poWk"><div class="poWkS"><button type="button" class="poBkMode${mode==='cur'?' on':''}" data-m="cur">Current</button><button type="button" class="poBkMode${mode==='proj'?' on':''}" data-m="proj">Projected</button></div></div>
+  <div class="poBk">${cols}</div>${champ?`<div style="margin:0 0 12px">${champ}</div>`:''}${seedPanel}
+  <p class="lgNote">Tap any seed number to see every remaining team's odds of landing that exact seed. Seeding and matchups are real; <b>Projected</b> runs a quick side simulation of just the playoff games, separate from the main odds above.</p>`;
+}
+function poSeedPanelHTML(PO,seed){
+ let list=(PO.seedOdds&&PO.seedOdds[seed])||[],all=TR.lgAll||[],nameOf=i=>trEsc((all[i]&&all[i].n)||'?');
+ let rows=list.length?list.map(e=>`<div class="poSpRow"><span>${nameOf(e.i)}</span><span class="poSpBar"><i style="width:${e.pct}%"></i></span><span class="poSpPct">${e.pct}%</span></div>`).join(''):'<p class="lgNote" style="margin:0">No live contenders for this seed.</p>';
+ return `<div class="poSeedPanel open"><div class="poSpH"><span>Odds of landing seed #${seed}</span><button type="button" class="poSpX">&times;</button></div>${rows}</div>`;
+}
+/* ----- Scenarios tab: force any matchup's winner, this week or any week left in the season, and
+   rerun the real simulation with that result locked in -- same engine as the Odds tab, just with one
+   or more games' outcomes fixed instead of randomized. ----- */
+function poScenarioHTML(PO){
+ let A=TR.espnAdv,all=TR.lgAll||[],nameOf=i=>trEsc((all[i]&&all[i].n)||'?');
+ if(TRSCW==null||TRSCW<PO.wk||TRSCW>PO.regEnd)TRSCW=PO.wk;
+ let nPicks=Object.keys(TRSC).length,hasPicks=nPicks>0;
+ let SC=hasPicks?poBuild(TRSC):PO;
+ if(!SC)SC=PO;
+ let meSC=SC.rows.find(r=>r.i===PO.me.i)||SC.me,meBase=PO.me;
+ let dPct=(a,b)=>Math.round((a||0)*100)-Math.round((b||0)*100),
+  dOdds=dPct(meSC.odds,meBase.odds),dBye=dPct(meSC.byeOdds,meBase.byeOdds),dFirst=dPct(meSC.firstOdds,meBase.firstOdds),
+  dHTML=d=>d===0?'':`<span class="poTkD ${d>0?'up':'down'}">${d>0?'&#9650; +':'&#9660; '}${Math.abs(d)}</span>`;
+ let ticket=`<div class="poTicket"><b>${poPct(meSC)}</b>${dHTML(dOdds)}<small>Your playoff odds &middot; bye ${poByePct(meSC)}${dHTML(dBye)} &middot; 1st ${poFirstPct(meSC)}${dHTML(dFirst)}</small><small>${hasPicks?nPicks+' scenario'+(nPicks>1?'s':'')+' locked across the season':'No scenarios locked yet — tap any matchup below'}</small><button type="button" class="poTkClr"${hasPicks?'':' disabled'}>Clear</button></div>`;
+ let weeks=[];for(let w=PO.wk;w<=PO.regEnd;w++)weeks.push(w);
+ let wkBar=`<div class="poWk"><button type="button" class="poWkN" data-d="-1"${TRSCW===PO.wk?' disabled':''}>&lsaquo;</button><div class="poWkS">${weeks.map(w=>{let has=Object.keys(TRSC).some(k=>k.indexOf(w+'|')===0);return `<button type="button" class="poScWkBtn${w===TRSCW?' on':''}" data-w="${w}">Week ${w}${has&&w!==TRSCW?' &bull;':''}</button>`}).join('')}</div><button type="button" class="poWkN" data-d="1"${TRSCW===PO.regEnd?' disabled':''}>&rsaquo;</button></div>`;
+ let games=(A.sched||[]).filter(g=>g.w===TRSCW);
+ let mu=games.map(g=>{let key=g.w+'|'+g.h+'|'+g.a,winner=TRSC[key],mine=g.h===PO.me.i||g.a===PO.me.i,
+   side=(ti,oti)=>`<button type="button" class="poPk${winner===ti?' win':''}" data-key="${key}" data-win="${ti}"><b>${nameOf(ti)}</b><small>${trEsc((all[ti]&&all[ti].rec)||'')}</small></button>`;
+  return `<div class="poMuMeta">${mine?'YOUR MATCHUP':'WEEK '+TRSCW}</div><div class="poMuRow">${side(g.h,g.a)}<span class="poVs">VS</span>${side(g.a,g.h)}</div>`;
+ }).join('');
+ let tbl=`<div class="lgSr lgSh"><span>#</span><span>Team</span><span>Odds</span><span>Seed</span></div>${SC.odds.map((r,k)=>{let cat=poScenCat(r.proven,r.k),c=poScenColor(cat);return `<div class="lgSr${r.me?' me':''}"><span class="lgRk">${k+1}</span><span class="lgNm">${trEsc(r.n)}<small style="display:block;color:#8a97ad;font-weight:700">Bye ${poByePct(r)} &middot; 1st ${poFirstPct(r)}</small></span><span style="color:${c};font-weight:800">${poPct(r)}</span><span>${Math.round(r.seed)}</span></div>`}).join('')}`;
+ return `${ticket}${wkBar}${mu||'<p class="lgNote">No games left this week.</p>'}
+  <div class="lgNote" style="margin:14px 0 8px;color:#8a97ad;font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em">Every team's odds, updated live</div>${tbl}
+  <p class="lgNote">Lock in a winner for any matchup, this week or any week left, and the real simulation reruns with that result forced in every trial instead of randomized — so these numbers are exact, not illustrative. Everything you don't lock still simulates normally.</p>`;
 }
 function poTeamModalSched(i,PO){
  let A=TR.espnAdv,sched=(A&&A.sched||[]).filter(g=>g.w>=PO.wk&&g.w<=PO.regEnd&&(g.h===i||g.a===i)).sort((a,b)=>a.w-b.w),
@@ -7424,30 +7619,31 @@ function poMatrixHTML(r,matrix,label){
  return `<div class="poBdRow hd"><span>Every combination (Week ${games[0].w}${games.length>1?'-'+games[games.length-1].w:''})</span><span>${label}</span></div>${rowsHtml}
   <p class="lgNote">All ${matrix.length} possible outcomes of its remaining games, and what each one does to its odds -- not a pooled average, the actual path.</p>`;
 }
+/* The "Make Playoffs" / "Get the Bye" / "Get 1st Place" tabs inside a team's modal are the same shape
+   three times over -- this picks out the right set of fields instead of three near-duplicate blocks. */
+function poModeInfo(PO,r,mode){
+ if(mode==='bye')return {proven:r.byeProven,k:r.byeK,scen:r.byeScen,breakdown:r.byeBreakdown,loseOut:r.byeLoseOut,matrix:r.byeMatrix,pct:poByePct(r),matrixLabel:'Bye odds',tableLabel:'Bye odds',desc:`${poByePct(r)} chance of a top-${PO.byeCount} seed and a first-round bye.`};
+ if(mode==='first')return {proven:r.firstProven,k:r.firstK,scen:r.firstScen,breakdown:r.firstBreakdown,loseOut:r.firstLoseOut,matrix:r.firstMatrix,pct:poFirstPct(r),matrixLabel:'1st-place odds',tableLabel:'1st-place odds',desc:`${poFirstPct(r)} chance of finishing the regular season as the #1 overall seed.`};
+ return {proven:r.proven,k:r.k,scen:r.scen,breakdown:r.breakdown,loseOut:r.loseOut,matrix:r.matrix,pct:poPct(r),matrixLabel:'Playoff odds',tableLabel:'Odds in',desc:null};
+}
 function poTeamModalBody(PO,r){
- if(TRPOT==='bye'&&PO.byeCount>0){
-  if(r.byeMatrix&&r.byeMatrix.length)return `<p class="lgNote" style="margin:0 0 8px">${poByePct(r)} chance of a top-${PO.byeCount} seed and a first-round bye.</p>${poMatrixHTML(r,r.byeMatrix,'Bye odds')}`;
-  let firstK=r.byeProven==='clinched'?0:r.byeProven==='eliminated'?null:(r.byeBreakdown.find(x=>x.p>=.97)||{}).k,
-   loPc=Math.min(100,Math.max(0,Math.round((r.byeLoseOut||0)*100))),
-   loseRow=`<div class="poBdRow loseOut"><span>Loses out the rest of the way (0-${r.rg})</span><span>${loPc}%</span></div>`,
-   rows=r.byeBreakdown.map(x=>{let hi=firstK!=null&&x.k===firstK,pc=r.byeProven==='clinched'?100:r.byeProven==='eliminated'?0:Math.min(99,Math.max(1,Math.round(x.p*100)));return `<div class="poBdRow${hi?' me':''}"><span>${x.k===0?'Overall odds right now':'Win '+x.k+' of its last '+r.rg}</span><span>${pc}%</span></div>`}).join('');
-  return `<p class="lgNote" style="margin:0 0 8px">${poByePct(r)} chance of a top-${PO.byeCount} seed and a first-round bye.</p>
-   <div class="poBdRow hd"><span>Scenario</span><span>Bye odds</span></div>${loseRow}${rows}
-   <p class="lgNote">"Overall odds right now" is this team's real, full odds today -- the same simulation as everywhere else in this app, using its actual remaining opponents, their lineups, and real variance. The top row asks the opposite question: what if it loses every game left.</p>`;
- }
- if(r.matrix&&r.matrix.length)return poMatrixHTML(r,r.matrix,'Playoff odds');
- let firstClinchK=r.proven==='clinched'?0:r.proven==='eliminated'?null:(r.breakdown.find(x=>x.p>=.97)||{}).k;
- let loPc2=Math.min(100,Math.max(0,Math.round((r.loseOut||0)*100))),
-  loseRow2=`<div class="poBdRow loseOut"><span>Loses out the rest of the way (0-${r.rg})</span><span>${loPc2}%</span></div>`,
-  bdRows=r.breakdown.map(x=>{let hi=firstClinchK!=null&&x.k===firstClinchK,pc=r.proven==='clinched'?100:r.proven==='eliminated'?0:Math.min(99,Math.max(1,Math.round(x.p*100)));return `<div class="poBdRow${hi?' me':''}"><span>${x.k===0?'Overall odds right now':'Win '+x.k+' of its last '+r.rg}</span><span>${pc}%</span></div>`}).join('');
- return `<div class="poBdRow hd"><span>Scenario</span><span>Odds in</span></div>${loseRow2}${bdRows}
+ let mode=TRPOT==='bye'&&PO.byeCount>0?'bye':TRPOT==='first'?'first':'make',M=poModeInfo(PO,r,mode);
+ if(M.matrix&&M.matrix.length)return (M.desc?`<p class="lgNote" style="margin:0 0 8px">${M.desc}</p>`:'')+poMatrixHTML(r,M.matrix,M.matrixLabel);
+ let hiK=M.proven==='clinched'?0:M.proven==='eliminated'?null:(M.breakdown.find(x=>x.p>=.97)||{}).k,
+  loPc=Math.min(100,Math.max(0,Math.round((M.loseOut||0)*100))),
+  loseRow=`<div class="poBdRow loseOut"><span>Loses out the rest of the way (0-${r.rg})</span><span>${loPc}%</span></div>`,
+  rows=M.breakdown.map(x=>{let hi=hiK!=null&&x.k===hiK,pc=M.proven==='clinched'?100:M.proven==='eliminated'?0:Math.min(99,Math.max(1,Math.round(x.p*100)));return `<div class="poBdRow${hi?' me':''}"><span>${x.k===0?'Overall odds right now':'Win '+x.k+' of its last '+r.rg}</span><span>${pc}%</span></div>`}).join('');
+ return `${M.desc?`<p class="lgNote" style="margin:0 0 8px">${M.desc}</p>`:''}
+  <div class="poBdRow hd"><span>Scenario</span><span>${M.tableLabel}</span></div>${loseRow}${rows}
   <p class="lgNote">"Overall odds right now" is this team's real, full odds today -- the same simulation as everywhere else in this app, using its actual remaining opponents, their lineups, and real variance. The top row asks the opposite question: what if it loses every game left.</p>`;
 }
 function poTeamModalInner(PO,r){
- let tabBar=PO.byeCount>0?`<div class="poTabs"><button type="button" class="tmT poSubT poModT${TRPOT==='make'?' on':''}" data-k="make">Make Playoffs</button><button type="button" class="tmT poSubT poModT${TRPOT==='bye'?' on':''}" data-k="bye">Get the Bye</button></div>`:'';
- let bye=TRPOT==='bye'&&PO.byeCount>0,
-  cat=bye?poScenCat(r.byeProven,r.byeK):poScenCat(r.proven,r.k),
-  headline=bye?poHeadline(r.byeScen,r.byeProven,r.byeK,true):poHeadline(r.scen,r.proven,r.k,false),
+ let tabs=[['make','Make Playoffs']].concat(PO.byeCount>0?[['bye','Get the Bye']]:[]).concat([['first','Get 1st Place']]),
+  tabBar=`<div class="poTabs" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k,t])=>`<button type="button" class="tmT poSubT poModT${TRPOT===k?' on':''}" data-k="${k}">${t}</button>`).join('')}</div>`,
+  mode=TRPOT==='bye'&&PO.byeCount>0?'bye':TRPOT==='first'?'first':'make',
+  M=poModeInfo(PO,r,mode),
+  cat=poScenCat(M.proven,M.k),
+  headline=poHeadline(M.scen,M.proven,M.k,mode==='bye'?'the bye':mode==='first'?'the #1 seed':'a playoff spot'),
   clinch=`<div class="poClinch ${cat}">${trEsc(headline)}</div>`;
  return `<div class="lgPw" style="margin:0"><div class="lgPwH"><b>${trEsc(r.n)}</b><small>${r.w}-${r.l}${r.t?'-'+r.t:''} &middot; ${Math.round(r.pf)} PF &middot; ${poPct(r)} to make the playoffs.</small></div>
   ${clinch}
@@ -7458,7 +7654,7 @@ function poTeamModalInner(PO,r){
 }
 function poTeamModal(i){
  let PO=poBuild();if(!PO)return;let r=PO.rows.find(x=>x.i===i);if(!r)return;
- TRPOTI=i;if(PO.byeCount<=0)TRPOT='make';
+ TRPOTI=i;if(PO.byeCount<=0&&TRPOT==='bye')TRPOT='make';
  let m=document.createElement('div');m.className='trModal';
  m.innerHTML=`<div class="trModalB">${poTeamModalInner(PO,r)}</div>`;
  m.onclick=e=>{if(e.target===m){m.remove();return}
@@ -8261,6 +8457,7 @@ function trShotOpen(){document.querySelectorAll('.trShot').forEach(x=>x.remove()
  el.onclick=e=>{if(TRSH.hide&&(e.target===el||e.target===box||e.target.closest('.shCard'))){TRSH.hide=false;draw()}else if(e.target===el)cl()};draw()}
 function trNameBox(){return `<div class="kdBox trTop${window.TRNB?' open':''}"><button type="button" class="trSetT"><span>Team settings</span><i>${trEsc(TR.tname||'Name your team')}${KD.on?' \u2022 K + DEF counted':''}</i><em>\u25BE</em></button><label class="trNameL"><span>Team name</span><input type="text" class="trName" maxlength="22" placeholder="Name your team" value="${trEsc(TR.tname)}"></label>${kdInner()}</div>`}
 var TRTO={},TRMT='ov',TRPO='standings',TRPOT='make',TRPOTI=-1;
+var TRSC={},TRSCW=null,TRBK='cur',TRBKSEED=null;
 function trPv(k,ids,nd,Ll){let c=trCtx(),kd=kdAdd(),w=META.next_week,f1=x=>x==null?'—':(+x).toFixed(1);
  if(k==='plan'){let wk=trWeeks('ros').slice(0,10),A=trAvgTeam(),tot=wk.map(x=>({w:x,t:trLineupWD(ids,x).tot+kdAdd(ids,x),a:(x===w?A.proj:A.later)+kd})),mx=Math.max(1,...tot.map(d=>Math.max(d.t,d.a)))*1.05,L0=trLineupWD(ids,w),V=ids.map(i=>c.V[i]).filter(v=>v&&!v.pl.gone),inS=new Set(L0.st.filter(x=>x.v).map(x=>x.v.p.id)),
    bnA=V.filter(v=>!inS.has(v.p.id)&&v.pl.R===0).map(v=>({v,pp:trWeekPpgD(v,w)})),bn=bnA.filter(e=>e.pp!=null).sort((a,b)=>b.pp-a.pp).slice(0,4),lastE=bnA.find(e=>e.v.p.id===TR.last),ir0=V.filter(v=>v.pl.R>0),ir=ir0.slice(0,2),d0=L0.tot+kdAdd(ids,w)-((w===w?A.proj:A.later)+kd);
@@ -8327,6 +8524,14 @@ function trBind(root){const rm=(arr,id)=>{let i=arr.indexOf(id);if(i>=0)arr.spli
  root.querySelectorAll('.tmT').forEach(b=>b.onclick=()=>{TRMT=b.dataset.k;trRenderAll();let bar=document.querySelector('.tmTabs');if(bar){let y=bar.getBoundingClientRect().top+window.scrollY-52;if(window.scrollY>y)window.scrollTo(0,Math.max(0,y))}});
  root.querySelectorAll('.poSubT').forEach(b=>b.onclick=()=>{TRPO=b.dataset.k;trRenderAll();let bar=document.querySelector('.poTabs');if(bar){let y=bar.getBoundingClientRect().top+window.scrollY-52;if(window.scrollY>y)window.scrollTo(0,Math.max(0,y))}});
  root.querySelectorAll('.poRow').forEach(b=>b.onclick=()=>poTeamModal(+b.dataset.i));
+ root.querySelectorAll('.poScLink').forEach(b=>b.onclick=()=>{TRPO=b.dataset.k;trRenderAll()});
+ root.querySelectorAll('.poBkMode').forEach(b=>b.onclick=()=>{TRBK=b.dataset.m;TRBKSEED=null;trRenderAll()});
+ root.querySelectorAll('.poBkSeed').forEach(b=>b.onclick=()=>{let s=+b.dataset.seed;TRBKSEED=TRBKSEED===s?null:s;trRenderAll()});
+ root.querySelectorAll('.poSpX').forEach(b=>b.onclick=()=>{TRBKSEED=null;trRenderAll()});
+ root.querySelectorAll('.poWkN').forEach(b=>b.onclick=()=>{let PO=poBuild();if(!PO)return;let base=TRSCW==null?PO.wk:TRSCW;TRSCW=Math.max(PO.wk,Math.min(PO.regEnd,base+(+b.dataset.d)));trRenderAll()});
+ root.querySelectorAll('.poScWkBtn').forEach(b=>b.onclick=()=>{TRSCW=+b.dataset.w;trRenderAll()});
+ root.querySelectorAll('.poPk').forEach(b=>b.onclick=()=>{let key=b.dataset.key,win=+b.dataset.win;if(TRSC[key]===win)delete TRSC[key];else TRSC[key]=win;trRenderAll()});
+ root.querySelectorAll('.poTkClr').forEach(b=>b.onclick=()=>{TRSC={};trRenderAll()});
  root.querySelectorAll('.trShotB').forEach(b=>b.onclick=()=>trOut(trShotOpen));root.querySelectorAll('.trEditB').forEach(b=>b.onclick=trEditRoster);
  root.querySelectorAll('.trVw').forEach(b=>b.onclick=()=>{TRS.view=b.dataset.v;tb()});
  root.querySelectorAll('.trImpT').forEach(b=>b.onclick=()=>{TRI.tab=b.dataset.k;TRI.n=4;ti()});
