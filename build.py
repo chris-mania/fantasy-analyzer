@@ -7791,6 +7791,101 @@ function poFind(targetI,goal){
     assume holds) from a near-tie (worth a caveat) the way a person sizing it up would. */
  let avgScore=g.length?g.reduce((s,x)=>s+x.ph+x.pa,0)/(g.length*2):100,weeksLeft=Math.max(1,regEnd-wk+1),
   pfSigma=sg*avgScore*Math.sqrt(2*weeksLeft);
+ function scenarioMeta(assignment){
+  let order=standingsOf(assignment),caveats=[];
+  for(let k=0;k<order.length-1;k++){
+   let A=order[k],B=order[k+1];
+   if(Math.abs((A.r.w+.5*A.r.t)-(B.r.w+.5*B.r.t))>1e-9)continue;
+   let gap=A.r.pf-B.r.pf;if(gap>pfSigma)continue;
+   let swapped=order.slice();[swapped[k],swapped[k+1]]=[swapped[k+1],swapped[k]];
+   let newSeed=swapped.findIndex(o=>o.i===targetI)+1,curSeed=order.findIndex(o=>o.i===targetI)+1;
+   if(achieves(newSeed)!==achieves(curSeed))caveats.push({upper:A.i,lower:B.i,gap:Math.round(gap),weeksLeft});
+  }
+  let cutoff=goal.type==='topK'?goal.k:goal.seed,
+   finish=order.slice(0,Math.min(order.length,cutoff+2)).map(o=>({i:o.i,w:o.r.w,l:o.r.l,t:o.r.t,pf:Math.round(o.r.pf)}));
+  return {caveats,finish,cutoff};
+ }
+ /* Real (Monte Carlo) odds of the goal under a set of forced results -- re-simulates with
+    poBuild's own `forced` support rather than trusting the closed-form single-path check below,
+    since several things each individually "wouldn't break it" can still combine to cost a team
+    a goal that looks safe on paper. Mirrors exactly which field the live odds banner already
+    reads for a given goal (see poFindCurOdds), just inlined against a specific PO. */
+ function oddsFromPO(PO2){
+  if(!PO2)return null;
+  let r=PO2.rows.find(x=>x.i===targetI);if(!r)return null;
+  if(goal.type==='topK'){
+   if(PO2.byeCount>0&&goal.k===PO2.byeCount)return r.byeOdds;
+   if(goal.k===PO2.playoffTeamCount)return r.odds;
+   if(PO2.seedOdds){let cum=0;for(let s=1;s<=goal.k;s++){let list=PO2.seedOdds[s],e=list&&list.find(x=>x.i===targetI);if(e)cum+=e.pct/100}return cum}
+   return null;
+  }
+  if(goal.seed===1)return r.firstOdds;
+  let list=PO2.seedOdds&&PO2.seedOdds[goal.seed],e=list&&list.find(x=>x.i===targetI);return e?e.pct/100:0;
+ }
+ let baseAssignment=buildAssignment(new Set()),baseSeed=seedOf(baseAssignment);
+ if(achieves(baseSeed)){
+  /* The model's own baseline (everyone goes the way they're currently favored) already gets this
+     team there, and the old code stopped right here: if no SINGLE flip away from that baseline
+     broke the goal, it called that "0 locks needed" and showed the model's forecast as-is. But
+     several games each going against this team at once (not captured by testing one flip in
+     isolation) can still cost a goal that looks individually unbreakable -- which is exactly why
+     the team's real simulated odds can sit well under 100% even here. So: only accept a 0-lock
+     "clinched" result when the real simulated odds for this exact goal are already >=99.5% with
+     nothing forced. Otherwise, actually search for the minimal set of specific game locks that
+     pushes the real simulated odds to >=99%, prioritizing this team's own remaining games first
+     (its own games are checked before any other team's), and only ever locking a game to the side
+     already favored in this achieving baseline (never forcing an upset to make a scenario work --
+     the baseline already works; locking just removes variance around it). Locking every remaining
+     game is always possible and always converges on the baseline's own (achieving) outcome, so this
+     is guaranteed to find a result. */
+  const CLINCH=.995,LTARGET=.99;
+  let basePO=poBuild(),curOdds=oddsFromPO(basePO);
+  if(curOdds!=null&&curOdds>=CLINCH){
+   return {possible:true,scenarios:[Object.assign({requiredGames:[],probability:1,clinched:true},scenarioMeta(baseAssignment))]};
+  }
+  let ownIdx=[],otherIdx=[];
+  for(let i=0;i<R;i++){let gm=g[i].game;(gm.h===targetI||gm.a===targetI?ownIdx:otherIdx).push(i)}
+  ownIdx.sort((a,b)=>g[a].game.w-g[b].game.w);
+  otherIdx.sort((a,b)=>g[a].extraCost-g[b].extraCost);
+  function greedyLock(assignment,priorityOther){
+   let forced={},lockedIdx=ownIdx.slice();
+   lockedIdx.forEach(i=>{let gm=g[i].game,side=assignment[i];forced[gm.w+'|'+gm.h+'|'+gm.a]=sideWinner(i,side)});
+   let odds=oddsFromPO(poBuild(forced)),oi=0;
+   while((odds==null||odds<LTARGET)&&oi<priorityOther.length){
+    let i=priorityOther[oi++],gm=g[i].game,side=assignment[i];
+    forced[gm.w+'|'+gm.h+'|'+gm.a]=sideWinner(i,side);lockedIdx.push(i);
+    odds=oddsFromPO(poBuild(forced));
+   }
+   if(odds==null)return null;
+   let reqGames=lockedIdx.map(i=>{let gm=g[i].game,side=assignment[i];return {w:gm.w,h:gm.h,a:gm.a,winner:sideWinner(i,side),p:pOf(i,side)}});
+   reqGames.sort((a,b)=>a.w-b.w);
+   let prob=1;lockedIdx.forEach(i=>{prob*=pOf(i,assignment[i])});
+   let sig=lockedIdx.slice().sort((a,b)=>a-b).map(i=>i+':'+assignment[i]).join(',');
+   return {sig,scenario:Object.assign({requiredGames:reqGames,probability:prob},scenarioMeta(assignment))};
+  }
+  let results=[],seenSig=new Set();
+  let primary=greedyLock(baseAssignment,otherIdx);
+  if(primary&&!seenSig.has(primary.sig)){seenSig.add(primary.sig);results.push(primary)}
+  /* Alternative paths -- what if this team's OWN remaining games don't all go the way the model
+     currently favors (e.g. a split instead of winning out)? Only worth enumerating while there are
+     just 1-2 own games left (any more and the combinations stop being a short, readable list of
+     alternatives); each combo is checked against the goal on its own closed-form path first, since
+     forcing an outcome that breaks the goal outright can never be rescued by locking other teams'
+     games afterward. */
+  if(ownIdx.length===1||ownIdx.length===2){
+   let combos=ownIdx.length===1?[[ownIdx[0]]]:[[ownIdx[0]],[ownIdx[1]],[ownIdx[0],ownIdx[1]]];
+   combos.forEach(flipIdxs=>{
+    let alt=buildAssignment(new Set(flipIdxs));
+    if(!achieves(seedOf(alt)))return;
+    let r=greedyLock(alt,otherIdx);
+    if(r&&!seenSig.has(r.sig)){seenSig.add(r.sig);results.push(r)}
+   });
+  }
+  results.sort((a,b)=>b.scenario.probability-a.scenario.probability);
+  let scenarios=results.slice(0,3).map(r=>r.scenario);
+  if(!scenarios.length)scenarios=[Object.assign({requiredGames:[],probability:1,clinched:curOdds!=null&&curOdds>=CLINCH},scenarioMeta(baseAssignment))];
+  return {possible:true,scenarios};
+ }
  let heap=new PoHeap();heap.push({flips:new Set(),cost:0,lastIdx:-1});
  let raw=[],pops=0,MAXPOPS=20000,MAXRAW=40;
  while(heap.a.length&&pops<MAXPOPS&&raw.length<MAXRAW){
@@ -7876,27 +7971,14 @@ function poFindHTML(PO){
   else if(R.possible===false){body=`<div class="poFMsg">Not possible this season &mdash; every combination of the remaining games was checked and none of them get there.</div>`;}
   else if(R.possible===null||!R.scenarios.length){body=`<div class="poFMsg">Couldn't find a realistic path there within a reasonable search &mdash; it may still be mathematically possible, just vanishingly unlikely.</div>`;}
   else{
-   let curOdds=poFindCurOdds(PO,TRFT,TRFG),topPct=R.scenarios[0].probability*100,
-    /* When the top scenario needs no single game forced (every remaining game already goes the way
-       the model favors), its "probability" as computed here is the empty product -- 1, i.e. 100%.
-       That is not really a probability: it only means no ONE swap away from the model's own forecast
-       costs the goal. It says nothing about SEVERAL things going wrong at once (this team losing
-       games it's favored in while a rival close behind wins theirs), which is exactly what can still
-       cost a "should be fine" bye or seed, and exactly what the real Monte-Carlo odds (curOdds) already
-       price in. So once nothing is required, show the real simulated odds instead of a false 100%, and
-       say so plainly instead of implying it's locked up. Only the first (cheapest/most-likely) scenario
-       can ever have zero required games -- the search dedupes by required-game signature, so a second
-       scenario with the same (empty) signature is never stored. */
-    topReq0=R.scenarios[0].requiredGames.length===0,
-    gapNote=(curOdds!=null&&!topReq0&&curOdds*100-topPct>8)?` Its real odds for this are ${Math.round(curOdds*100)}% overall &mdash; well above any single path here, because many different combinations of results get there.`:'',
-    explain=`<p class="poFExplain">Each card is one specific combination of results and shows only the games that actually swing it &mdash; not a full list of every path that works, and not every game on the schedule. A team can simply vanish from the picture because the model already expects it to fade on its own without needing to be forced here &mdash; the standings table on each card shows exactly where that leaves them.${gapNote}</p>`;
+   let curOdds=poFindCurOdds(PO,TRFT,TRFG),
+    explain=`<p class="poFExplain">Each card is one specific combination of results and shows only the games that actually matter for this goal &mdash; not a full list of every path that works, and not every game on the schedule. A team can simply vanish from the picture because the model already expects it to fade on its own without needing to be forced here &mdash; the standings table on each card shows exactly where that leaves them.</p>`;
    body=explain+R.scenarios.slice(0,6).map((sc,idx)=>{
-    let req0=sc.requiredGames.length===0,soften=idx===0&&req0&&curOdds!=null&&curOdds<.995,
-     pctRaw=soften?curOdds*100:sc.probability*100,pctLabel=pctRaw<1?'<1%':Math.round(pctRaw)+'%',
-     label=idx===0?'Most likely':'Next most likely #'+(idx+1),
+    let pctRaw=sc.probability*100,pctLabel=sc.clinched?'100%':pctRaw<1?'<1%':Math.round(pctRaw)+'%',
+     label=sc.clinched?'Already clinched':idx===0?'Most likely':'Next most likely #'+(idx+1),
      rowHTML=rg=>{let loser=rg.winner===rg.h?rg.a:rg.h,side=ti=>`<span class="poFSide${ti===rg.winner?' win':' los'}${ti===TRFT?' me':''}">${nameOf(ti)}</span>`;
       return `<div class="poFReqRow"><span class="poFVs">${side(rg.winner)}<i class="poFBeat">beat</i>${side(loser)}</span><small>Week ${rg.w}</small></div>`;},
-     rows=sc.requiredGames.length?sc.requiredGames.map(rowHTML).join(''):soften?`<div class="poFReqRow"><span>This is the model's own forecast, and no single upset among the remaining games alone would cost it &mdash; but it isn't fully clinched yet. The real odds (${Math.round(curOdds*100)}%) already price in more than one thing going wrong at once, like this team losing games it's favored in while a team close behind wins out.</span></div>`:`<div class="poFReqRow"><span>Already on track &mdash; nothing specific required beyond what's already projected.</span></div>`,
+     rows=sc.clinched?`<div class="poFReqRow"><span>Already clinched &mdash; no specific results needed. This happens in ${Math.min(100,Math.round((curOdds!=null?curOdds:1)*100))}%+ of simulations regardless of what happens elsewhere.</span></div>`:sc.requiredGames.map(rowHTML).join(''),
      cavKey=TRFT+'|'+TRFG+'|'+idx,
      cavBtn=sc.caveats&&sc.caveats.length?`<button type="button" class="poFCavBtn" data-k="${cavKey}">&#9432;</button>`:'',
      cavOpen=TRFCAV===cavKey,
