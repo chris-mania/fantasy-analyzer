@@ -1838,10 +1838,16 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
                         if _pp is None or _pp not in PROJ:
                             print("   Adjustment skipped (player not found or no projection):", _it.get("name"))
                             continue
-                        _d = max(-8.0, min(8.0, float(_it.get("pts", 0))))
-                        PROJ[_pp]["pts"] = round(PROJ[_pp]["pts"] + _d, 1)
-                        PROJ[_pp]["lo"] = round(PROJ[_pp]["lo"] + _d, 1)
-                        PROJ[_pp]["hi"] = round(PROJ[_pp]["hi"] + _d, 1)
+                        if "abs" in _it:
+                            # Explicit absolute target for this week only (e.g. "set his points to exactly X"),
+                            # not a nudge -- so it isn't run through the +/-8.0 delta clamp below, which exists
+                            # to stop a small nudge from swinging too far, not to stop a deliberate hard override.
+                            _d = float(_it["abs"]) - PROJ[_pp]["pts"]
+                        else:
+                            _d = max(-8.0, min(8.0, float(_it.get("pts", 0))))
+                        PROJ[_pp]["pts"] = max(0.0, round(PROJ[_pp]["pts"] + _d, 1))
+                        PROJ[_pp]["lo"] = max(0.0, round(PROJ[_pp]["lo"] + _d, 1))
+                        PROJ[_pp]["hi"] = max(PROJ[_pp]["lo"], round(PROJ[_pp]["hi"] + _d, 1))
                         PROJ[_pp]["adj"] = {"pts": round(_d, 1), "note": str(_it.get("note", ""))}
                         print(f"   Adjusted {_it.get('name')} by {_d:+.1f} ({_it.get('note', '')})")
                 else:
