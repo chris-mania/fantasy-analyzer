@@ -3473,7 +3473,7 @@ tbody tr:hover td{background:#f5f9ff}
 .ph2-top{flex-wrap:wrap;gap:10px}
 .ph2-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-top:0;gap:10px;flex:1 1 100%;align-items:stretch}
 .ph2-stat{width:auto;height:84px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0!important}
-.ph2-stat.proj{display:none}
+.ph2-stat.proj{display:none!important}
 .ph2-sub{display:block}
 .ph2-strip{display:flex;margin-top:10px;padding:10px 16px;border-top:1px solid #E2E8F0;background:#F8FAFC;border-radius:0 0 16px 16px}
 }
