@@ -152,6 +152,9 @@ def set_nav(topbar, view):
 
 
 def page(*, title, desc, path, crumbs, body_class, topbar, sprite, main, css_href, fonts, app_url, back, extra=""):
+    # The Scoreboard look must load after the app's own styles (like on the real page), or the app's sizes win.
+    look_css = "".join(re.findall(r'<link[^>]*look/look\.css[^>]*>', fonts))
+    fonts = re.sub(r'<link[^>]*look/look\.css[^>]*>', "", fonts)
     view = ("players" if path.startswith("/players/") else "rankings" if path.startswith("/rankings/")
             else "insights" if path.startswith(("/teams/", "/insights/")) else path.strip("/"))
     topbar = set_nav(topbar, view)
@@ -175,7 +178,7 @@ def page(*, title, desc, path, crumbs, body_class, topbar, sprite, main, css_hre
         '<meta property="og:image" content="https://fantasymania.org/%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://fantasymania.org/%s"><meta name="theme-color" content="#ffffff">'
         '<link rel="icon" href="/apple-touch-icon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
         "%s"
-        '<link rel="stylesheet" href="%s">'
+        '<link rel="stylesheet" href="%s">%s'
         '<style>#seoMore{max-width:1240px;margin:8px auto 40px;padding:0 20px}#seoMore h2{font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:#40474f;font-weight:800;margin:28px 0 12px}'
         '#seoMore ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}'
         '#seoMore a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:99px;background:#fff;border:1px solid #d9dfe7;color:#0b1830;text-decoration:none;font-weight:700;font-size:14px}'
@@ -185,7 +188,7 @@ def page(*, title, desc, path, crumbs, body_class, topbar, sprite, main, css_hre
         '<script type="application/ld+json">%s</script>'
         "%s"
         '</head><body class="%s" data-back="%s">%s%s<main class="wrap" id="seoMain">%s</main>%s</body></html>\n'
-    ) % (esc(title), esc(desc), SITE, path, esc(title), esc(desc), SITE, path, og, og, fonts, css_href,
+    ) % (esc(title), esc(desc), SITE, path, esc(title), esc(desc), SITE, path, og, og, fonts, css_href, look_css,
          json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"),
          HANDOFF % {"site": SITE, "app": json.dumps(app_url)},
          esc(body_class), esc(back), sprite, topbar, main, extra)
@@ -348,7 +351,7 @@ def run():
                             return [(l ? l.textContent : '').replace('ⓘ', '').replace(/\\s*\\d+%\\s*$/, '').trim(), num ? +num.textContent : null,
                                     h ? h.textContent.trim().slice(0, 260) : ''];
                         }).filter(x => x[0] && x[1] != null);
-                        const c = v.cloneNode(true); c.querySelectorAll('.glX').forEach(e => e.classList.add('go')); window.__seoLink(c, names, own);
+                        try { window.fmLookNow && window.fmLookNow(); } catch (e) {} const c = v.cloneNode(true); c.querySelectorAll('.glX').forEach(e => e.classList.add('go')); window.__seoLink(c, names, own);
                         return res({html: c.outerHTML, body: document.body.className, bk: bk});
                     }
                     tries++; setTimeout(tick, 60);
@@ -360,7 +363,7 @@ def run():
             """The profile that is open now, cut down to its header and the game log tile, opened."""
             return g.evaluate("""([names, own]) => {
                 const v = document.getElementById('profile'); if (!v || !v.classList.contains('on')) return null;
-                const c = v.cloneNode(true), body = c.querySelector('#profileBody'); if (!body) return null;
+                try { window.fmLookNow && window.fmLookNow(); } catch (e) {} const c = v.cloneNode(true), body = c.querySelector('#profileBody'); if (!body) return null;
                 const t = body.querySelector('.ptile[data-k="log"]'); if (!t) return null;
                 [...body.children].forEach(ch => { if (!ch.matches('.topRow,.hero2,.dkTop,.ptiles')) ch.remove(); });
                 c.querySelectorAll('.glX').forEach(e => e.classList.add('go'));
@@ -462,7 +465,7 @@ def run():
                 if (key !== 'ALL') { const b = v.querySelector('button[data-pos="' + key + '"],button[data-k="' + key + '"]'); if (!b) return res(null); b.click(); }
                 setTimeout(() => {
                     const on = [...v.querySelectorAll('button[data-pos].on')].map(b => b.dataset.pos);
-                    const c = v.cloneNode(true); window.__seoLink(c, names, '');
+                    try { window.fmLookNow && window.fmLookNow(); } catch (e) {} const c = v.cloneNode(true); window.__seoLink(c, names, '');
                     res({html: c.outerHTML, body: document.body.className, on: on});
                 }, 600);
             })""", [key, names])
@@ -525,7 +528,7 @@ def run():
                 showView(view);
                 setTimeout(() => {
                     const v = document.getElementById(view); if (!v || !v.classList.contains('on')) return res(null);
-                    const c = v.cloneNode(true); window.__seoLink(c, names, '');
+                    try { window.fmLookNow && window.fmLookNow(); } catch (e) {} const c = v.cloneNode(true); window.__seoLink(c, names, '');
                     res({html: c.outerHTML, body: document.body.className});
                 }, 700);
             })""", [view, names])

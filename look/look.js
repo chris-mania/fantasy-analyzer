@@ -147,4 +147,7 @@
     }
   }catch(e){}}
   setInterval(function(){if(!document.hidden)homeMock()},800);
+  // seo_pages.py calls this right before it saves a page, so the saved Google copy has the finished look
+  // (summary strip, badges, name sizing) instead of the half-second-earlier version.
+  window.fmLookNow=function(){[function(){lift()},function(){sq(document.body)},tint,words,chips,kdTabs,liInfo].forEach(function(f){try{f()}catch(e){}})};
 })();
