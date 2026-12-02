@@ -2676,7 +2676,7 @@ for _, r in g.sort_values("mania", ascending=False).iterrows():
         "raw": round(float(r["mania_base"]), 1),
         "rank": int(r["overall_rank"]),
         "pos_rank": int(r["pos_rank"]),
-        "team_rank": int(r["team_pos_rank"]),
+        "team_rank": int((depth_info.get(r["player_id"]) or {}).get("rank") or r["team_pos_rank"]),  # prefer the real current depth chart (RB/WR/TE) over the season-long quality-score rank, so this badge can't contradict the "Depth" badge/modal next to it
         "start": (None if (str(r["opponent"]) == "BYE" and r["player_id"] not in PLAYED_ROWS) else round(float(r["start_rating"]), 1)),
         "start_rank": int(r["start_overall_rank"]),
         "start_pos_rank": int(r["start_pos_rank"]),
