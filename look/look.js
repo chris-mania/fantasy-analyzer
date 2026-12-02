@@ -42,8 +42,10 @@
 
   function words(){try{var pb=document.getElementById('profileBody');if(!pb||typeof curPlayer==='undefined'||!curPlayer)return;
     var host=pb.querySelector('.dkTop')||pb.querySelector('.hero2');if(!host)return;
-    var w=host.querySelector(':scope>.lkWm');if(!w){w=document.createElement('div');w.className='lkWm';host.insertBefore(w,host.firstChild)}
-    if(w.textContent!==curPlayer.team)w.textContent=curPlayer.team;
+    if(!host.classList.contains('ph2')){
+      var w=host.querySelector(':scope>.lkWm');if(!w){w=document.createElement('div');w.className='lkWm';host.insertBefore(w,host.firstChild)}
+      if(w.textContent!==curPlayer.team)w.textContent=curPlayer.team;
+    }
     var m=pb.querySelector('.hid .meta');var ag=pb.querySelector('.hid .ageChip');
     if(m&&!m.dataset.lk){var t=m.textContent.replace(/\s*\u2022\s*/g,' \u00b7 ').trim();if(ag){t=ag.textContent.trim()+' \u00b7 '+t;ag.style.display='none'}m.textContent=t;m.dataset.lk='1'}
     var ov=pb.querySelector('.dkOv');if(ov&&!ov.dataset.lk){var sm=ov.querySelector('small');if(sm)sm.textContent='MANIA RATING';var hs=pb.querySelector('.hero2 .hs.left .scoresub');var t2=hs?hs.textContent.replace(/\s*\u2022\s*/g,' \u00b7 ').trim():'';if(t2){var em=document.createElement('em');em.textContent=t2;ov.appendChild(em)}ov.dataset.lk='1'}
@@ -102,6 +104,7 @@
       if(rl){rl.classList.remove('lkTight');rl.style.flexWrap='nowrap';rl.style.removeProperty('justify-content');rl.style.setProperty('font-size','19px','important');var rf=19,n2=0;var avR=function(e){var hb=hero.getBoundingClientRect(),eb=e.getBoundingClientRect();return hb.right-16-eb.left};while(rl.scrollWidth>rl.clientWidth+1&&rf>9&&n2++<40){rf-=.25;rl.style.setProperty('font-size',rf+'px','important')}if(rl.scrollWidth>rl.clientWidth+1){rl.classList.add('lkTight');rf=Math.min(rf+2,13);n2=0;rl.style.setProperty('font-size',rf+'px','important');while(rl.scrollWidth>rl.clientWidth+1&&rf>7&&n2++<40){rf-=.25;rl.style.setProperty('font-size',rf+'px','important')}}else{rl.classList.remove('lkTight')}}
       hero.setAttribute('data-fit2',s2);
     }
+    if(hero.classList.contains('ph2'))return;
     var pj=hero.querySelector('.heroPj'),ol=hero.querySelector('.hol .outlook'),pm=body.querySelector('.pgMin');
     var pt=pj?pj.textContent.replace(/\s+/g,' ').trim():'';
     var m=pt.match(/projection\s*([\d.]+)\s*(PPR|Half|Std)?/i);
