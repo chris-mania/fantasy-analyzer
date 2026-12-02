@@ -1187,7 +1187,7 @@ body,button,input,select,textarea,.pill,.rcard,.hc,.hs{font-family:'Barlow','Hel
 #profile .hero2.ph2 .ph2-top{padding:28px 32px!important}
 #profile .hero2.ph2 .hid{grid-area:unset!important;text-align:left!important;padding:0!important;flex:1 1 0%!important;min-width:0!important;display:block!important}
 #profile .hero2.ph2 .hid h1{font-size:30px!important;text-align:left!important;text-transform:none!important;font-family:'Roboto Condensed','Arial Narrow',sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important;line-height:1.1!important;margin:0!important}
-#profile .hero2.ph2 .hid .meta{justify-content:flex-start!important;margin-top:6px!important;font-size:13px!important;font-weight:600!important;color:#475569!important;min-height:0!important;width:auto!important;white-space:normal!important;overflow:visible!important;flex-wrap:wrap!important}
+#profile .hero2.ph2 .hid .meta{justify-content:flex-start!important;margin-top:6px!important;font-size:13px!important;font-weight:600!important;color:#475569!important;min-height:0!important;width:auto!important}
 #profile .hero2.ph2 .hid .meta .bdgs{margin-left:0!important;justify-content:flex-start!important;flex:0 0 auto!important}
 #profile .hero2.ph2 .hid .meta .bdgs .bdgBtn{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:auto!important;height:20px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;gap:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #profile .hero2.ph2 .hid .meta .bdgs .bdgBtn i,#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn svg{width:17.5px!important;height:20px!important;min-width:0!important;min-height:0!important;filter:none!important}
@@ -1195,6 +1195,7 @@ body,button,input,select,textarea,.pill,.rcard,.hc,.hs{font-family:'Barlow','Hel
 #profile .hero2.ph2 .hol{display:none!important}
 #profile .hero2.ph2+.pgTop.min{display:none!important}
 @media(min-width:768px){
+#profile .hero2.ph2 .hid .meta{white-space:normal!important;overflow:visible!important;flex-wrap:wrap!important}
 #profile .hero2.ph2+.pgTop.min{display:flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;width:100%;background:#F8FAFC!important;box-shadow:none!important;border:1px solid #E2E8F0!important;border-top:1px solid #E2E8F0!important;border-radius:0 0 16px 16px!important;margin:0 0 20px!important;padding:10px 24px!important}
 #profile .hero2.ph2+.pgTop.min .pgMin{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;font-weight:700!important;display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;justify-content:center!important;width:auto!important}
 #profile .hero2.ph2+.pgTop.min .pgMin b{color:var(--ink)!important}
@@ -1202,13 +1203,17 @@ body,button,input,select,textarea,.pill,.rcard,.hc,.hs{font-family:'Barlow','Hel
 }
 @media(max-width:767px){
 #profile .hero2.ph2{display:flex!important;flex-direction:column!important;padding:0!important;border-radius:16px!important;margin:0 0 10px!important}
-#profile .hero2.ph2 .ph2-top{padding:16px 16px 14px!important;flex-wrap:wrap!important}
-#profile .hero2.ph2 .hp{justify-self:start!important;width:76px!important;height:76px!important}
+#profile .hero2.ph2 .ph2-top{padding:14px 16px 12px!important;flex-wrap:wrap!important;align-items:center!important;gap:12px!important}
+#profile .hero2.ph2 .hp{justify-self:start!important;width:76px!important;height:76px!important;flex:0 0 auto!important}
 #profile .hero2.ph2 .portrait{width:76px!important;height:76px!important}
 #profile .hero2.ph2 .portrait img{width:70px!important;height:70px!important}
 #profile .hero2.ph2 .hid{padding-left:0!important;flex:1 1 0%!important;min-width:0!important}
-#profile .hero2.ph2 .hid h1{font-size:19px!important;letter-spacing:-.01em!important}
-#profile .hero2.ph2 .hid .meta{font-size:12px!important;margin-top:4px!important}
-#profile .hero2.ph2 .rankline{font-size:10.5px!important;margin-top:7px!important;flex-wrap:wrap!important}
-#profile .hero2.ph2 .rankline i,#profile .hero2.ph2 .rankline i.lk-sq{font-size:10.5px!important;height:22px!important;line-height:22px!important;padding:0 7px!important}
+#profile .hero2.ph2 .hid h1{font-size:19px!important;letter-spacing:-.01em!important;line-height:1.08!important}
+#profile .hero2.ph2 .hid .meta{font-size:10.5px!important;margin-top:5px!important;gap:4px!important;line-height:14px!important;padding-bottom:0!important;min-height:0!important}
+#profile .hero2.ph2 .hid .meta .bdgs{gap:3px!important;height:14px!important;transform:none!important}
+#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn,#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn.lk-sq{height:14px!important}
+#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn i,#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn svg{width:12.25px!important;height:14px!important}
+#profile .hero2.ph2 .rankline{font-size:10px!important;margin-top:6px!important;flex-wrap:nowrap!important;gap:3px!important}
+#profile .hero2.ph2 .rankline i,#profile .hero2.ph2 .rankline i.lk-sq{font-size:9.5px!important;height:20px!important;line-height:20px!important;padding:0 5px!important}
+#profile .hero2.ph2 .rankline i.ageChip,#profile .hero2.ph2 .rankline i.ageChip.lk-sq{display:none!important}
 }
