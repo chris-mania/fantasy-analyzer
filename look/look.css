@@ -1158,34 +1158,57 @@ body,button,input,select,textarea,.pill,.rcard,.hc,.hs{font-family:'Barlow','Hel
    equivalent #profile .hero2 rule above (same boost, but this one also carries the extra .ph2 class),
    which is why the container reset, and the .hid/.rankline/.portrait/.pgTop touch-ups, live here and
    not in build.py's own <style>. The new .ph2-* component classes (stat boxes, pills, mobile strip)
-   are untouched by anything above, so their styling lives in build.py instead. */
-#profile .hero2.ph2{background:#fff!important;border:0!important;border-bottom:0!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(15,23,42,.08)!important;color:var(--ink)!important;display:flex!important;flex-direction:column!important;grid-template-columns:none!important;grid-template-areas:none!important;column-gap:0!important;row-gap:0!important;align-items:stretch!important;justify-items:stretch!important;padding:24px 28px 0!important;margin:0 0 20px!important;text-align:left!important;overflow:visible!important}
+   are untouched by anything above, so their styling lives in build.py instead.
+   Three things this block has to fight, confirmed by computed-style inspection, not guessed:
+   1) "pass 32: athletic redesign" above makes #profile .hero2 .hid h1 and .rankline i italic;
+      every rule below that sets text needs its own font-style:normal!important to opt this card out
+      (precedent: pass 43 already does the same for the older .dkNm .hid h1 elsewhere in this file).
+   2) look.js's sq() auto-flattens any non-circular element with computed border-radius>=4px to 0 by
+      adding a .lk-sq class mapped to border-radius:0!important; a 6px pill radius is above that
+      threshold, so pill rules are written twice (plain class and .lk-sq) at higher specificity than
+      that generic rule, the same way #profile .track/.track.lk-sq above already does for progress bars.
+   3) #profile .hero2 .bdgBtn further down this file sets a semi-transparent black circular backdrop
+      (meant to make badges pop on the old dark gradient header) -- overridden transparent here.
+   Breakpoint is 768px, not the 999/1000px used by the legacy .hero2 and the v188 desktop rebuild
+   elsewhere in this file: v188 and liInfo() both unconditionally skip .ph2 regardless of width (see
+   the guards at the top of each in look.js), so there's no collision with that other cutoff; only the
+   footer's own min-width media query below is kept in lockstep with this card's own 768px. */
+#profile .hero2.ph2{background:#FFFFFF!important;border:1px solid #E2E8F0!important;border-bottom:1px solid #E2E8F0!important;border-radius:16px 16px 0 0!important;box-shadow:0 1px 3px rgba(0,0,0,.04)!important;color:var(--ink)!important;display:flex!important;flex-direction:column!important;grid-template-columns:none!important;grid-template-areas:none!important;column-gap:0!important;row-gap:0!important;align-items:stretch!important;justify-items:stretch!important;padding:0!important;margin:0!important;text-align:left!important;overflow:visible!important}
 #profile .hero2.ph2 .hid h1,#profile .hero2.ph2 .hid .meta,#profile .hero2.ph2 .rankline{color:var(--ink)!important}
-#profile .hero2.ph2 .rankline i{background:#eef2f8!important;color:#33445f!important;border:0!important}
-#profile .hero2.ph2 .ph2-pill.hot{background:var(--green)!important;color:#fff!important;border:0!important}
-#profile .hero2.ph2 .hp{grid-area:unset!important;position:static!important;transform:none!important;padding:0!important;margin:0!important;background:transparent!important;flex:none!important;justify-self:auto!important}
-#profile .hero2.ph2 .portrait{width:110px!important;height:110px!important;margin:0!important}
-#profile .hero2.ph2 .portrait img{width:102px!important;height:102px!important}
-#profile .hero2.ph2 .hid{grid-area:unset!important;text-align:left!important;padding:0!important;flex:1 1 auto!important;min-width:0!important;display:block!important}
-#profile .hero2.ph2 .hid h1{font-size:28px!important;text-align:left!important;text-transform:none!important;font-family:'Roboto Condensed','Arial Narrow',sans-serif!important;margin:0!important}
-#profile .hero2.ph2 .hid .meta{justify-content:flex-start!important}
-#profile .hero2.ph2 .rankline{justify-content:flex-start!important;flex-wrap:wrap!important}
+#profile .hero2.ph2 .hid h1,#profile .hero2.ph2 .hid h1.lk-sq{font-style:normal!important}
+#profile .hero2.ph2 .rankline i,#profile .hero2.ph2 .rankline i.lk-sq{background:#eef2f8!important;color:#33445f!important;border:0!important;font-style:normal!important;font-weight:800!important;text-transform:uppercase!important;height:26px!important;line-height:26px!important;padding:0 10px!important;border-radius:6px!important;font-size:11px!important;display:inline-flex!important;align-items:center!important;white-space:nowrap!important}
+#profile .hero2.ph2 .ph2-pill,#profile .hero2.ph2 .ph2-pill.lk-sq{border-radius:6px!important;font-style:normal!important}
+#profile .hero2.ph2 .ph2-pill.hot,#profile .hero2.ph2 .ph2-pill.hot.lk-sq{background:var(--green)!important;color:#fff!important;border:0!important}
+#profile .hero2.ph2 .bdgBtn,#profile .hero2.ph2 .bdgBtn.lk-sq{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#profile .hero2.ph2 .ph2-stat,#profile .hero2.ph2 .ph2-stat.lk-sq{border-radius:12px!important}
+#profile .hero2.ph2 .hp{grid-area:unset!important;position:static!important;transform:none!important;padding:0!important;margin:0!important;background:transparent!important;flex:0 0 auto!important;justify-self:auto!important;width:104px!important;height:104px!important}
+#profile .hero2.ph2 .portrait{width:104px!important;height:104px!important;margin:0!important}
+#profile .hero2.ph2 .portrait img{width:96px!important;height:96px!important}
+#profile .hero2.ph2 .ph2-top{padding:28px 32px!important}
+#profile .hero2.ph2 .hid{grid-area:unset!important;text-align:left!important;padding:0!important;flex:1 1 0%!important;min-width:0!important;display:block!important}
+#profile .hero2.ph2 .hid h1{font-size:30px!important;text-align:left!important;text-transform:none!important;font-family:'Roboto Condensed','Arial Narrow',sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important;line-height:1.1!important;margin:0!important}
+#profile .hero2.ph2 .hid .meta{justify-content:flex-start!important;margin-top:6px!important;font-size:13px!important;font-weight:600!important;color:#475569!important;min-height:0!important;width:auto!important;white-space:normal!important;overflow:visible!important;flex-wrap:wrap!important}
+#profile .hero2.ph2 .hid .meta .bdgs{margin-left:0!important;justify-content:flex-start!important;flex:0 0 auto!important}
+#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:auto!important;height:20px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;gap:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn i,#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn svg{width:17.5px!important;height:20px!important;min-width:0!important;min-height:0!important;filter:none!important}
+#profile .hero2.ph2 .rankline{justify-content:flex-start!important;flex-wrap:nowrap!important;margin-top:10px!important}
 #profile .hero2.ph2 .hol{display:none!important}
 #profile .hero2.ph2+.pgTop.min{display:none!important}
-@media(min-width:1000px){
-#profile .hero2.ph2+.pgTop.min{display:flex!important;justify-content:center!important;width:100%;background:transparent!important;box-shadow:none!important;border:0!important;border-top:1px solid #eef1f5!important;border-radius:0 0 20px 20px!important;margin:18px 0 20px!important;padding:14px 0!important}
-#profile .hero2.ph2+.pgTop.min .pgMin{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;font-weight:700!important;display:flex!important;gap:6px!important}
+@media(min-width:768px){
+#profile .hero2.ph2+.pgTop.min{display:flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;width:100%;background:#F8FAFC!important;box-shadow:none!important;border:1px solid #E2E8F0!important;border-top:1px solid #E2E8F0!important;border-radius:0 0 16px 16px!important;margin:0 0 20px!important;padding:10px 24px!important}
+#profile .hero2.ph2+.pgTop.min .pgMin{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;font-weight:700!important;display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;justify-content:center!important;width:auto!important}
 #profile .hero2.ph2+.pgTop.min .pgMin b{color:var(--ink)!important}
 #profile .hero2.ph2+.pgTop.min .pgMin i{color:var(--blue)!important;font-style:normal!important;text-transform:uppercase;font-weight:800!important;font-size:12px!important}
 }
-@media(max-width:999px){
-#profile .hero2.ph2{display:flex!important;flex-direction:column!important;padding:16px 16px 0!important;border-radius:18px!important;margin:0 0 10px!important}
-#profile .hero2.ph2 .hp{justify-self:start!important}
-#profile .hero2.ph2 .portrait{width:60px!important;height:60px!important}
-#profile .hero2.ph2 .portrait img{width:54px!important;height:54px!important}
-#profile .hero2.ph2 .hid{padding-left:0!important}
-#profile .hero2.ph2 .hid h1{font-size:19px!important}
-#profile .hero2.ph2 .hid .meta{font-size:12px!important}
-#profile .hero2.ph2 .rankline{font-size:10.5px!important}
-#profile .hero2.ph2 .rankline i{font-size:10.5px!important;padding:4px 7px!important}
+@media(max-width:767px){
+#profile .hero2.ph2{display:flex!important;flex-direction:column!important;padding:0!important;border-radius:16px!important;margin:0 0 10px!important}
+#profile .hero2.ph2 .ph2-top{padding:16px 16px 14px!important;flex-wrap:wrap!important}
+#profile .hero2.ph2 .hp{justify-self:start!important;width:76px!important;height:76px!important}
+#profile .hero2.ph2 .portrait{width:76px!important;height:76px!important}
+#profile .hero2.ph2 .portrait img{width:70px!important;height:70px!important}
+#profile .hero2.ph2 .hid{padding-left:0!important;flex:1 1 0%!important;min-width:0!important}
+#profile .hero2.ph2 .hid h1{font-size:19px!important;letter-spacing:-.01em!important}
+#profile .hero2.ph2 .hid .meta{font-size:12px!important;margin-top:4px!important}
+#profile .hero2.ph2 .rankline{font-size:10.5px!important;margin-top:7px!important;flex-wrap:wrap!important}
+#profile .hero2.ph2 .rankline i,#profile .hero2.ph2 .rankline i.lk-sq{font-size:10.5px!important;height:22px!important;line-height:22px!important;padding:0 7px!important}
 }

@@ -3452,30 +3452,29 @@ tbody tr:hover td{background:#f5f9ff}
    that check and silently skip the real <link> tag, the way it did the first time this was written.)
    These component classes (.ph2-*) don't exist anywhere else in either stylesheet, so they're styled
    here with no contest. */
-.ph2-top{display:flex;align-items:center;gap:24px;width:100%}
-.ph2-stats{display:flex;gap:12px;flex:none}
-.ph2-stat{background:#f6f8fb;border:1px solid #e7ecf2;border-radius:14px;padding:12px 18px;text-align:center;min-width:96px}
-.ph2-num{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;font-family:'Roboto Condensed','Arial Narrow',sans-serif}
+.ph2-top{display:flex;align-items:center;justify-content:space-between;gap:28px;width:100%;box-sizing:border-box}
+.ph2-stats{display:grid;grid-template-columns:repeat(3,136px);gap:12px;flex:0 0 auto}
+.ph2-stat{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;width:136px;height:104px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ph2-num{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;font-style:normal;font-family:'Roboto Condensed','Arial Narrow',sans-serif}
 .ph2-num.g90{color:var(--green)}.ph2-num.g70{color:#a86700}.ph2-num.dark{color:var(--ink)}
-.ph2-lab{font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.ph2-lab{font-size:10px;font-weight:700;letter-spacing:.06em;color:#64748B;text-transform:uppercase;margin-top:8px}
 .ph2-sub{display:none;font-size:11px;color:var(--muted);margin-top:2px}
-.ph2-pill{display:inline-flex;align-items:center;background:#0b0f14;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}
-.ph2-pill.hot{background:var(--green)}
+.ph2-pill{display:inline-flex;align-items:center;justify-content:center;height:26px;box-sizing:border-box;padding:0 10px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;font-style:normal}
+.ph2-pill.hot{background:var(--green);color:#fff}
 .ph2-strip{display:none;width:100%}
 .ph2-col{flex:1;text-align:center;position:relative}
-.ph2-col+.ph2-col{border-left:1px solid #eef1f5}
+.ph2-col+.ph2-col{border-left:1px solid #E2E8F0}
 .ph2-col .ph2-lab{font-size:9.5px}
 .ph2-col .ph2-num{font-size:16px}
 .ph2-col .ph2-num.hot{color:var(--green)}
 .ph2Edit{display:block;font-size:10.5px;font-weight:800;margin-top:2px;color:var(--blue,#2563eb)}
-@media(max-width:999px){
+@media(max-width:767px){
 .ph2-top{flex-wrap:wrap;gap:14px}
-.ph2-pill.hot{display:none}
-.ph2-stats{width:100%;margin-top:4px}
-.ph2-stat{flex:1}
+.ph2-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-top:14px;gap:10px;flex:1 1 100%}
+.ph2-stat{width:auto;height:88px}
 .ph2-stat.proj{display:none}
 .ph2-sub{display:block}
-.ph2-strip{display:flex;margin-top:14px;padding:12px 0 16px;border-top:1px solid #eef1f5}
+.ph2-strip{display:flex;margin-top:14px;padding:10px 16px;border-top:1px solid #E2E8F0;background:#F8FAFC;border-radius:0 0 16px 16px}
 }
 .disclaimer{background:#eaf1fe;border-left:3px solid var(--blue);color:#3d4f6d;border-radius:8px;padding:12px 16px;max-width:none;margin:18px 0 0;text-align:left;font-size:13.5px}
 .disclaimer.left{margin-left:0}
@@ -7202,7 +7201,7 @@ function flagTag(p,cur){let f=(p.flags||[]).find(x=>!x.info);if(!f||p.pos==='QB'
 document.addEventListener('click',e=>{let b=e.target.closest&&e.target.closest('.rfBtn');if(!b)return;let p=byId(b.dataset.id),f0=p&&(p.flags||[])[+b.dataset.f];if(!f0)return;let f=b.dataset.alt==='1'?f0.alt:f0;if(!f)return;let on=b.dataset.on==='1',idx=on?dfl(p):flagIdx(p,f),ctx=b.dataset.ctx;
  if(ctx==='prof'){document.querySelectorAll('.gameToggle,.gameToggleChip').forEach(x=>x.checked=idx.includes(Number(x.dataset.i)));let al=$('allGames');if(al)al.checked=idx.length===p.logs.length;customProfile(p);
   let pn=b.closest('.gamePanelTop');if(pn){let anchor=pn.querySelector('.gameControls');pn.querySelectorAll('.rflag').forEach(x=>x.remove());if(anchor)anchor.insertAdjacentHTML('beforebegin',flagBar(p,'prof',idx))}
-  let mn=document.querySelector('.pgTop .pgMin span b');if(mn)mn.textContent=idx.length+' of '+p.logs.length}
+  let mn=document.querySelector('.pgTop .pgMin span b');if(mn)mn.textContent=idx.length+' of '+p.logs.length;let gg=document.getElementById('ph2Games');if(gg)gg.textContent=idx.length+' of '+p.logs.length}
  else if(ctx==='cmp'){if(b.dataset.side==='A')selA=idx;else selB=idx;renderCompare()}
  else if(ctx==='team'){TM[b.dataset.t].sel[p.id]=idx;tGames[b.dataset.t+p.id]=true;saveTeams();renderTeams()}});
 function toggleShot(on){document.body.classList.toggle('shot',on);if(on)document.querySelectorAll('#compareBody .cdet').forEach(d=>{let t=(d.querySelector('summary')||{}).textContent||'';if(/Mania breakdown|Stat by stat/.test(t))d.open=true});var _tm=(document.getElementById('compare').dataset.m==='teams')||(!(A&&B)&&!$('cmpTM').hidden);document.body.classList.toggle('shotT',on&&_tm);if(on&&_tm)cmpOpenTeams();shotMove(on);window.scrollTo(0,0)}
@@ -10608,7 +10607,7 @@ function mixBar(p,c,s){if(!p||p.pos==='QB'||!p.tm||!p.tm.length)return '';var st
  +p.tm.map(function(t){var v=st[t.id];return '<div class="mixR'+(v?' on':'')+'"><span class="mixN">'+trEsc(t.n)+' <i>'+t.pos+'</i>'+(t.cur?' <em class="mixCur" title="Current starter">✓ current</em>':'')+'</span><button type="button" class="mixB'+(v==='in'?' on':'')+'"'+(t.wi.length?'':' disabled')+' data-t="'+t.id+'" data-v="in">With <small>'+t.wi.length+'</small></button><button type="button" class="mixB'+(v==='out'?' on':'')+'"'+(t.wo.length?'':' disabled')+' data-t="'+t.id+'" data-v="out">Without <small>'+t.wo.length+'</small></button></div>'}).join('')
  +'<div class="mixF"><span class="mixM'+(any&&idx&&!idx.length?' bad':'')+'">'+msg+'</span>'+(any?'<button type="button" class="mixClr">Clear</button>':'')+'</div></div>'}
 function mixApply(p,c,s,idx){
- if(c==='prof'){document.querySelectorAll('.gameToggle,.gameToggleChip').forEach(function(x){x.checked=idx.indexOf(Number(x.dataset.i))>=0});var al=$('allGames');if(al)al.checked=idx.length===p.logs.length;customProfile(p);var mn=document.querySelector('.pgTop .pgMin span b');if(mn)mn.textContent=idx.length+' of '+p.logs.length}
+ if(c==='prof'){document.querySelectorAll('.gameToggle,.gameToggleChip').forEach(function(x){x.checked=idx.indexOf(Number(x.dataset.i))>=0});var al=$('allGames');if(al)al.checked=idx.length===p.logs.length;customProfile(p);var mn=document.querySelector('.pgTop .pgMin span b');if(mn)mn.textContent=idx.length+' of '+p.logs.length;var gg=document.getElementById('ph2Games');if(gg)gg.textContent=idx.length+' of '+p.logs.length}
  else if(c==='cmp'){if(s==='A')selA=idx;else selB=idx;renderCompare()}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mixB,.mixClr');if(!b)return;var bar=b.closest('.mixBar');if(!bar)return;var p=byId(bar.dataset.id),c=bar.dataset.c,s=bar.dataset.s;if(!p)return;var st=mixSt(p,c,s);
  if(b.classList.contains('mixClr')){MIX[c+p.id+(s||'')]={};mixApply(p,c,s,c==='cmp'?dflC(p):dfl(p))}
