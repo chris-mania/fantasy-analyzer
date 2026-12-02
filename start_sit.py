@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 
 SITE = "https://fantasymania.org"
 TOP = {"RB": 80, "WR": 100, "TE": 35}
+MIN_PROJ = {"RB": 8.0, "WR": 8.0}  # RB/WR matchups shown to Google only when both project at least this many points
 GAP = 8.0
 FLEX_IN_SITEMAP = False  # turn on once Google is crawling the same-position pages
 
@@ -143,6 +144,8 @@ def build(rows, slugs, meta, out_dir, here):
             r.setdefault("wk", None)
             ok = r["wk"] is not None and not r["out"] and (r["pj"] or {}).get("p") is not None
             r["in"] = bool(ok and (r["wk"] <= TOP[pos] if pos in TOP else True))
+            if r["in"] and pos in MIN_PROJ and (r["pj"] or {}).get("p", 0) < MIN_PROJ[pos]:
+                r["in"] = False
 
     pool = [r for r in players if r["in"]]
     pairs = []

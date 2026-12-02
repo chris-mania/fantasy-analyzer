@@ -27,8 +27,10 @@
   position group ("room") is stored once, and game logs / similar players / weekly room rows store field
   names once. A small function in the payload rebuilds the exact same DB before the app runs. Keep that
   step when editing the payload; new per-player fields work as usual.
-- build.py writes the app's big script (data + code) to public/js/fm-<hash>.js and index.html loads it with
-  <script src>, so pages stay small and phones/Google cache it (new name each build). fantasy.html stays inline.
+- The app script is inline in index.html again. The /js/fm-<hash>.js split (_fm_external in build.py) was turned off on
+  Dec 1 because Google stopped refreshing pages right after it went live (Nov 12). Don't turn it back on without checking.
+- Start/sit pages shown to Google: RB/WR only when both players project 8+ (MIN_PROJ in start_sit.py); everything not in
+  this week's sitemap list gets noindex (listed() in start_worker.js).
 - The live site is https://fantasymania.org.
 - The "Scoreboard" look (look/look.css + look/look.js) is the real site's look now. `apply_look.py` runs in the
   workflow right after site_extras.py and before the Google pages step, so seo_pages.py's saved pages (players,

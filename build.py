@@ -11321,7 +11321,9 @@ def _fm_external(h):
            '<a href=&quot;javascript:location.reload()&quot;>Tap to reload</a></p>\')}}catch(e){}"></script>'
            '<script>try{if(typeof DB!==\'undefined\')sessionStorage.removeItem(\'fmJsRetry\')}catch(e){}</script>') % ver
     return h[:m.start()] + tag + h[m.end():]
-with open("public/index.html","w",encoding="utf-8") as f:f.write(_fm_external(html))
+# Lighter-pages split turned OFF (Dec 1): Google stopped refreshing pages right after it went live on Nov 12.
+# The app script stays inline in index.html like before. _fm_external is kept above in case we try again.
+with open("public/index.html","w",encoding="utf-8") as f:f.write(html)
 import json as _js
 _pl=[{_k:_v for _k,_v in _r.items() if _k not in ('room','similar','adv','buckets')} for _r in players];assert len(_pl)>100
 _slim=_fmpk_payload(_pl)
