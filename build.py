@@ -3030,6 +3030,32 @@ except Exception as _e:
     VSX = {"t": {}}
     print("   Game logs against teams skipped:", _e)
 
+# ---------- per-position defense-allowed-PPG + rank, for the Waiver Wire graphic's matchup module ----------
+# Same numbers as the live Team Analyzer matchup card (defenseVs()/dvTier() in the page script): total
+# PPR fantasy points scored by every player at a position against a given defense, summed per week and
+# averaged across the weeks that defense has faced that position. Ranked descending (rank 1 = allows the
+# most = easiest matchup), computed directly from VSX (just built above) so it matches the site exactly.
+_dv_rank = {}
+try:
+    _dv_pg = {}
+    for _t_dv, _rows_dv in VSX.get("t", {}).items():
+        for _r_dv in _rows_dv:
+            _pos_dv = _r_dv[2]
+            if _pos_dv not in ("QB", "RB", "WR", "TE"):
+                continue
+            _d_dv = _dv_pg.setdefault(_pos_dv, {}).setdefault(_t_dv, {"sum": 0.0, "wks": set()})
+            _d_dv["sum"] += float(_r_dv[6])
+            _d_dv["wks"].add(_r_dv[3])
+    for _pos_dv, _teams_dv in _dv_pg.items():
+        _pgs_dv = [(t_, d_["sum"] / len(d_["wks"])) for t_, d_ in _teams_dv.items() if d_["wks"]]
+        _pgs_dv.sort(key=lambda z: -z[1])
+        _n_dv = len(_pgs_dv)
+        _dv_rank[_pos_dv] = {t_: {"pg": round(pg_, 1), "rk": i_ + 1, "n": _n_dv} for i_, (t_, pg_) in enumerate(_pgs_dv)}
+    print("   Defense-vs-position ranks for Waiver Wire matchup module:", {k: len(v) for k, v in _dv_rank.items()})
+except Exception as _eDV:
+    _dv_rank = {}
+    print("   Defense-vs-position ranks for Waiver Wire matchup module skipped:", _eDV)
+
 # ---------- Waiver Wire availability: real ESPN global percent-owned, for real this time ----------
 # Confirmed live in production (round-2 probe): leaguedefaults/3 (no league ID needed) with an
 # X-Fantasy-Filter asking for percentOwned, sorted, returns real ownership for ~1000 players. This is
@@ -3090,6 +3116,15 @@ try:
                       "l": _gl(_t), "c": _gc(_t)}
             if _av2 is not None:
                 _row_g["a"] = _av2
+            # Matchup module (Waiver Wire graphic): same rating-boost + defense-rank numbers as the
+            # live Team Analyzer matchup card. QB has no matchup_adj computed site-wide, so it falls
+            # back to 0/neutral there too -- not a gap specific to this graphic.
+            _dv2 = (_dv_rank.get(_ps) or {}).get(str(opp_))
+            if _dv2:
+                _row_g["madj"] = round(float(x_.get("matchup_adj") or 0), 1)
+                _row_g["drk"] = _dv2["rk"]
+                _row_g["dn"] = _dv2["n"]
+                _row_g["dpg"] = _dv2["pg"]
             _rows_g.append(_row_g)
         _rows_g.sort(key=lambda z: -z["p"])
         _gx["pos"][_ps] = _rows_g[:50]
@@ -7694,6 +7729,25 @@ function poBuild(forced){
   let rounds=[r1];
   while(rounds[rounds.length-1].length>1){let prev=rounds[rounds.length-1],nxt=[];for(let k=0;k<prev.length;k+=2)nxt.push({fromA:k,fromB:k+1});rounds.push(nxt)}
   let teamOfSeed=s=>s==null?null:(standings[s-1]?standings[s-1].i:null),weekOf=ri=>regEnd+1+ri;
+  /* Round 1 as it stands today -- real seeds from the real current standings, no simulation needed
+     (that's all the Current toggle ever shows). Kept separate from the projected version below so
+     neither mode's bracket leaks into the other. */
+  let curR1=r1.map(p=>{
+   if(p.a==null)return {bye:true,seed:p.b,i:teamOfSeed(p.b)};
+   if(p.b==null)return {bye:true,seed:p.a,i:teamOfSeed(p.a)};
+   return {bye:false,seedA:p.a,seedB:p.b,iA:teamOfSeed(p.a),iB:teamOfSeed(p.b)};
+  });
+  /* Projected seeds: the Projected toggle is supposed to show the bracket as it's MOST LIKELY to
+     actually line up once the remaining regular season plays out -- not just today's standings
+     (that's Current) and not the top team per seed column taken independently either, since one team
+     can be the likeliest occupant of several seed slots at once (e.g. 6% for #2, 31% for #3, 38% for
+     #4) and picking column-by-column would double-book or skip teams. seedLand[k][i]/TRIALS from the
+     Monte Carlo sim above is exactly P(team i lands seed k+1); poMaxSeedAssign finds the one-to-one
+     assignment of playoffTeamCount distinct teams to seeds 1..playoffTeamCount that maximizes the sum
+     of those probabilities (a small assignment-problem DP -- plenty fast for the handful of playoff
+     spots any league has). */
+  let projSeedTeam=poMaxSeedAssign(N,playoffTeamCount,(i,k)=>(seedLand[k]&&seedLand[k][i]||0)/TRIALS);
+  let projTeamOfSeed=s=>s==null?null:(projSeedTeam[s-1]!=null?projSeedTeam[s-1]:null);
   /* Win probability for one projected playoff game -- same scoring model (projected total +/- real
      variance) as the regular-season sim above and the Scenario Finder's search, but closed-form
      (no trials) so it's cheap enough to try every combination of playoff results, not just the
@@ -7718,9 +7772,12 @@ function poBuild(forced){
     }
     if(ri===0){
      let p=rnd[idx];
-     if(p.a==null){go(idx+1,outRow.concat([{bye:true,seed:p.b,i:teamOfSeed(p.b)}]),winners.concat([{seed:p.b,i:teamOfSeed(p.b)}]),lp);return}
-     if(p.b==null){go(idx+1,outRow.concat([{bye:true,seed:p.a,i:teamOfSeed(p.a)}]),winners.concat([{seed:p.a,i:teamOfSeed(p.a)}]),lp);return}
-     let ia=teamOfSeed(p.a),ib=teamOfSeed(p.b),w=weekOf(0),pa=h2hC(ia,ib,w);
+     // Round 1 of the simulated/projected bracket is seeded from projTeamOfSeed (the max-weight
+     // assignment over projected seed probabilities), not today's real standings -- that's the whole
+     // point of "Projected" mode. Current mode never reaches this function; it reads curR1 instead.
+     if(p.a==null){go(idx+1,outRow.concat([{bye:true,seed:p.b,i:projTeamOfSeed(p.b)}]),winners.concat([{seed:p.b,i:projTeamOfSeed(p.b)}]),lp);return}
+     if(p.b==null){go(idx+1,outRow.concat([{bye:true,seed:p.a,i:projTeamOfSeed(p.a)}]),winners.concat([{seed:p.a,i:projTeamOfSeed(p.a)}]),lp);return}
+     let ia=projTeamOfSeed(p.a),ib=projTeamOfSeed(p.b),w=weekOf(0),pa=h2hC(ia,ib,w);
      go(idx+1,outRow.concat([{bye:false,seedA:p.a,seedB:p.b,iA:ia,iB:ib,winSeed:p.a,winI:ia,pct:Math.round(pa*100),week:w}]),winners.concat([{seed:p.a,i:ia}]),lp+Math.log(Math.max(pa,1e-9)));
      go(idx+1,outRow.concat([{bye:false,seedA:p.a,seedB:p.b,iA:ia,iB:ib,winSeed:p.b,winI:ib,pct:Math.round((1-pa)*100),week:w}]),winners.concat([{seed:p.b,i:ib}]),lp+Math.log(Math.max(1-pa,1e-9)));
     }else{
@@ -7732,7 +7789,7 @@ function poBuild(forced){
     }
    })(0,[],[],logP);
   })(0,null,[],0);
-  pBracket=best?{rounds,proj:best.proj,playoffTeamCount,byeCount,champ:best.champ}:null;
+  pBracket=best?{rounds,proj:best.proj,curR1,playoffTeamCount,byeCount,champ:best.champ}:null;
  }
  let v={wk,regEnd,playoffTeamCount,byeCount,rows,
   odds:rows.slice().sort((a,b)=>b.odds-a.odds||a.seed-b.seed),
@@ -7745,6 +7802,50 @@ function poBuild(forced){
 /* Classic single-elim "reflection" seeding for a bracket of size `size` (a power of 2):
    [1,2] -> [1,4,2,3] -> [1,8,4,5,2,7,3,6] -> ... matches how ESPN and most hosts lay out a bracket. */
 function poBracketSeedOrder(size){let order=[1,2];while(order.length<size){let m=order.length*2+1,next=[];order.forEach(s=>{next.push(s);next.push(m-s)});order=next}return order}
+/* Rectangular max-weight assignment: choose K of N teams and give each a distinct seed 1..K so the
+   sum of P(team,seed) is as large as possible. A naive "take whichever team is most likely for each
+   seed column" can pick the same team for two different columns (or skip a team's best column
+   entirely) whenever one team is a strong candidate for more than one seed -- this DP considers every
+   team against every not-yet-filled seed together, so the result is always a valid one-to-one
+   assignment. Bitmask DP over which of the K seeds are already filled: dp[mask] = best total weight
+   using some prefix of teams with exactly that set of seeds filled; teams are processed one at a time,
+   each either skipped or slotted into any still-open seed in the mask. O(N*2^K*K) -- K is a league's
+   playoffTeamCount (never more than a handful of teams), so this is effectively instant. */
+function poMaxSeedAssign(N,K,P){
+ let FULL=(1<<K)-1,NEG=-1e15;
+ // dpT[t] is the full best-value-per-mask table after considering the first t teams (dpT[0] is the
+ // base case, nobody considered yet). Keeping every team's table (not just the latest) costs only
+ // N*2^K numbers -- trivial here -- and lets reconstruction below re-derive, for each team in turn,
+ // whether it was actually the one assigned to a seed, rather than guessing from a single overwritten
+ // "last writer" pointer (which can misattribute a seed when two teams' transitions tie or chain).
+ let dpT=[new Array(1<<K).fill(NEG)];dpT[0][0]=0;
+ for(let t=0;t<N;t++){
+  let prev=dpT[t],cur=prev.slice();
+  for(let mask=0;mask<=FULL;mask++){
+   if(prev[mask]===NEG)continue;
+   for(let k=0;k<K;k++){
+    if(mask&(1<<k))continue;
+    let nmask=mask|(1<<k),w=prev[mask]+(P(t,k)||0);
+    if(w>cur[nmask])cur[nmask]=w;
+   }
+  }
+  dpT.push(cur);
+ }
+ let finalDp=dpT[N],bestMask=0,bestW=finalDp[0];
+ for(let mask=0;mask<=FULL;mask++)if(finalDp[mask]>bestW){bestW=finalDp[mask];bestMask=mask}
+ let seedTeam=new Array(K).fill(null),mask=bestMask;
+ for(let t=N-1;t>=0;t--){
+  let here=dpT[t+1][mask],before=dpT[t];
+  if(Math.abs(here-before[mask])<1e-9){continue} // team t skipped for this mask
+  for(let k=0;k<K;k++){
+   if(!(mask&(1<<k)))continue;
+   let srcMask=mask&~(1<<k);
+   if(before[srcMask]===NEG)continue;
+   if(Math.abs(before[srcMask]+(P(t,k)||0)-here)<1e-6){seedTeam[k]=t;mask=srcMask;break}
+  }
+ }
+ return seedTeam;
+}
 /* ----- Scenario finder: given a team + a goal (make a top-K cutoff, or land one exact seed),
    searches the ENTIRE remaining schedule -- not just that team's own games, since a seed often
    depends on other teams' results too -- for the most probable path there. Each remaining game's
@@ -8080,7 +8181,13 @@ function poBracketHTML(PO){
  }
  let totalH=centers[0].length*UNIT,totalW=R*COLW+(R-1)*COLGAP;
  let boxHTML=(ri,pi)=>{
-  let p=BK.rounds[ri][pi],o=(BK.proj[ri]||[])[pi];
+  let p=BK.rounds[ri][pi];
+  // Current mode's Round 1 is the REAL bracket seeded from today's standings (BK.curR1); every other
+  // box (Current's later TBD rounds, and every round in Projected mode including its own Round 1)
+  // comes from the simulated BK.proj, which is itself seeded from the projected max-probability seeds.
+  // Sharing BK.proj[0] between both modes was the original bug -- Current showed whatever Round 1 the
+  // projection used instead of the real matchups.
+  let o=(mode==='cur'&&ri===0)?(BK.curR1||[])[pi]:(BK.proj[ri]||[])[pi];
   if(mode==='cur'){
    if(ri===0){
     if(!o)return '';
@@ -9094,9 +9201,17 @@ function trBind(root){const rm=(arr,id)=>{let i=arr.indexOf(id);if(i>=0)arr.spli
  root.querySelectorAll('.poScWkBtn').forEach(b=>b.onclick=()=>{TRSCW=+b.dataset.w;trRenderAll()});
  root.querySelectorAll('.poPk').forEach(b=>b.onclick=()=>{let key=b.dataset.key,win=+b.dataset.win;if(TRSC[key]===win)delete TRSC[key];else TRSC[key]=win;trRenderAll()});
  root.querySelectorAll('.poTkClr').forEach(b=>b.onclick=()=>{TRSC={};trRenderAll()});
- root.querySelectorAll('.poFTeam').forEach(s=>s.onchange=()=>{TRFT=+s.value;trRenderAll()});
- root.querySelectorAll('.poFGoal').forEach(s=>s.onchange=()=>{TRFG=s.value;trRenderAll()});
- root.querySelectorAll('.poFGo').forEach(b=>b.onclick=()=>{TRFBUSY=true;trRenderAll();setTimeout(poFindRun,30)});
+ /* Switching either dropdown used to just set the variable and re-render -- poFindHTML's own
+    targetI/goal match check kept a mismatched old result from being shown, but nothing told it to
+    go search the NEW team/goal, so the panel just sat there showing nothing (or, on a rapid double
+    change, the loading state for a search that was about to answer the team you'd already moved
+    away from) until the user remembered to hit Search again. Wiping TRFR and kicking off the search
+    immediately -- the same way the Search button already does -- means every function downstream
+    (solver, odds lookup, tiebreak check, renderer) runs fresh against the newly selected target the
+    moment it's picked, with no stale card ever on screen in between. */
+ root.querySelectorAll('.poFTeam').forEach(s=>s.onchange=()=>{TRFT=+s.value;TRFR=null;TRFCAV=null;TRFBUSY=true;trRenderAll();setTimeout(poFindRun,30)});
+ root.querySelectorAll('.poFGoal').forEach(s=>s.onchange=()=>{TRFG=s.value;TRFR=null;TRFCAV=null;TRFBUSY=true;trRenderAll();setTimeout(poFindRun,30)});
+ root.querySelectorAll('.poFGo').forEach(b=>b.onclick=()=>{TRFR=null;TRFCAV=null;TRFBUSY=true;trRenderAll();setTimeout(poFindRun,30)});
  root.querySelectorAll('.poFUse').forEach(b=>b.onclick=()=>{let idx=+b.dataset.idx;if(!TRFR||!TRFR.result||!TRFR.result.scenarios||!TRFR.result.scenarios[idx])return;let sc=TRFR.result.scenarios[idx];TRSC={};sc.requiredGames.forEach(rg=>{TRSC[rg.w+'|'+rg.h+'|'+rg.a]=rg.winner});if(sc.requiredGames.length)TRSCW=sc.requiredGames[0].w;trRenderAll();let bar=document.querySelector('.poWk');if(bar)bar.scrollIntoView({behavior:'smooth',block:'center'})});
  root.querySelectorAll('.poFCavBtn').forEach(b=>b.onclick=()=>{let k=b.dataset.k;TRFCAV=(TRFCAV===k)?null:k;trRenderAll()});
  root.querySelectorAll('.trShotB').forEach(b=>b.onclick=()=>trOut(trShotOpen));root.querySelectorAll('.trEditB').forEach(b=>b.onclick=trEditRoster);
