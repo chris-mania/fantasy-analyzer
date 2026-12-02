@@ -1005,10 +1005,14 @@ if not AS_OF_WEEK:
             if _ef:
                 _espn = json.load(open(_ef))
             else:
-                # Ask ESPN only about 5 times a day: reuse the saved copy (kept on the live site) until it is ~4.5 hours old.
+                # Ask ESPN on basically every build (this free public feed is unauthenticated and read-only,
+                # the same one ESPN's own site serves to every visitor, so polling it every ~15 min is no real
+                # load): reuse the saved copy (kept on the live site) only if a build runs again inside the same
+                # ~15-minute cycle (e.g. a GitHub Actions retry), so a new designation shows up within one rebuild
+                # instead of waiting up to the old 4.5-hour window.
                 _sv = _live_json("espn_inj.json") or {}
                 _age = (datetime.now(timezone.utc).timestamp() - float(_sv.get("t", 0))) / 3600.0
-                _espn = _sv.get("d") if (_sv.get("d") and _age < 4.5) else None
+                _espn = _sv.get("d") if (_sv.get("d") and _age < (5 / 60)) else None
                 if _espn is None:
                     try:
                         import urllib.request as _ur
