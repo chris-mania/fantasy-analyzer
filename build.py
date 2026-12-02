@@ -3043,14 +3043,17 @@ try:
             _pos_dv = _r_dv[2]
             if _pos_dv not in ("QB", "RB", "WR", "TE"):
                 continue
-            _d_dv = _dv_pg.setdefault(_pos_dv, {}).setdefault(_t_dv, {"sum": 0.0, "wks": set()})
+            _d_dv = _dv_pg.setdefault(_pos_dv, {}).setdefault(_t_dv, {"sum": 0.0, "wks": set(), "ssum": 0.0})
             _d_dv["sum"] += float(_r_dv[6])
+            if _r_dv[5]:  # starter that week -> "PPG allowed to starting RBs/WRs/..." on the Waiver Wire graphic
+                _d_dv["ssum"] += float(_r_dv[6])
             _d_dv["wks"].add(_r_dv[3])
     for _pos_dv, _teams_dv in _dv_pg.items():
         _pgs_dv = [(t_, d_["sum"] / len(d_["wks"])) for t_, d_ in _teams_dv.items() if d_["wks"]]
+        _sps_dv = {t_: d_["ssum"] / len(d_["wks"]) for t_, d_ in _teams_dv.items() if d_["wks"]}
         _pgs_dv.sort(key=lambda z: -z[1])
         _n_dv = len(_pgs_dv)
-        _dv_rank[_pos_dv] = {t_: {"pg": round(pg_, 1), "rk": i_ + 1, "n": _n_dv} for i_, (t_, pg_) in enumerate(_pgs_dv)}
+        _dv_rank[_pos_dv] = {t_: {"pg": round(pg_, 1), "ps": round(_sps_dv.get(t_, 0.0), 1), "rk": i_ + 1, "n": _n_dv} for i_, (t_, pg_) in enumerate(_pgs_dv)}
     print("   Defense-vs-position ranks for Waiver Wire matchup module:", {k: len(v) for k, v in _dv_rank.items()})
 except Exception as _eDV:
     _dv_rank = {}
@@ -3125,6 +3128,8 @@ try:
                 _row_g["drk"] = _dv2["rk"]
                 _row_g["dn"] = _dv2["n"]
                 _row_g["dpg"] = _dv2["pg"]
+                if _dv2.get("ps"):
+                    _row_g["dps"] = _dv2["ps"]
             _rows_g.append(_row_g)
         _rows_g.sort(key=lambda z: -z["p"])
         _gx["pos"][_ps] = _rows_g[:50]
