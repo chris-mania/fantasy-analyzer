@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 
 SITE = "https://fantasymania.org"
 TOP = {"RB": 80, "WR": 100, "TE": 35}
-MIN_PROJ = {"RB": 8.0, "WR": 8.0}  # RB/WR matchups shown to Google only when both project at least this many points
+MIN_PROJ = {"RB": 7.0, "WR": 7.0}  # RB/WR matchups shown to Google only when both project at least this many points
 GAP = 8.0
 FLEX_IN_SITEMAP = False  # turn on once Google is crawling the same-position pages
 

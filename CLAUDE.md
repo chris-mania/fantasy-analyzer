@@ -29,7 +29,7 @@
   step when editing the payload; new per-player fields work as usual.
 - The app script is inline in index.html again. The /js/fm-<hash>.js split (_fm_external in build.py) was turned off on
   Dec 1 because Google stopped refreshing pages right after it went live (Nov 12). Don't turn it back on without checking.
-- Start/sit pages shown to Google: RB/WR only when both players project 8+ (MIN_PROJ in start_sit.py); everything not in
+- Start/sit pages shown to Google: RB/WR only when both players project 7+ (MIN_PROJ in start_sit.py); everything not in
   this week's sitemap list gets noindex (listed() in start_worker.js).
 - The live site is https://fantasymania.org.
 - The "Scoreboard" look (look/look.css + look/look.js) is the real site's look now. `apply_look.py` runs in the
