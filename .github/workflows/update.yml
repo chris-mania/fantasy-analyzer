@@ -84,7 +84,7 @@ jobs:
           rm -rf public/_seo_tmp
           keep=""
           [ -d public/players ] || keep="players rankings a trade compare team insights teams sitemap.xml"
-          [ -f public/start-data.json ] || keep="$keep start-data.json sitemap-start.xml _worker.js _routes.json"
+          [ -f public/start-data.json ] || keep="$keep start-data.json sitemap-start.xml sitemap-top.xml _worker.js _routes.json"
           if [ -n "$keep" ]; then
             git fetch --depth 1 origin gh-pages || true
             for x in $keep; do

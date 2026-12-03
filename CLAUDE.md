@@ -31,6 +31,9 @@
   Dec 1 because Google stopped refreshing pages right after it went live (Nov 12). Don't turn it back on without checking.
 - Start/sit pages shown to Google: RB/WR only when both players project 7+ (MIN_PROJ in start_sit.py); everything not in
   this week's sitemap list gets noindex (listed() in start_worker.js).
+- Weekly Google refresh is automatic: start/sit sitemaps carry the week's start date (Tuesday) as lastmod, not "today";
+  sitemap-top.xml (start_sit.py, TOP_QUOTA per position) lists this week's most-searched matchups and is in robots.txt;
+  rankings pages link those top matchups ("Top Week N start/sit questions").
 - The live site is https://fantasymania.org.
 - The "Scoreboard" look (look/look.css + look/look.js) is the real site's look now. `apply_look.py` runs in the
   workflow right after site_extras.py and before the Google pages step, so seo_pages.py's saved pages (players,

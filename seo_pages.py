@@ -508,6 +508,13 @@ def run():
                 faq = "<h2>Common questions</h2>" + "".join("<h3 style=\"font-size:17px;margin:18px 0 6px\">%s</h3><p>%s</p>" % (esc(q), a) for q, a in qs)
             others = [("All rankings", "/rankings/")] + [("%s rankings" % ("Defense" if k == "DST" else "Kicker" if k == "K" else k), "/rankings/" + sb)
                                                         for k, sb, _ in RANKS if sb]
+            try:
+                import start_sit as _ss
+                tp = [x for x in _ss.TOP_PAIRS if key == "ALL" or x[0] == key][:10]
+            except Exception:
+                tp = []
+            if tp:
+                faq += "<h2>Top Week %s start/sit questions</h2>%s" % (nxt, chips([("%s or %s" % (dname(x[1]), dname(x[2])), x[3]) for x in tp]))
             more = '<section id="seoMore">%s<h2>More Week %s rankings</h2>%s<h2>Tools</h2>%s</section>' % (
                 faq, nxt, chips([o for o in others if o[1] != path] + [("NFL depth charts", "/teams/"), ("Open Fantasy Mania", "/")]), tool_chips())
             crumbs = [("Fantasy Mania", "/"), ("Rankings", "/rankings/")] + ([] if key == "ALL" else [("%s Rankings" % POSN.get(key, key), path)])
@@ -700,7 +707,7 @@ def run():
         if os.path.isdir(os.path.join(TMP, d)):
             shutil.move(os.path.join(TMP, d), os.path.join(PUB, d))
     if start_ok:
-        for f in ("start-data.json", "sitemap-start.xml", "_worker.js", "_routes.json"):
+        for f in ("start-data.json", "sitemap-start.xml", "sitemap-top.xml", "_worker.js", "_routes.json"):
             shutil.move(os.path.join(TMP, f), os.path.join(PUB, f))
     shutil.rmtree(TMP, ignore_errors=True)
     urls = ["/"] + sorted(u for u in made if not u.startswith("/players")) + sorted(u for u in made if u.startswith("/players"))

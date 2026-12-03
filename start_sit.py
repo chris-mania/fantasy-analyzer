@@ -15,10 +15,12 @@ Which pairs get listed for Google (Chris's rules):
 Any pair still works if someone types it in; unlisted pairs just tell Google not to index them.
 """
 import json, os, shutil
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 SITE = "https://fantasymania.org"
 TOP = {"RB": 80, "WR": 100, "TE": 35}
+TOP_QUOTA = {"RB": 55, "WR": 55, "QB": 35, "TE": 25, "K": 15, "DST": 15}  # sitemap-top.xml: this week's most-searched matchups
+TOP_PAIRS = []  # filled by build(): (pos, name A, name B, url) for the top matchups, used for links on rankings pages
 MIN_PROJ = {"RB": 7.0, "WR": 7.0}  # RB/WR matchups shown to Google only when both project at least this many points
 GAP = 8.0
 FLEX_IN_SITEMAP = False  # turn on once Google is crawling the same-position pages
@@ -174,12 +176,30 @@ def build(rows, slugs, meta, out_dir, here):
             "gap": GAP, "players": players}
     with open(os.path.join(out_dir, "start-data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    with open(os.path.join(out_dir, "sitemap-start.xml"), "w") as f:
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-        f.write("  <url><loc>%s/start/</loc><lastmod>%s</lastmod></url>\n" % (SITE, data["date"]))
-        for _, _, slug, _, _ in pairs[:49000]:
-            f.write("  <url><loc>%s/start/%s/</loc><lastmod>%s</lastmod></url>\n" % (SITE, slug, data["date"]))
-        f.write("</urlset>\n")
+    # Honest "updated" date: matchup pages really change once a week, when the new week starts on Tuesday.
+    # Every page carrying the same fresh Tuesday date tells Google "new week, re-read these" -- instead of
+    # "changed today" every hour, which Google learns to ignore.
+    wk_start = (now - timedelta(days=(now.weekday() - 1) % 7)).strftime("%Y-%m-%d")
+
+    def _sitemap(name, rows):
+        with open(os.path.join(out_dir, name), "w") as f:
+            f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+            f.write("  <url><loc>%s/start/</loc><lastmod>%s</lastmod></url>\n" % (SITE, wk_start))
+            for _, _, slug, _, _ in rows:
+                f.write("  <url><loc>%s/start/%s/</loc><lastmod>%s</lastmod></url>\n" % (SITE, slug, wk_start))
+            f.write("</urlset>\n")
+    _sitemap("sitemap-start.xml", pairs[:49000])
+    # Short list of this week's most-searched matchups (best players first). Google re-checks small fresh
+    # sitemaps far more often than a 3,000-page one, so these get refreshed first every week.
+    # Most-searched first: pairs where both players rank high this week, a quota per position.
+    top = []
+    for pos_, quota in TOP_QUOTA.items():
+        ps = [p for p in pairs if p[3]["pos"] == pos_]
+        ps.sort(key=lambda p: (max(p[3]["wk"] or 999, p[4]["wk"] or 999), min(p[3]["wk"] or 999, p[4]["wk"] or 999)))
+        top += ps[:quota]
+    _sitemap("sitemap-top.xml", top)
+    global TOP_PAIRS
+    TOP_PAIRS = [(a["pos"], a["n"], b["n"], "/start/%s/" % slug) for _, _, slug, a, b in top]
     shutil.copyfile(os.path.join(here, "start_worker.js"), os.path.join(out_dir, "_worker.js"))
     with open(os.path.join(out_dir, "_routes.json"), "w") as f:
         json.dump({"version": 1, "include": ["/start", "/start/*", "/trade/*", "/api/espn"], "exclude": []}, f)
