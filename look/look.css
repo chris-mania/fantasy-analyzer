@@ -1206,14 +1206,14 @@ body,button,input,select,textarea,.pill,.rcard,.hc,.hs{font-family:'Barlow','Hel
 #profile .hero2.ph2 .ph2-top{padding:14px 16px 12px!important;flex-wrap:wrap!important;align-items:center!important;gap:12px!important}
 #profile .hero2.ph2 .hp{justify-self:start!important;width:76px!important;height:76px!important;flex:0 0 auto!important}
 #profile .hero2.ph2 .portrait{width:76px!important;height:76px!important}
-#profile .hero2.ph2 .portrait img{width:70px!important;height:70px!important}
+#profile .hero2.ph2 .portrait img{width:100%!important;height:100%!important}
 #profile .hero2.ph2 .hid{padding-left:0!important;flex:1 1 0%!important;min-width:0!important}
-#profile .hero2.ph2 .hid h1{font-size:19px!important;letter-spacing:-.01em!important;line-height:1.08!important}
-#profile .hero2.ph2 .hid .meta{font-size:10.5px!important;margin-top:5px!important;gap:4px!important;line-height:14px!important;padding-bottom:0!important;min-height:0!important}
+#profile .hero2.ph2 .hid h1{font-size:clamp(21px,6.2vw,27px)!important;letter-spacing:-.01em!important;line-height:1.08!important;white-space:nowrap!important;font-family:'Barlow Condensed','Arial Narrow',sans-serif!important;font-weight:800!important;text-transform:uppercase!important;color:#0F172A!important}
+#profile .hero2.ph2 .hid .meta{font-size:10.5px!important;margin-top:5px!important;gap:4px!important;line-height:14px!important;padding-bottom:0!important;min-height:0!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:600!important}
 #profile .hero2.ph2 .hid .meta .bdgs{gap:3px!important;height:14px!important;transform:none!important}
 #profile .hero2.ph2 .hid .meta .bdgs .bdgBtn,#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn.lk-sq{height:14px!important}
 #profile .hero2.ph2 .hid .meta .bdgs .bdgBtn i,#profile .hero2.ph2 .hid .meta .bdgs .bdgBtn svg{width:12.25px!important;height:14px!important}
-#profile .hero2.ph2 .rankline{font-size:10px!important;margin-top:6px!important;flex-wrap:nowrap!important;gap:3px!important}
-#profile .hero2.ph2 .rankline i,#profile .hero2.ph2 .rankline i.lk-sq{font-size:9.5px!important;height:20px!important;line-height:20px!important;padding:0 5px!important}
+#profile .hero2.ph2 .rankline{font-size:clamp(9.5px,2.6vw,10.5px)!important;margin-top:6px!important;flex-wrap:nowrap!important;gap:4px!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:700!important}
+#profile .hero2.ph2 .rankline i,#profile .hero2.ph2 .rankline i.lk-sq{font-size:1em!important;height:auto!important;line-height:1.3!important;padding:.3em .7em!important}
 #profile .hero2.ph2 .rankline i.ageChip,#profile .hero2.ph2 .rankline i.ageChip.lk-sq{display:none!important}
 }
