@@ -982,20 +982,26 @@ if not AS_OF_WEEK:
         for _nm in [x.strip() for x in os.environ.get("MANIA_FORCE_OUT", "").split(",") if x.strip()]:   # test hook
             for _pid in g.loc[g["player_name"] == _nm, "player_id"]:
                 inj_by_pid[_pid] = {"avail": 0.0, "label": "OUT", "note": ""}
-        # ---- Roster status: injured reserve / inactive / released / practice-squad players are out.
-        # (DEV = practice squad, confirmed via nflverse's own roster-status dictionary -- this is what let
-        # Dameon Pierce, signed to the Bears' practice squad on Nov 30, still get a real Week 13 projection:
-        # his team/row updated to CHI with nothing anywhere checking that "on a team" here meant practice
-        # squad, not the 53-man active roster. TRC/TRD/TRT all mean "released from the practice squad" per
-        # the same dictionary -- same no-longer-eligible-there bug, so they get the same treatment.) ----
+        # ---- Roster status: anyone not on a team's 53-man ACTIVE roster is out. This used to be an
+        # allowlist of specific "bad" codes (RES/INA/EXE/CUT/RET) and missed DEV (nflverse's code for
+        # "on the practice squad") entirely -- which is exactly how Dameon Pierce, signed to the Bears'
+        # practice squad on Nov 30, still got a real Week 13 projection under CHI. Rather than add DEV
+        # and wait for the next code we haven't seen yet (PUP, SUS, NWT, RFA/UFA, TRC/TRD/TRT -- all real,
+        # documented nflverse statuses for "not available," per their own roster-status dictionary) to
+        # cause the same bug again next week, this now flips the check around: ACT is the only status
+        # that means "can actually play," so anything else is excluded, labeled from ROSTER_LABEL when we
+        # recognize the code and with the raw code itself otherwise so an unrecognized future status is
+        # still caught (just not worded nicely) instead of silently slipping through.
         ROSTER_LABEL = {"RES": "Injured reserve", "INA": "Inactive", "EXE": "Exempt list", "CUT": "Released", "RET": "Retired",
                          "DEV": "Practice squad", "TRC": "Released from practice squad", "TRD": "Released from practice squad",
-                         "TRT": "Released from practice squad"}
+                         "TRT": "Released from practice squad", "PUP": "Physically unable to perform", "SUS": "Suspended",
+                         "NWT": "Waived", "RFA": "Released", "UFA": "Released", "E14": "International exemption",
+                         "RSN": "Injured reserve", "RSR": "Injured reserve"}
         try:
             ro = pd.read_csv(f"{BASE}/weekly_rosters/roster_weekly_{SEASON}.csv", low_memory=False)
             ro["week"] = safe_num(ro["week"]).astype(int)
             wk_r = next_week if (ro["week"] == next_week).any() else int(ro["week"].max())
-            ro = ro[(ro["week"] == wk_r) & ro["status"].isin(list(ROSTER_LABEL))]
+            ro = ro[(ro["week"] == wk_r) & (ro["status"] != "ACT")]
             for _, rr_ in ro.iterrows():
                 # Match on gsis_id alone, not (gsis_id, team): g's own "team" column comes from a player's
                 # most recent STATS row, which is stale for anyone who just changed teams and hasn't
@@ -1005,7 +1011,7 @@ if not AS_OF_WEEK:
                 for _, gr_ in g[g["player_id"] == rr_["gsis_id"]].iterrows():
                     cur = inj_by_pid.get(gr_["player_id"])
                     if cur is None or cur["avail"] > 0.0:
-                        inj_by_pid[gr_["player_id"]] = {"avail": 0.0, "label": ROSTER_LABEL[rr_["status"]],
+                        inj_by_pid[gr_["player_id"]] = {"avail": 0.0, "label": ROSTER_LABEL.get(rr_["status"], str(rr_["status"])),
                                                         "note": (cur or {}).get("note", "")}
         except Exception as e:
             print("   Roster status unavailable:", e)
