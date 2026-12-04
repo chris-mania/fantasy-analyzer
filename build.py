@@ -982,16 +982,27 @@ if not AS_OF_WEEK:
         for _nm in [x.strip() for x in os.environ.get("MANIA_FORCE_OUT", "").split(",") if x.strip()]:   # test hook
             for _pid in g.loc[g["player_name"] == _nm, "player_id"]:
                 inj_by_pid[_pid] = {"avail": 0.0, "label": "OUT", "note": ""}
-        # ---- Roster status: injured reserve / inactive / released players are out ----
-        ROSTER_LABEL = {"RES": "Injured reserve", "INA": "Inactive", "EXE": "Exempt list", "CUT": "Released", "RET": "Retired"}
+        # ---- Roster status: injured reserve / inactive / released / practice-squad players are out.
+        # (DEV = practice squad, confirmed via nflverse's own roster-status dictionary -- this is what let
+        # Dameon Pierce, signed to the Bears' practice squad on Nov 30, still get a real Week 13 projection:
+        # his team/row updated to CHI with nothing anywhere checking that "on a team" here meant practice
+        # squad, not the 53-man active roster. TRC/TRD/TRT all mean "released from the practice squad" per
+        # the same dictionary -- same no-longer-eligible-there bug, so they get the same treatment.) ----
+        ROSTER_LABEL = {"RES": "Injured reserve", "INA": "Inactive", "EXE": "Exempt list", "CUT": "Released", "RET": "Retired",
+                         "DEV": "Practice squad", "TRC": "Released from practice squad", "TRD": "Released from practice squad",
+                         "TRT": "Released from practice squad"}
         try:
             ro = pd.read_csv(f"{BASE}/weekly_rosters/roster_weekly_{SEASON}.csv", low_memory=False)
             ro["week"] = safe_num(ro["week"]).astype(int)
             wk_r = next_week if (ro["week"] == next_week).any() else int(ro["week"].max())
             ro = ro[(ro["week"] == wk_r) & ro["status"].isin(list(ROSTER_LABEL))]
             for _, rr_ in ro.iterrows():
-                key_ = (rr_["gsis_id"], rr_["team"])
-                for _, gr_ in g[(g["player_id"] == rr_["gsis_id"]) & (g["team"] == rr_["team"])].iterrows():
+                # Match on gsis_id alone, not (gsis_id, team): g's own "team" column comes from a player's
+                # most recent STATS row, which is stale for anyone who just changed teams and hasn't
+                # recorded a snap there yet (Pierce's case -- g still said PHI, his last team with stats,
+                # while this week's roster file already said CHI/DEV, so the old team+team match never
+                # fired and he kept a real projection under his new team).
+                for _, gr_ in g[g["player_id"] == rr_["gsis_id"]].iterrows():
                     cur = inj_by_pid.get(gr_["player_id"])
                     if cur is None or cur["avail"] > 0.0:
                         inj_by_pid[gr_["player_id"]] = {"avail": 0.0, "label": ROSTER_LABEL[rr_["status"]],
@@ -10046,7 +10057,7 @@ function ini(n){var a=String(n||'?').split(/\s+/);return (a[0][0]+(a[1]?a[1][0]:
 function shortN(n){var a=String(n).split(' ');return a.length>1?a[0][0]+'. '+a.slice(1).join(' '):n}
 function rec(t){return t.rec||((t.w||0)+'-'+(t.l||0)+(t.t?'-'+t.t:''))}
 function pct(t){var g=(t.w||0)+(t.l||0)+(t.t||0);return g?((t.w||0)+.5*(t.t||0))/g:0}
-function injT(p){try{var i=p&&p.inj;if(!i&&!(p&&p.out))return '';var L=((i&&i.label)||'').toLowerCase(),t,red=true;if(/question/.test(L)){t='Q';red=false}else if(/doubt/.test(L)){t='D'}else if(/injured reserve|\bir\b/.test(L)){t='IR'}else if(/practice|limited|dnp/.test(L)){t='DNP';red=false}else if(p.out||/out|suspend|releas/.test(L)){t='OUT'}else if(i&&i.avail<1){t='Q';red=false}else return '';return '<i class="injT'+(red?'':' q')+'" title="'+trEsc((i&&i.label)||'Out')+'">'+t+'</i>'}catch(e){return ''}}
+function injT(p){try{var i=p&&p.inj;if(!i&&!(p&&p.out))return '';var L=((i&&i.label)||'').toLowerCase(),t,red=true;if(/question/.test(L)){t='Q';red=false}else if(/doubt/.test(L)){t='D'}else if(/injured reserve|\bir\b/.test(L)){t='IR'}else if(/practice|limited|dnp/.test(L)&&!/squad/.test(L)){t='DNP';red=false}else if(p.out||/out|suspend|releas/.test(L)){t='OUT'}else if(i&&i.avail<1){t='Q';red=false}else return '';return '<i class="injT'+(red?'':' q')+'" title="'+trEsc((i&&i.label)||'Out')+'">'+t+'</i>'}catch(e){return ''}}
 function status(v){if(v.pl&&v.pl.R>0&&!v.pl.gone)return v.pl.label||'Out';return ''}
 var PC={QB:'#e5484d',RB:'#12a150',WR:'#2563eb',TE:'#e8890c',FLEX:'#7c4dff',SFLEX:'#7c4dff',BE:'#8592ab',K:'#8592ab','D/ST':'#0b1830'};
 function pill(s){return '<i class="sl" style="--c:'+(PC[s]||'#8592ab')+'">'+(s==='SFLEX'?'SF':s)+'</i>'}
