@@ -398,7 +398,9 @@ function shareTitle(d, v, a, b) {
 async function matchupApp(env, url, d, a, b) {
   const wk = d.next, v = verdict(d, a, b);
   const both = `${a.n} or ${b.n}`;
-  const title = `${both} | Who Should I Start? Week ${wk} | Fantasy Mania`;
+  // No week number in the title (like FantasyPros): Google can take weeks to re-read a page, and a saved
+  // "Week 9" title looks stale in Week 13. The week is still in the description and on the page.
+  const title = `${both} | Who Should I Start? | Fantasy Mania`;
   const desc = v.w ? snippet(d, v, a, b) : v.line;
   const path = `/start/${[a.s, b.s].sort().join("-vs-")}/`;
   const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Fantasy Mania", "/"], ["Start/Sit", "/start/"], [both, path]].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c[0], item: SITE + c[1] })) };
