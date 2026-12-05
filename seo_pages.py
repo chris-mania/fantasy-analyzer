@@ -399,7 +399,7 @@ def run():
             nm = dname(p["name"])
             wi = wkinfo.get(p["id"]) or {}
             wk_txt = (" %s%s this week." % (pn, wi["wk"])) if wi.get("wk") else ""
-            title = "%s Fantasy Projection, Matchup & Stats This Week | Fantasy Mania" % nm  # no week number: Google's saved copy never looks stale
+            title = "%s Week %s: Projection, Matchup & Fantasy Stats | Fantasy Mania" % (nm, nxt)
             desc = ("Should you start %s in Week %s? %s%s %s Mania Rating (%s). Free %s PPR stats, game log, matchup and trade value."
                     % (nm, nxt, proj_txt or "%s, %s." % (pn, p["team"]), wk_txt,
                        "%.1f" % p["mania"] if p["mania"] is not None else "—", rank_txt, season)).replace("  ", " ")
