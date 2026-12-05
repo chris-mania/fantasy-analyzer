@@ -1,0 +1,45 @@
+{
+ "week": 13,
+ "items": [
+  {
+   "kind": "vegas line cut back",
+   "name": "Ko Kieft",
+   "stat": "td",
+   "line": 2.53,
+   "model": 0.04,
+   "used": 0.34
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Nikko Remigio",
+   "stat": "td",
+   "line": 0.67,
+   "model": 0.0,
+   "used": 0.3
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Tank Bigsby",
+   "stat": "td",
+   "line": 2.53,
+   "model": 0.03,
+   "used": 0.33
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Jalen McMillan",
+   "stat": "td",
+   "line": 2.53,
+   "model": 0.06,
+   "used": 0.36
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Malachi Corley",
+   "stat": "td",
+   "line": 2.53,
+   "model": 0.0,
+   "used": 0.3
+  }
+ ]
+}
