@@ -2038,9 +2038,9 @@ def propline_watch_tick(next_week, g, qbp_names, inj_by_pid, team_of, opp_of):
             name_by_gid.update(qbp_names or {})
             xwalk = _espn_crosswalk()
             done = []
+            odds_cache = {}   # event_id -> odds (or None), so several watched players on the same
+                               # game cost one PropLine call per tick, not one per player
             for pid, w in list(watch.items()):
-                if cache.get("used", 0) + 1 > PROPLINE_CAP_DAY:
-                    break
                 team = team_of.get(pid)
                 opp = opp_of.get(pid)
                 tn, on = TEAM_FULLNAME.get(team), TEAM_FULLNAME.get(opp)
@@ -2048,11 +2048,18 @@ def propline_watch_tick(next_week, g, qbp_names, inj_by_pid, team_of, opp_of):
                 if not ev or str(ev.get("commence_time", "")) < now.isoformat():
                     done.append(pid)   # no game found, or kickoff already passed -- stop watching
                     continue
-                try:
-                    od = _propline_odds(sess, ev["id"])
-                    cache["used"] = cache.get("used", 0) + 1
-                except Exception:
-                    od = None
+                eid = ev["id"]
+                if eid in odds_cache:
+                    od = odds_cache[eid]
+                else:
+                    if cache.get("used", 0) + 1 > PROPLINE_CAP_DAY:
+                        break
+                    try:
+                        od = _propline_odds(sess, eid)
+                        cache["used"] = cache.get("used", 0) + 1
+                    except Exception:
+                        od = None
+                    odds_cache[eid] = od
                 parsed = propline_parse([od] if od else [], xwalk, name_by_gid) if od else {}
                 nm = name_by_gid.get(pid)
                 row = parsed.get(_pn(nm)) if nm else None
