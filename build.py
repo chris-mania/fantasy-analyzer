@@ -1821,6 +1821,268 @@ def props_blend(frame, names, cols, thin, hist, tag):
     return det
 
 
+# ============================================================
+# PROPLINE (free key in PROPLINE_KEY; 1,000 requests/day, resets 00:00 UTC -- confirmed by direct probe,
+# see commit 9e5c280). Does two jobs, both feeding the same props_blend() above unchanged:
+#   1. Joins SGO in the morning blend: pulled once a day, averaged with whatever SGO already has per
+#      player/stat before either touches the model (see _merge_vegas below).
+#   2. A mid-day watch list: when ESPN's injury feed shows a player's status just changed (RJ Harvey:
+#      activated off IR), a one-shot recheck would race the sportsbook's own update lag, so instead he
+#      goes on a short list and gets re-tried against PropLine on every build (~every 15 min) until a
+#      fresh line actually shows up or he times out (12 tries / ~3h, or kickoff, whichever first) --
+#      bounding both the wait and the daily quota.
+# Every failure here is silent, same as SGO: no key, no lines, an error just leaves the model's own numbers.
+# ============================================================
+PROPLINE_CAP_DAY = 900          # stays under the real 1,000/day cap with headroom for watch-list rechecks
+PL_MARKET = {"player_pass_yds": "pyd", "player_pass_tds": "ptd", "player_rush_yds": "ruy",
+             "player_reception_yds": "ryd", "player_receptions": "rec"}
+PL_WATCH_TRIES = 12             # ~3h at one build per ~15 min
+TEAM_FULLNAME = {
+    "ARI": "Arizona Cardinals", "ATL": "Atlanta Falcons", "BAL": "Baltimore Ravens", "BUF": "Buffalo Bills",
+    "CAR": "Carolina Panthers", "CHI": "Chicago Bears", "CIN": "Cincinnati Bengals", "CLE": "Cleveland Browns",
+    "DAL": "Dallas Cowboys", "DEN": "Denver Broncos", "DET": "Detroit Lions", "GB": "Green Bay Packers",
+    "HOU": "Houston Texans", "IND": "Indianapolis Colts", "JAX": "Jacksonville Jaguars", "KC": "Kansas City Chiefs",
+    "LA": "Los Angeles Rams", "LAC": "Los Angeles Chargers", "LAR": "Los Angeles Rams", "LV": "Las Vegas Raiders",
+    "MIA": "Miami Dolphins", "MIN": "Minnesota Vikings", "NE": "New England Patriots", "NO": "New Orleans Saints",
+    "NYG": "New York Giants", "NYJ": "New York Jets", "PHI": "Philadelphia Eagles", "PIT": "Pittsburgh Steelers",
+    "SEA": "Seattle Seahawks", "SF": "San Francisco 49ers", "TB": "Tampa Bay Buccaneers", "TEN": "Tennessee Titans",
+    "WAS": "Washington Commanders",
+}
+
+def _espn_crosswalk():
+    """{'espn:<id>': our gsis_id}, built from nflverse's own roster file (it already carries espn_id) --
+    lets PropLine's player_id match our players directly instead of fuzzy name-matching."""
+    try:
+        ro = pd.read_csv(f"{BASE}/weekly_rosters/roster_weekly_{SEASON}.csv", low_memory=False, usecols=["gsis_id", "espn_id"])
+        ro = ro.dropna(subset=["espn_id", "gsis_id"]).drop_duplicates("gsis_id")
+        return {f"espn:{int(e)}": gi for e, gi in zip(ro["espn_id"], ro["gsis_id"])}
+    except Exception:
+        return {}
+
+def propline_cache_load():
+    for loc in ("propline_cache.json", os.path.join("public", "propline_cache.json")):
+        try:
+            return json.load(open(loc)), True
+        except Exception:
+            pass
+    try:
+        import requests
+        r = requests.get(SITE_URL + "/propline_cache.json", timeout=20)
+        if r.status_code == 200:
+            return r.json(), True
+        if r.status_code == 404:
+            return {}, True
+    except Exception:
+        pass
+    return {}, False
+
+def _propline_events(session):
+    r = session.get("https://api.prop-line.com/v1/sports/americanfootball_nfl/events", params={"apiKey": PROPLINE_KEY}, timeout=25)
+    if r.status_code != 200:
+        raise RuntimeError(f"events HTTP {r.status_code} {r.text[:160]}")
+    return r.json() or []
+
+def _propline_odds(session, event_id):
+    r = session.get(f"https://api.prop-line.com/v1/sports/americanfootball_nfl/events/{event_id}/odds",
+                     params={"apiKey": PROPLINE_KEY, "regions": "us",
+                              "markets": "player_pass_yds,player_pass_tds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td"},
+                     timeout=25)
+    if r.status_code != 200:
+        raise RuntimeError(f"odds HTTP {r.status_code} {r.text[:160]}")
+    return r.json()
+
+def propline_parse(odds_events, id_xwalk, name_by_gid):
+    """odds_events: list of per-event PropLine odds responses. Returns {normalized name: {rec,ryd,ruy,td,pyd,ptd}},
+    averaged across every bookmaker each event carries -- same shape and stat keys props_blend() already expects."""
+    vals, tdp = {}, {}
+    for ev in odds_events or []:
+        for bm in (ev or {}).get("bookmakers") or []:
+            for mk in bm.get("markets") or []:
+                key, outs = mk.get("key"), mk.get("outcomes") or []
+                if key in PL_MARKET:
+                    stat, gid, pt = PL_MARKET[key], None, None
+                    for o in outs:
+                        gid = gid or id_xwalk.get(o.get("player_id") or "")
+                        if pt is None and o.get("point") is not None:
+                            pt = o.get("point")
+                    if gid and pt is not None:
+                        vals.setdefault(gid, {}).setdefault(stat, []).append(float(pt))
+                elif key == "player_anytime_td":
+                    for o in outs:
+                        gid = id_xwalk.get(o.get("player_id") or "")
+                        p = _am_prob(o.get("price"))
+                        if gid and p:
+                            tdp.setdefault(gid, []).append(p)
+    out = {}
+    for gid, stats in vals.items():
+        nm = name_by_gid.get(gid)
+        if not nm:
+            continue
+        d = out.setdefault(_pn(nm), {"name": nm})
+        for stat, arr in stats.items():
+            d[stat] = round(sum(arr) / len(arr), 2)
+    for gid, arr in tdp.items():
+        nm = name_by_gid.get(gid)
+        if not nm:
+            continue
+        d = out.setdefault(_pn(nm), {"name": nm})
+        p = min(sum(arr) / len(arr), 0.92)
+        d["td"] = round(-math.log(1 - p), 3)
+    return {k: v for k, v in out.items() if len(v) > 1}
+
+def _merge_vegas(*sources):
+    """Average per-player per-stat lines across multiple {normalized name: {stat: val, ...}} dicts (same
+    convention props_parse/propline_parse both already output). A stat missing from a source is just
+    skipped for it -- one source alone still comes through untouched."""
+    acc = {}
+    for src in sources:
+        for k, v in (src or {}).items():
+            d = acc.setdefault(k, {"name": v.get("name", k), "n": {}})
+            for stat, val in v.items():
+                if stat == "name":
+                    continue
+                d["n"].setdefault(stat, []).append(val)
+    return {k: dict({s: round(sum(vv) / len(vv), 3) for s, vv in d["n"].items()}, name=d["name"]) for k, d in acc.items()}
+
+def propline_get(next_week, g, qbp_names, inj_by_pid):
+    """Returns {"players": {normalized name: {...}}} -- the morning full-slate blend half of PropLine's job.
+    Separate from the watch-list recheck (propline_watch_tick), which runs regardless of this pull's own
+    once-a-day throttle since it targets individual players, not the whole slate."""
+    cache, readable = propline_cache_load()
+    now = datetime.now(timezone.utc)
+    day = now.strftime("%Y-%m-%d")
+    if cache.get("day") != day:
+        cache["day"], cache["used"] = day, 0
+    cool = cache.get("cool")
+    cooling = False
+    try:
+        cooling = bool(cool) and datetime.fromisoformat(cool) > now
+    except Exception:
+        pass
+    status = ""
+    if not PROPLINE_KEY:
+        status = "no PROPLINE_KEY secret set"
+    elif not readable:
+        status = "could not read the saved pull record, skipping to protect credits"
+    elif cache.get("fetched_day") == day:
+        status = "already pulled today"
+    elif cooling:
+        status = "cooling down after an error"
+    elif cache.get("used", 0) + 20 > PROPLINE_CAP_DAY:
+        status = f"daily cap reached ({cache.get('used', 0)} of {PROPLINE_CAP_DAY})"
+    else:
+        try:
+            import requests
+            sess = requests.Session()
+            events = _propline_events(sess)
+            cache["used"] = cache.get("used", 0) + 1
+            cache["cool"] = None
+            nfl_events = [e for e in events if str(e.get("commence_time", ""))[:10] <= (now + timedelta(days=7)).strftime("%Y-%m-%d")
+                          and str(e.get("commence_time", "")) >= now.strftime("%Y-%m-%d")]
+            odds_events = []
+            for ev in nfl_events[:18]:
+                try:
+                    odds_events.append(_propline_odds(sess, ev["id"]))
+                    cache["used"] = cache.get("used", 0) + 1
+                except Exception:
+                    pass
+            xwalk = _espn_crosswalk()
+            name_by_gid = dict(zip(g["player_id"], g["player_name"]))
+            name_by_gid.update(qbp_names or {})
+            parsed = propline_parse(odds_events, xwalk, name_by_gid)
+            cache["players"], cache["fetched_day"] = parsed, day
+            status = f"pulled {len(odds_events)} games; {len(parsed)} players with lines"
+            cache["events_cache"] = events   # reused by the watch list below, same build only
+        except Exception as e:
+            cache["cool"] = (now + timedelta(hours=1)).isoformat()
+            status = f"pull failed, pausing 1h ({str(e)[:120]})"
+    if readable:
+        try:
+            json.dump(cache, open("propline_cache.json", "w"))
+            os.makedirs("public", exist_ok=True)
+            json.dump(cache, open(os.path.join("public", "propline_cache.json"), "w"))
+        except Exception:
+            pass
+    print(f"   PropLine (morning blend): {status}.")
+    return cache
+
+def propline_watch_tick(next_week, g, qbp_names, inj_by_pid, team_of, opp_of):
+    """The mid-day half: diff this build's ESPN labels against last build's to find who just changed,
+    add them to a persisted watch list, and re-check anyone already on it. Returns {gid: {...}} fresh
+    lines for players whose recheck just succeeded, in the same per-stat shape as propline_get's players
+    dict, so the caller can fold them into that build's blend immediately rather than waiting for
+    tomorrow morning's pull."""
+    cache, readable = propline_cache_load()
+    if not readable:
+        return {}
+    now = datetime.now(timezone.utc)
+    day = now.strftime("%Y-%m-%d")
+    if cache.get("day") != day:
+        cache["day"], cache["used"] = day, 0
+    watch = cache.setdefault("watch", {})
+    last_labels = cache.get("last_labels") or {}
+    cur_labels = {pid: (v or {}).get("label", "") for pid, v in inj_by_pid.items()}
+    for pid, lab in cur_labels.items():
+        if lab != last_labels.get(pid, "__unseen__") and pid not in watch:
+            watch[pid] = {"added": now.isoformat(), "tries": 0, "label_then": lab, "baselined": False}
+    cache["last_labels"] = cur_labels
+    fresh = {}
+    if PROPLINE_KEY and watch:
+        try:
+            import requests
+            sess = requests.Session()
+            events = cache.get("events_cache")
+            if not events:
+                events = _propline_events(sess)
+            name_by_gid = dict(zip(g["player_id"], g["player_name"]))
+            name_by_gid.update(qbp_names or {})
+            xwalk = _espn_crosswalk()
+            done = []
+            for pid, w in list(watch.items()):
+                if cache.get("used", 0) + 1 > PROPLINE_CAP_DAY:
+                    break
+                team = team_of.get(pid)
+                opp = opp_of.get(pid)
+                tn, on = TEAM_FULLNAME.get(team), TEAM_FULLNAME.get(opp)
+                ev = next((e for e in events if tn and on and {e.get("home_team"), e.get("away_team")} == {tn, on}), None)
+                if not ev or str(ev.get("commence_time", "")) < now.isoformat():
+                    done.append(pid)   # no game found, or kickoff already passed -- stop watching
+                    continue
+                try:
+                    od = _propline_odds(sess, ev["id"])
+                    cache["used"] = cache.get("used", 0) + 1
+                except Exception:
+                    od = None
+                parsed = propline_parse([od] if od else [], xwalk, name_by_gid) if od else {}
+                nm = name_by_gid.get(pid)
+                row = parsed.get(_pn(nm)) if nm else None
+                cur_json = json.dumps(row, sort_keys=True) if row else None
+                if not w.get("baselined"):
+                    # First look at him: record whatever PropLine shows right now (even "nothing yet") as
+                    # the starting point. Only a LATER difference from this counts as the fresh update
+                    # we're actually waiting for -- otherwise a pre-existing, unrelated line would look
+                    # like news on day one.
+                    w["baselined"], w["snapshot"], w["tries"] = True, cur_json, w.get("tries", 0) + 1
+                elif row and cur_json != w.get("snapshot"):
+                    fresh[_pn(nm)] = row
+                    done.append(pid)
+                else:
+                    w["tries"] = w.get("tries", 0) + 1
+                    if w["tries"] >= PL_WATCH_TRIES:
+                        done.append(pid)
+            for pid in done:
+                watch.pop(pid, None)
+            print(f"   PropLine (watch list): {len(watch)} still pending, {len(fresh)} fresh this build.")
+        except Exception as e:
+            print("   PropLine watch list skipped:", str(e)[:160])
+    try:
+        json.dump(cache, open("propline_cache.json", "w"))
+        os.makedirs("public", exist_ok=True)
+        json.dump(cache, open(os.path.join("public", "propline_cache.json"), "w"))
+    except Exception:
+        pass
+    return fresh
+
 
 # ============================================================
 # PROJECTED POINTS (separate engine file; the site still builds if it fails)
@@ -1849,57 +2111,26 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
             _thin = {}
             if "games" in g.columns:
                 _thin = {a_: (b_ is not None and b_ < 3) for a_, b_ in zip(g["player_id"], g["games"])}
-            VG = props_blend(_pj, _nmap, {"rec": "p_receptions", "ryd": "p_receiving_yards", "ruy": "p_rushing_yards", "td": "p_tds"}, _thin, _pc, "skill")
             _qn = dict(zip(_qbp.index, _qbp["name"])) if "name" in _qbp.columns else {}
+            # PropLine: join SGO in the morning blend (averaged below), plus a mid-day watch list for
+            # anyone ESPN's injury feed just flagged a change on -- see propline_get/propline_watch_tick.
+            try:
+                _plc = propline_get(next_week, g, _qn, inj_by_pid)
+                _team_of = dict(zip(g["player_id"], g["team"]))
+                _opp_of = dict(zip(g["player_id"], g["opponent"]))
+                if "team" in _qbp.columns:
+                    _team_of.update(dict(zip(_qbp.index, _qbp["team"])))
+                if "opponent_team" in _qbp.columns:
+                    _opp_of.update(dict(zip(_qbp.index, _qbp["opponent_team"])))
+                _fresh = propline_watch_tick(next_week, g, _qn, inj_by_pid, _team_of, _opp_of)
+                _pc["players"] = _merge_vegas(_pc.get("players") or {}, _plc.get("players") or {}, _fresh)
+            except Exception as _e:
+                print("   PropLine skipped (SGO-only blend this build):", str(_e)[:160])
+            VG = props_blend(_pj, _nmap, {"rec": "p_receptions", "ryd": "p_receiving_yards", "ruy": "p_rushing_yards", "td": "p_tds"}, _thin, _pc, "skill")
             VGQ = props_blend(_qbp, _qn, {"pyd": "p_passing_yards", "ptd": "p_passing_tds", "ruy": "p_rushing_yards"}, {}, _pc, "qb")
             print(f"   Vegas lines blended into {len(VG)} skill players and {len(VGQ)} QBs.")
         except Exception as e_:
             print("   Vegas props skipped (model numbers unchanged):", e_)
-        # ---- Probe only (changes nothing live yet): look at OddsPapi's and PropLine's real responses
-        # before writing any real parsing/blend code for them, same approach already used for the ESPN
-        # ownership-% probe. Every failure here is silent and can't touch VG/VGQ or the build above. ----
-        try:
-            if ODDSPAPI_KEY:
-                import requests as _rq2
-                os.makedirs("public", exist_ok=True)
-                _fx = _rq2.get("https://api.oddspapi.io/v4/fixtures", params={"tournamentId": 31, "apiKey": ODDSPAPI_KEY}, timeout=25)
-                _fxj = _fx.json() if _fx.status_code == 200 else None
-                _fxl = _fxj if isinstance(_fxj, list) else (_fxj or {}).get("fixtures") or (_fxj or {}).get("data") or []
-                print(f"   [probe] OddsPapi fixtures: HTTP {_fx.status_code}, {len(_fxl)} returned" + (f", sample keys {list(_fxl[0].keys())[:20]}" if _fxl else ""))
-                _dump = {"fixtures_status": _fx.status_code, "fixtures_sample": _fxl[0] if _fxl else _fxj}
-                if _fxl:
-                    _fid = _fxl[0].get("fixtureId") or _fxl[0].get("id")
-                    _od = _rq2.get("https://api.oddspapi.io/v4/odds", params={"fixtureId": _fid, "apiKey": ODDSPAPI_KEY}, timeout=25)
-                    print(f"   [probe] OddsPapi odds for fixture {_fid}: HTTP {_od.status_code}")
-                    _dump["odds_status"] = _od.status_code
-                    _dump["odds_sample"] = _od.json() if _od.status_code == 200 else _od.text[:800]
-                _mk = _rq2.get("https://api.oddspapi.io/v4/markets", params={"sportId": 14, "apiKey": ODDSPAPI_KEY}, timeout=25)
-                print(f"   [probe] OddsPapi markets: HTTP {_mk.status_code}")
-                _dump["markets_status"] = _mk.status_code
-                _dump["markets_sample"] = _mk.json() if _mk.status_code == 200 else _mk.text[:800]
-                json.dump(_dump, open("public/oddspapi_debug.json", "w"))
-        except Exception as _e:
-            print("   [probe] OddsPapi probe failed:", _e)
-        try:
-            if PROPLINE_KEY:
-                import requests as _rq3
-                os.makedirs("public", exist_ok=True)
-                _ev = _rq3.get("https://api.prop-line.com/v1/sports/americanfootball_nfl/events", params={"apiKey": PROPLINE_KEY}, timeout=25)
-                print(f"   [probe] PropLine events: HTTP {_ev.status_code}")
-                _evj = _ev.json() if _ev.status_code == 200 else None
-                _dump2 = {"events_status": _ev.status_code, "events_sample": (_evj[:2] if isinstance(_evj, list) else _evj) if _evj else _ev.text[:800]}
-                if isinstance(_evj, list) and _evj:
-                    _eid = _evj[0].get("id")
-                    _od2 = _rq3.get(f"https://api.prop-line.com/v1/sports/americanfootball_nfl/events/{_eid}/odds",
-                                     params={"apiKey": PROPLINE_KEY, "regions": "us",
-                                             "markets": "player_pass_yds,player_pass_tds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td,player_field_goals,player_kicking_points"},
-                                     timeout=25)
-                    print(f"   [probe] PropLine odds for event {_eid}: HTTP {_od2.status_code}")
-                    _dump2["odds_status"] = _od2.status_code
-                    _dump2["odds_sample"] = _od2.json() if _od2.status_code == 200 else _od2.text[:800]
-                json.dump(_dump2, open("public/propline_debug.json", "w"))
-        except Exception as _e:
-            print("   [probe] PropLine probe failed:", _e)
         for _pid, _r in _pj.iterrows():
             PROJ[_pid] = {
                 "pts": round(float(_r["proj"]), 1), "lo": round(float(_r["floor"]), 1), "hi": round(float(_r["ceil"]), 1),
