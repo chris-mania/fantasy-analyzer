@@ -1571,6 +1571,13 @@ if AS_OF_WEEK:
 # ============================================================
 SGO_KEY = os.environ.get("SGO_KEY", "").strip()
 SGO_TEST = os.environ.get("SGO_TEST_JSON", "").strip()
+# Two more free odds sources being probed (not wired into the blend yet -- see the probe block right
+# after the Vegas-blend step below): OddsPapi joins SGO in the morning average once its real response
+# shape is confirmed; PropLine (1,000 req/day, by far the most headroom of the three) is meant for an
+# on-demand mid-day recheck of just the player(s) ESPN's injury feed just flagged a change on, not a
+# full-slate pull. Both read silently from these secrets and do nothing if unset, same as SGO_KEY.
+ODDSPAPI_KEY = os.environ.get("ODDSPAPI_KEY", "").strip()
+PROPLINE_KEY = os.environ.get("PROPLINE_KEY", "").strip()
 SITE_URL = "https://chris-mania.github.io/fantasy-analyzer"
 PROPS_CAP_MONTH = 1500
 PROPS_MIN_HOURS = 20
@@ -1848,6 +1855,51 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
             print(f"   Vegas lines blended into {len(VG)} skill players and {len(VGQ)} QBs.")
         except Exception as e_:
             print("   Vegas props skipped (model numbers unchanged):", e_)
+        # ---- Probe only (changes nothing live yet): look at OddsPapi's and PropLine's real responses
+        # before writing any real parsing/blend code for them, same approach already used for the ESPN
+        # ownership-% probe. Every failure here is silent and can't touch VG/VGQ or the build above. ----
+        try:
+            if ODDSPAPI_KEY:
+                import requests as _rq2
+                os.makedirs("public", exist_ok=True)
+                _fx = _rq2.get("https://api.oddspapi.io/v4/fixtures", params={"tournamentId": 31, "apiKey": ODDSPAPI_KEY}, timeout=25)
+                _fxj = _fx.json() if _fx.status_code == 200 else None
+                _fxl = _fxj if isinstance(_fxj, list) else (_fxj or {}).get("fixtures") or (_fxj or {}).get("data") or []
+                print(f"   [probe] OddsPapi fixtures: HTTP {_fx.status_code}, {len(_fxl)} returned" + (f", sample keys {list(_fxl[0].keys())[:20]}" if _fxl else ""))
+                _dump = {"fixtures_status": _fx.status_code, "fixtures_sample": _fxl[0] if _fxl else _fxj}
+                if _fxl:
+                    _fid = _fxl[0].get("fixtureId") or _fxl[0].get("id")
+                    _od = _rq2.get("https://api.oddspapi.io/v4/odds", params={"fixtureId": _fid, "apiKey": ODDSPAPI_KEY}, timeout=25)
+                    print(f"   [probe] OddsPapi odds for fixture {_fid}: HTTP {_od.status_code}")
+                    _dump["odds_status"] = _od.status_code
+                    _dump["odds_sample"] = _od.json() if _od.status_code == 200 else _od.text[:800]
+                _mk = _rq2.get("https://api.oddspapi.io/v4/markets", params={"sportId": 14, "apiKey": ODDSPAPI_KEY}, timeout=25)
+                print(f"   [probe] OddsPapi markets: HTTP {_mk.status_code}")
+                _dump["markets_status"] = _mk.status_code
+                _dump["markets_sample"] = _mk.json() if _mk.status_code == 200 else _mk.text[:800]
+                json.dump(_dump, open("public/oddspapi_debug.json", "w"))
+        except Exception as _e:
+            print("   [probe] OddsPapi probe failed:", _e)
+        try:
+            if PROPLINE_KEY:
+                import requests as _rq3
+                os.makedirs("public", exist_ok=True)
+                _ev = _rq3.get("https://api.prop-line.com/v1/sports/americanfootball_nfl/events", params={"apiKey": PROPLINE_KEY}, timeout=25)
+                print(f"   [probe] PropLine events: HTTP {_ev.status_code}")
+                _evj = _ev.json() if _ev.status_code == 200 else None
+                _dump2 = {"events_status": _ev.status_code, "events_sample": (_evj[:2] if isinstance(_evj, list) else _evj) if _evj else _ev.text[:800]}
+                if isinstance(_evj, list) and _evj:
+                    _eid = _evj[0].get("id")
+                    _od2 = _rq3.get(f"https://api.prop-line.com/v1/sports/americanfootball_nfl/events/{_eid}/odds",
+                                     params={"apiKey": PROPLINE_KEY, "regions": "us",
+                                             "markets": "player_pass_yds,player_pass_tds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td,player_field_goals,player_kicking_points"},
+                                     timeout=25)
+                    print(f"   [probe] PropLine odds for event {_eid}: HTTP {_od2.status_code}")
+                    _dump2["odds_status"] = _od2.status_code
+                    _dump2["odds_sample"] = _od2.json() if _od2.status_code == 200 else _od2.text[:800]
+                json.dump(_dump2, open("public/propline_debug.json", "w"))
+        except Exception as _e:
+            print("   [probe] PropLine probe failed:", _e)
         for _pid, _r in _pj.iterrows():
             PROJ[_pid] = {
                 "pts": round(float(_r["proj"]), 1), "lo": round(float(_r["floor"]), 1), "hi": round(float(_r["ceil"]), 1),
