@@ -977,7 +977,7 @@ if not AS_OF_WEEK:
             if ir.get("position") == "QB" and qb_starter.get(ir.get("team")) == pid:
                 qb_avail[ir.get("team")] = (a, label, str(ir.get("full_name")))
             if (pid in gi.index or pid in qb_ids) and a < 1.0:
-                inj_by_pid[pid] = {"avail": a, "label": label, "note": note}
+                inj_by_pid[pid] = {"avail": a, "label": label, "note": note, "src": "report"}
 
         for _nm in [x.strip() for x in os.environ.get("MANIA_FORCE_OUT", "").split(",") if x.strip()]:   # test hook
             for _pid in g.loc[g["player_name"] == _nm, "player_id"]:
@@ -992,6 +992,19 @@ if not AS_OF_WEEK:
         # that means "can actually play," so anything else is excluded, labeled from ROSTER_LABEL when we
         # recognize the code and with the raw code itself otherwise so an unrecognized future status is
         # still caught (just not worded nicely) instead of silently slipping through.
+        #
+        # But this weekly roster snapshot isn't always this week's truth -- it lags real moves made late
+        # in the week (RJ Harvey: activated off IR by Denver on Saturday; nflverse's roster file for that
+        # same week still said RES, the Saturday move hadn't propagated to it yet, and this block then
+        # stomped a Questionable/avail-0.7 read the OFFICIAL per-player injury report -- which already
+        # knew about the activation and had him full-practicing on a knee -- had just set two blocks above).
+        # The official injury report (report_status/practice_status, tagged "src":"report" below) is filed
+        # per player, per week, through Friday/Saturday and is the more current signal whenever both exist
+        # for the same player; the roster file is a coarser roster-membership snapshot that doesn't carry
+        # a comparable same-week freshness guarantee. So: a non-ACT roster code only excludes a player when
+        # there's no fresher report-sourced read already saying otherwise. Someone who isn't on the injury
+        # report at all (Pierce -- practice-squad players don't get one) still has no "cur", so he's excluded
+        # exactly as before; this only holds the line for a player the official report has already vouched for.
         ROSTER_LABEL = {"RES": "Injured reserve", "INA": "Inactive", "EXE": "Exempt list", "CUT": "Released", "RET": "Retired",
                          "DEV": "Practice squad", "TRC": "Released from practice squad", "TRD": "Released from practice squad",
                          "TRT": "Released from practice squad", "PUP": "Physically unable to perform", "SUS": "Suspended",
@@ -1010,7 +1023,7 @@ if not AS_OF_WEEK:
                 # fired and he kept a real projection under his new team).
                 for _, gr_ in g[g["player_id"] == rr_["gsis_id"]].iterrows():
                     cur = inj_by_pid.get(gr_["player_id"])
-                    if cur is None or cur["avail"] > 0.0:
+                    if cur is None or (cur["avail"] > 0.0 and cur.get("src") != "report"):
                         inj_by_pid[gr_["player_id"]] = {"avail": 0.0, "label": ROSTER_LABEL.get(rr_["status"], str(rr_["status"])),
                                                         "note": (cur or {}).get("note", "")}
         except Exception as e:
