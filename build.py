@@ -8375,16 +8375,37 @@ function poFind(targetI,goal){
   if(!scenarios.length)scenarios=[Object.assign({requiredGames:[],probability:1,clinched:curOdds!=null&&curOdds>=CLINCH},scenarioMeta(baseAssignment))];
   return {possible:true,scenarios};
  }
+ /* Every assignment below accumulates each team's points-for from the SAME fixed per-game projected
+    score (g[i].ph/g[i].pa) no matter which side is flipped to "win" -- win/loss varies across the
+    search, a team's own projected scoring doesn't. So when every single win/loss combination still
+    fails the goal, that's only really "impossible" if it'd stay failed even with real variance around
+    those projections. Where it instead hinges on a near-tied points-for order (the same closeness test
+    scenarioMeta already uses for scenarios that DO work), a genuinely bad or great week for one of the
+    tied teams could flip it -- worth a caution instead of a flat no, so this checks each failing
+    assignment for exactly that swap. */
+ function achievesSoft(assignment){
+  let order=standingsOf(assignment);
+  for(let k=0;k<order.length-1;k++){
+   let Au=order[k],Bl=order[k+1];
+   if(Math.abs((Au.r.w+.5*Au.r.t)-(Bl.r.w+.5*Bl.r.t))>1e-9)continue;
+   let gap=Au.r.pf-Bl.r.pf;if(gap>pfSigma)continue;
+   let swapped=order.slice();[swapped[k],swapped[k+1]]=[swapped[k+1],swapped[k]];
+   let newSeed=swapped.findIndex(o=>o.i===targetI)+1;
+   if(achieves(newSeed))return {ok:true,gap:Math.round(gap),upper:Au.i,lower:Bl.i,upperPf:Au.r.pf,lowerPf:Bl.r.pf,weeksLeft};
+  }
+  return {ok:false};
+ }
  let heap=new PoHeap();heap.push({flips:new Set(),cost:0,lastIdx:-1});
- let raw=[],pops=0,MAXPOPS=20000,MAXRAW=40;
+ let raw=[],pops=0,MAXPOPS=20000,MAXRAW=40,softHit=null;
  while(heap.a.length&&pops<MAXPOPS&&raw.length<MAXRAW){
   let node=heap.pop();pops++;
   let assignment=buildAssignment(node.flips),seed=seedOf(assignment);
   if(achieves(seed)){raw.push({assignment});continue}
+  if(!softHit){let soft=achievesSoft(assignment);if(soft.ok)softHit=soft}
   for(let j=node.lastIdx+1;j<R;j++){let nf=new Set(node.flips);nf.add(j);heap.push({flips:nf,cost:node.cost+g[j].extraCost,lastIdx:j})}
  }
  let exhausted=!heap.a.length;
- if(!raw.length)return {possible:exhausted?false:null,scenarios:[]};
+ if(!raw.length)return {possible:exhausted?false:null,scenarios:[],closeCall:exhausted?softHit:null};
  /* Reduce each winning assignment to only its pivotal games: a game is required if, holding every
     other game at this exact scenario's value, flipping JUST this one breaks the goal. Anything not
     required is free either way and left out, per how a person actually thinks about "what matters". */
@@ -8457,7 +8478,14 @@ function poFindHTML(PO){
  }else if(TRFR&&TRFR.targetI===TRFT&&TRFR.goal===TRFG){
   let R=TRFR.result;
   if(!R){body=`<div class="poFMsg">Import an ESPN league the Advanced way first.</div>`;}
-  else if(R.possible===false){body=`<div class="poFMsg">Not possible this season &mdash; every combination of the remaining games was checked and none of them get there.</div>`;}
+  else if(R.possible===false){
+   if(R.closeCall){
+    let cc=R.closeCall,up=nameOf(cc.upper),lo=nameOf(cc.lower),gap=cc.gap,wl=cc.weeksLeft;
+    body=`<div class="poFMsg">Not possible on record alone &mdash; every combination of the remaining games was checked. But it comes down to a close points-for tiebreak: <b>${up}</b> is only about <b>${gap}pt${gap===1?'':'s'}</b> ahead of <b>${lo}</b> in our projection over the final ${wl} week${wl===1?'':'s'}, close enough a cold week for one and a hot week for the other could flip it. If <b>${lo}</b> ends up with more total points than <b>${up}</b> by the end of the season, this could still happen.<br><small>Projected final points-for: ${up} ${Math.round(cc.upperPf)} &middot; ${lo} ${Math.round(cc.lowerPf)}</small></div>`;
+   }else{
+    body=`<div class="poFMsg">Not possible this season &mdash; every combination of the remaining games was checked and none of them get there.</div>`;
+   }
+  }
   else if(R.possible===null||!R.scenarios.length){body=`<div class="poFMsg">Couldn't find a realistic path there within a reasonable search &mdash; it may still be mathematically possible, just vanishingly unlikely.</div>`;}
   else{
    let curOdds=poFindCurOdds(PO,TRFT,TRFG),
