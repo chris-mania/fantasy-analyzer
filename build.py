@@ -5517,6 +5517,9 @@ body.shot .lgBox,body.shot .lgPw,body.shot #cmpTeams .cmpH,body.shot #cmpTeams .
 .poFCardH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .poFCardH b{font-size:12.5px;color:#16213a;display:flex;align-items:center;gap:6px}
 .poFCardH span{font-size:13px;font-weight:800;color:#2457b8}
+.poFDoom{background:#fff8e1;box-shadow:inset 0 0 0 1px #f0dfa0}
+.poFDoom .poFCardH span{color:#8a6d0a}
+.poFDoom .poFSeed{background:#fffdf5;box-shadow:inset 0 0 0 1px #f0dfa0}
 .poFPctBar{height:5px;border-radius:3px;background:#e4eaf3;overflow:hidden;margin-bottom:9px}
 .poFPctBar i{display:block;height:100%;background:#2457b8;border-radius:3px}
 .poFSeed{background:#f8fafc;border-radius:10px;padding:9px 10px 2px;margin-bottom:9px;box-shadow:inset 0 0 0 1px #e3e9f1}
@@ -8401,11 +8404,29 @@ function poFind(targetI,goal){
   let node=heap.pop();pops++;
   let assignment=buildAssignment(node.flips),seed=seedOf(assignment);
   if(achieves(seed)){raw.push({assignment});continue}
-  if(!softHit){let soft=achievesSoft(assignment);if(soft.ok)softHit=soft}
+  if(!softHit){let soft=achievesSoft(assignment);if(soft.ok)softHit=Object.assign({assignment},soft)}
   for(let j=node.lastIdx+1;j<R;j++){let nf=new Set(node.flips);nf.add(j);heap.push({flips:nf,cost:node.cost+g[j].extraCost,lastIdx:j})}
  }
  let exhausted=!heap.a.length;
- if(!raw.length)return {possible:exhausted?false:null,scenarios:[],closeCall:exhausted?softHit:null};
+ if(!raw.length){
+  let closeCall=null;
+  if(exhausted&&softHit){
+   /* Same pivotal-games reduction the real scenarios get below, just driven by achievesSoft (which
+      still needs the tiebreak to flip) instead of the strict achieves -- so the card shows exactly
+      which of this assignment's results are actually load-bearing for the doomsday path, the same
+      way a real scenario card does, rather than every game on the schedule. */
+   let assignment=softHit.assignment,req=[];
+   for(let i=0;i<R;i++){let alt=assignment.slice();alt[i]=assignment[i]==='h'?'a':'h';if(!achievesSoft(alt).ok)req.push(i)}
+   let reqGames=req.map(i=>{let gi=g[i].game,side=assignment[i];return {w:gi.w,h:gi.h,a:gi.a,winner:sideWinner(i,side),p:pOf(i,side)}});
+   reqGames.sort((a,b)=>a.w-b.w);
+   let prob=1;req.forEach(i=>{prob*=pOf(i,assignment[i])});
+   let order=standingsOf(assignment),cutoff=goal.type==='topK'?goal.k:goal.seed,
+    finish=order.slice(0,Math.min(order.length,cutoff+2)).map(o=>({i:o.i,w:o.r.w,l:o.r.l,t:o.r.t,pf:Math.round(o.r.pf)}));
+   closeCall={gap:softHit.gap,upper:softHit.upper,lower:softHit.lower,upperPf:softHit.upperPf,lowerPf:softHit.lowerPf,
+    weeksLeft:softHit.weeksLeft,requiredGames:reqGames,probability:prob,finish,cutoff};
+  }
+  return {possible:exhausted?false:null,scenarios:[],closeCall};
+ }
  /* Reduce each winning assignment to only its pivotal games: a game is required if, holding every
     other game at this exact scenario's value, flipping JUST this one breaks the goal. Anything not
     required is free either way and left out, per how a person actually thinks about "what matters". */
@@ -8480,8 +8501,17 @@ function poFindHTML(PO){
   if(!R){body=`<div class="poFMsg">Import an ESPN league the Advanced way first.</div>`;}
   else if(R.possible===false){
    if(R.closeCall){
-    let cc=R.closeCall,up=nameOf(cc.upper),lo=nameOf(cc.lower),gap=cc.gap,wl=cc.weeksLeft;
-    body=`<div class="poFMsg">Not possible on record alone &mdash; every combination of the remaining games was checked. But it comes down to a close points-for tiebreak: <b>${up}</b> is only about <b>${gap}pt${gap===1?'':'s'}</b> ahead of <b>${lo}</b> in our projection over the final ${wl} week${wl===1?'':'s'}, close enough a cold week for one and a hot week for the other could flip it. If <b>${lo}</b> ends up with more total points than <b>${up}</b> by the end of the season, this could still happen.<br><small>Projected final points-for: ${up} ${Math.round(cc.upperPf)} &middot; ${lo} ${Math.round(cc.lowerPf)}</small></div>`;
+    let cc=R.closeCall,up=nameOf(cc.upper),lo=nameOf(cc.lower),gap=cc.gap,wl=cc.weeksLeft,
+     note=`<div class="poFNote">Not possible on record alone &mdash; every combination of the remaining games was checked. But it comes down to a close points-for tiebreak: <b>${up}</b> is only about <b>${gap}pt${gap===1?'':'s'}</b> ahead of <b>${lo}</b> in our projection over the final ${wl} week${wl===1?'':'s'}, close enough a cold week for one and a hot week for the other could flip it. If <b>${lo}</b> ends up with more total points than <b>${up}</b> by the end of the season, this could still happen.</div>`,
+     rowHTML=rg=>{let loser=rg.winner===rg.h?rg.a:rg.h,side=ti=>`<span class="poFSide${ti===rg.winner?' win':' los'}${ti===TRFT?' me':''}">${nameOf(ti)}</span>`;
+      return `<div class="poFReqRow"><span class="poFVs">${side(rg.winner)}<i class="poFBeat">beat</i>${side(loser)}</span><small>Week ${rg.w}</small></div>`;},
+     rows=cc.requiredGames.length?cc.requiredGames.map(rowHTML).join(''):`<div class="poFReqRow"><span>No other result needs to go a specific way &mdash; this is purely the tiebreak.</span></div>`,
+     seedHTML=(()=>{if(!cc.finish||!cc.finish.length)return'';
+      let rows2=cc.finish.map((f,i)=>{let line=`<div class="poFSeedRow${f.i===TRFT?' me':''}"><span class="poFSeedN">${i+1}</span><b>${nameOf(f.i)}</b><small>${f.w}-${f.l}${f.t?'-'+f.t:''} &middot; ${f.pf}pf</small></div>`;
+       return i===cc.cutoff-1?line+`<div class="poFCutline">cutoff</div>`:line;}).join('');
+      return `<div class="poFSeed"><div class="poFSeedH">Standings this doomsday path produces (before the tiebreak flip)</div>${rows2}<div class="poFSeedH" style="margin-top:7px">Projected final points-for: ${up} ${Math.round(cc.upperPf)} &middot; ${lo} ${Math.round(cc.lowerPf)}</div></div>`;})(),
+     card=`<div class="poFCard poFDoom"><div class="poFCardH"><b>The doomsday scenario</b><span>needs the tiebreak</span></div>${seedHTML}<div class="poFReq">${rows}</div></div>`;
+    body=note+card;
    }else{
     body=`<div class="poFMsg">Not possible this season &mdash; every combination of the remaining games was checked and none of them get there.</div>`;
    }
