@@ -2062,7 +2062,17 @@ def propline_watch_tick(next_week, g, qbp_names, inj_by_pid, team_of, opp_of):
                     odds_cache[eid] = od
                 parsed = propline_parse([od] if od else [], xwalk, name_by_gid) if od else {}
                 nm = name_by_gid.get(pid)
-                row = parsed.get(_pn(nm)) if nm else None
+                npid = _pn(nm) if nm else None
+                # One PropLine pull already covers every player with a line in this game, both
+                # sidelines -- not just the one ESPN flagged. His own teammates and whoever his team
+                # is playing get folded in as a free bonus the moment we're pulling this game anyway,
+                # with no extra request and no need to wait for their own status to change. (Doesn't
+                # reach kicker/DST -- PropLine carries no player-prop market for either, so those still
+                # wait on tomorrow morning's blend same as before.)
+                for onm, orow in parsed.items():
+                    if onm != npid:
+                        fresh.setdefault(onm, orow)
+                row = parsed.get(npid) if npid else None
                 cur_json = json.dumps(row, sort_keys=True) if row else None
                 if not w.get("baselined"):
                     # First look at him: record whatever PropLine shows right now (even "nothing yet") as
