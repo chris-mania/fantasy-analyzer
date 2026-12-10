@@ -41,6 +41,11 @@ body{margin:0;background:#0d1118;color:#eaf0fb;font-family:Barlow,system-ui,sans
    name text's own width instead of filling the row -- the "huge blank gap before PROJ" complaint).
    Deliberately scoped to .rows.p16/.p20 only, so the 12-per-page row card is untouched either way. */
 .rows.p16,.rows.p20{bottom:90px;top:302px;grid-template-columns:1fr}
+/* Dec 2026 ask: 20-player On mode only -- narrow the row container ~60px so PROJ sits closer to the
+   names instead of leaving blank space before the right-side cutout zone. 16-player is untouched.
+   Selector matches ".b.ov .rows{width:690px}" above class-for-class (4 vs 3) so it wins outright,
+   whichever order the rules land in. */
+.b.ov .rows.p20{width:630px}
 .rows.p16{grid-template-rows:repeat(16,minmax(0,1fr));gap:6px}
 .rows.p20{grid-template-rows:repeat(20,minmax(0,1fr));gap:4.5px}
 .rows.p16 .r,.rows.p20 .r{height:auto;min-height:0;overflow:hidden}
@@ -74,6 +79,17 @@ body{margin:0;background:#0d1118;color:#eaf0fb;font-family:Barlow,system-ui,sans
 .siMsg{font-size:12px;font-weight:700;color:#93a0b6}
 .siMsg.err{color:#ff7a7a}
 .siMsg.ok{color:#5effa0}
+/* ---- Save Image result overlay (Dec 2026 v2): a real <img> the person can press-and-hold, since
+   iOS/Android's own long-press "Save Image"/"Download image" menu on a real <img> is more reliable
+   and keeps full quality better than routing through navigator.share or a forced auto-download. */
+#siOv{position:fixed;inset:0;z-index:50;background:rgba(5,8,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
+#siOv[hidden]{display:none}
+#siOv .siX{position:absolute;top:max(18px,env(safe-area-inset-top,0px));right:max(18px,env(safe-area-inset-right,0px));width:38px;height:38px;border-radius:50%;background:#161c27;border:1px solid #2b3647;color:#eaf0fb;font:400 20px/1 Barlow;display:grid;place-items:center;padding:0}
+#siOv img{max-width:100%;max-height:62vh;border-radius:10px;box-shadow:0 10px 40px #0008;-webkit-touch-callout:default}
+#siOv .siHint{color:#eaf0fb;font:700 15px Barlow;text-align:center;max-width:320px}
+#siOv .siSub{color:#93a0b6;font:600 12.5px Barlow;text-align:center;margin-top:-10px}
+#siOv .siRow{display:flex;gap:10px}
+#siOv .siDl{font:700 14px Barlow;border:1px solid #2b3647;background:#161c27;color:#eaf0fb;padding:10px 18px;border-radius:999px}
 .b.ww .rows{top:414px;gap:14px}
 .b.ww .r{height:176px;grid-template-columns:85px 128px 40px minmax(0,1fr) 135px}
 .b.ww .n{font-size:50px}
@@ -115,14 +131,17 @@ body{margin:0;background:#0d1118;color:#eaf0fb;font-family:Barlow,system-ui,sans
 .g2Grid20 .g2Rk{width:42px;font-size:26px}
 .g2Grid16 .g2Hd{width:80px}
 .g2Grid20 .g2Hd{width:72px}
-.g2Grid16 .g2Lg{width:30px}.g2Grid16 .g2Lg img{max-width:30px;max-height:30px}
-.g2Grid20 .g2Lg{width:26px}.g2Grid20 .g2Lg img{max-width:26px;max-height:26px}
+.g2Grid16 .g2Lg{width:38px}.g2Grid16 .g2Lg img{max-width:38px;max-height:38px}
+.g2Grid20 .g2Lg{width:33px}.g2Grid20 .g2Lg img{max-width:33px;max-height:33px}
 .g2Grid16 .g2Mid{padding-right:14px}
 .g2Grid20 .g2Mid{padding-right:12px}
-.g2Grid16 .g2Nm{font-size:24px}
-.g2Grid20 .g2Nm{font-size:21px}
-.g2Grid16 .g2Sb{font-size:12px}
-.g2Grid20 .g2Sb{font-size:11px}
+/* Dec 2026 ask: scale logo/name/subline up ~25-30% so there's less unused space between the name
+   and PROJ. shrinkFit() in fitG2() already auto-shrinks .g2Nm for long names down to a floor (18.5/
+   16.5) independent of this base size, so a name like "Christian McCaffrey" still never clips. */
+.g2Grid16 .g2Nm{font-size:30px}
+.g2Grid20 .g2Nm{font-size:27px}
+.g2Grid16 .g2Sb{font-size:15px;color:#475569}
+.g2Grid20 .g2Sb{font-size:13.5px;color:#475569}
 .g2Grid16 .g2Pj{width:100px}
 .g2Grid20 .g2Pj{width:86px}
 .g2Grid16 .g2Pj small{font-size:9.5px}
@@ -280,7 +299,10 @@ function draw(){
  h+='<div class="rows'+rdens+'">';
  part.forEach(function(p,i){var rk=SL*PER+i+1;
   var head=isD?'<div class="lg big dl">'+imgTag(p.l,p.t)+'</div>':'<div class="hd2">'+imgTag(p.h,p.n)+'</div><div class="lg">'+imgTag(p.l,p.t)+'</div>';
-  var txtStyle=PER===12?'padding-left:16px;border-left:2px solid #d7deea;height:44px;display:grid;align-content:center':'padding-left:14px;padding-right:'+(PER===16?10:8)+'px;border-left:2px solid #d7deea;height:100%;display:grid;align-content:center;min-width:0';
+  // 12-player keeps its original hairline border between the logo and the name block. 16/20 drop it
+  // (Dec 2026 ask) and tighten the gap to 9px so the logo and name sit right next to each other
+  // instead of being visually split by a divider.
+  var txtStyle=PER===12?'padding-left:16px;border-left:2px solid #d7deea;height:44px;display:grid;align-content:center':'padding-left:9px;padding-right:'+(PER===16?10:8)+'px;height:100%;display:grid;align-content:center;min-width:0';
   h+='<div class="r"><div class="n">'+rk+'</div>'+head+'<div style="'+txtStyle+'"><div class="nm">'+esc(p.n)+'</div><div class="sb">'+esc(p.t)+' '+esc(isD?'DEF':POS)+' &middot; vs '+esc(p.o)+'</div></div><div class="pj"><small>PROJ</small><b>'+p.p.toFixed(1)+'</b><div class="gb"><i style="width:'+Math.max(6,Math.round(p.p/mx*100))+'%"></i></div></div></div>';
  });
  h+='</div><div class="foot"><div class="l">Full top '+rows.length+' '+esc(lab)+' rankings at</div><div class="rr">fantasymania.org &rsaquo;</div></div>';
@@ -333,15 +355,21 @@ function btns(){var bm=document.getElementById('bm'),bp=document.getElementById(
  [].forEach.call(bpp.querySelectorAll('button'),function(b){b.onclick=function(){PER=+b.dataset.pp;SL=0;btns();draw()}});
  [].forEach.call(bs.querySelectorAll('button'),function(b){b.onclick=function(){SL=+b.dataset.s;btns();draw()}})}
 document.getElementById('bc').onclick=function(){document.body.classList.add('clean');document.getElementById('msg').textContent='Tap the screen edge or reload to bring the buttons back.'};
-// ---- Save Image / Save to Camera Roll (Dec 2026) ----
+// ---- Save Image / Save to Camera Roll (Dec 2026, v2) ----
 // Renders an off-screen, unscaled clone of #board (the live preview is CSS-scaled down to fit the
 // screen via fit()) at full 1080x1350 through html-to-image rather than html2canvas: this page leans
 // on clip-path for the slanted rank badges, footer bars and the deco wedge, which html2canvas doesn't
 // support (it would render every one of those as a plain rectangle) -- html-to-image instead serializes
 // the real DOM into an SVG foreignObject and lets the browser itself paint it, so clip-path, the Google
-// Font and CSS gradients all come through the same way they do on screen. pixelRatio:2 renders at
-// 2160x2700 (an @2x export of the 1080x1350 design) for a crisp save despite the phone screenshotting
-// this would otherwise replace.
+// Font and CSS gradients all come through the same way they do on screen. pixelRatio:3 renders at
+// 3240x4050 (an @3x export of the 1080x1350 design, matching a real iPhone's own screen density) for
+// the highest-quality save this can produce.
+// v2 (Dec 2026): the first version routed through navigator.share or a forced <a download>, which on
+// iOS either bounces through the share sheet or silently drops the file into Downloads/Files instead
+// of Photos. A real <img> the person can press-and-hold uses the OS's own, well-understood "Save
+// Image" / "Download image" menu instead -- it saves the actual file at its actual resolution (CSS
+// max-height on the preview only affects the ON-SCREEN size, never what gets saved), so it's both more
+// reliable and no lower quality than any other route.
 function siFname(){
  var wk=(D&&D.week)||'',posTag=(POS||'wr').toLowerCase(),modeTag=MODE==='waiver'?'waiver-':'';
  return 'fantasymania-'+modeTag+posTag+'-week'+wk+'.png'
@@ -357,6 +385,27 @@ function siWaitImgs(root){
  var waits=pending.map(function(im){return new Promise(function(res){im.addEventListener('load',res);im.addEventListener('error',res)})});
  return Promise.race([Promise.all(waits),new Promise(function(res){setTimeout(res,4000)})])
 }
+function siHint(){
+ var ua=navigator.userAgent||'';
+ if(/iPhone|iPad|iPod/.test(ua))return 'Press and hold the image above, then tap "Save Image."';
+ if(/Android/.test(ua))return 'Press and hold the image above, then tap "Download image."';
+ return 'Right-click the image above to save it, or use the button below.'
+}
+function ensureSiOv(){
+ var ov=document.getElementById('siOv');
+ if(ov)return ov;
+ ov=document.createElement('div');ov.id='siOv';ov.hidden=true;
+ ov.innerHTML='<button class="siX" aria-label="Close">&times;</button><img id="siImg" alt="Export preview"><div class="siHint" id="siHintTxt"></div><div class="siSub">Full resolution &middot; zero quality loss</div><div class="siRow"><button class="siDl" id="siDlBtn">Download instead</button></div>';
+ document.body.appendChild(ov);
+ ov.querySelector('.siX').onclick=closeSiOv;
+ return ov
+}
+function closeSiOv(){
+ var ov=document.getElementById('siOv');if(!ov||ov.hidden)return;
+ ov.hidden=true;
+ var img=document.getElementById('siImg');
+ if(img&&img.src&&img.src.indexOf('blob:')===0)URL.revokeObjectURL(img.src);
+}
 async function saveImage(){
  if(typeof htmlToImage==='undefined'){siSet(false,'Image export did not load -- check your connection and reload.','err');return}
  siSet(true,'');
@@ -369,24 +418,19 @@ async function saveImage(){
   if(document.fonts&&document.fonts.ready){try{await document.fonts.ready}catch(e){}}
   await siWaitImgs(clone);
   await new Promise(function(r){setTimeout(r,60)});   // one more frame so layout/paint has settled
-  var blob=await htmlToImage.toBlob(clone,{width:1080,height:1350,pixelRatio:2,cacheBust:true,backgroundColor:'#ffffff'});
+  var blob=await htmlToImage.toBlob(clone,{width:1080,height:1350,pixelRatio:3,cacheBust:true,backgroundColor:'#ffffff'});
   if(!blob)throw new Error('No image produced');
-  var fname=siFname(),file=null;
-  try{file=new File([blob],fname,{type:'image/png'})}catch(e){}
-  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'Fantasy Mania Rankings'});
-   siSet(false,'Saved.','ok');
-  }else{
-   var url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download=fname;document.body.appendChild(a);a.click();document.body.removeChild(a);
-   setTimeout(function(){URL.revokeObjectURL(url)},4000);
-   siSet(false,'Downloaded.','ok');
-  }
+  var fname=siFname(),url=URL.createObjectURL(blob);
+  var ov=ensureSiOv();
+  document.getElementById('siImg').src=url;
+  document.getElementById('siHintTxt').textContent=siHint();
+  document.getElementById('siDlBtn').onclick=function(){
+   var a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();document.body.removeChild(a)
+  };
+  ov.hidden=false;
+  siSet(false,'');
  }catch(e){
-  // Cancelling the native share sheet throws AbortError -- that's the person changing their mind, not
-  // a real failure, so it gets no error message.
-  if(e&&e.name==='AbortError')siSet(false,'');
-  else{console.error('Save Image failed:',e);siSet(false,'Could not save the image.'+(e&&e.message?' '+e.message:''),'err')}
+  console.error('Save Image failed:',e);siSet(false,'Could not save the image.'+(e&&e.message?' '+e.message:''),'err')
  }finally{
   if(clone&&clone.parentNode)clone.parentNode.removeChild(clone);
   setTimeout(function(){var m=document.getElementById('siMsg');if(m&&!document.getElementById('bsi').classList.contains('busy'))m.textContent=''},4000);
