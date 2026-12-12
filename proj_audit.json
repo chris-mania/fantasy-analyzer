@@ -1,0 +1,213 @@
+{
+ "week": 14,
+ "items": [
+  {
+   "kind": "vegas line cut back",
+   "name": "Ameer Abdullah",
+   "stat": "td",
+   "line": 0.56,
+   "model": 0.18,
+   "used": 0.48
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Austin Hooper",
+   "stat": "td",
+   "line": 0.38,
+   "model": 0.06,
+   "used": 0.36
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Tyler Higbee",
+   "stat": "td",
+   "line": 0.45,
+   "model": 0.14,
+   "used": 0.44
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "David Njoku",
+   "stat": "td",
+   "line": 0.5,
+   "model": 0.16,
+   "used": 0.46
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Dallas Goedert",
+   "stat": "td",
+   "line": 0.63,
+   "model": 0.17,
+   "used": 0.47
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Ashton Dulin",
+   "stat": "td",
+   "line": 0.38,
+   "model": 0.07,
+   "used": 0.37
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Rashod Bateman",
+   "stat": "td",
+   "line": 0.65,
+   "model": 0.06,
+   "used": 0.36
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Kyle Pitts",
+   "stat": "td",
+   "line": 0.43,
+   "model": 0.12,
+   "used": 0.42
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Jacob Saylors",
+   "stat": "td",
+   "line": 0.61,
+   "model": 0.0,
+   "used": 0.3
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Sean Tucker",
+   "stat": "td",
+   "line": 0.39,
+   "model": 0.05,
+   "used": 0.35
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Devontez Walker",
+   "stat": "td",
+   "line": 0.41,
+   "model": 0.1,
+   "used": 0.4
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Anthony Gould",
+   "stat": "td",
+   "line": 0.39,
+   "model": 0.06,
+   "used": 0.36
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Jaylen Wright",
+   "stat": "td",
+   "line": 0.49,
+   "model": 0.09,
+   "used": 0.39
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Brashard Smith",
+   "stat": "td",
+   "line": 0.65,
+   "model": 0.04,
+   "used": 0.34
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Ollie Gordon II",
+   "stat": "td",
+   "line": 0.86,
+   "model": 0.06,
+   "used": 0.36
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Xavier Restrepo",
+   "stat": "td",
+   "line": 0.43,
+   "model": 0.12,
+   "used": 0.42
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Konata Mumpfield",
+   "stat": "td",
+   "line": 0.5,
+   "model": 0.15,
+   "used": 0.45
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Tre Harris",
+   "stat": "td",
+   "line": 0.45,
+   "model": 0.14,
+   "used": 0.44
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Nicholas Singleton",
+   "stat": "td",
+   "line": 0.33,
+   "model": 0.0,
+   "used": 0.3
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Jordyn Tyson",
+   "stat": "td",
+   "line": 0.48,
+   "model": 0.18,
+   "used": 0.48
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Denzel Boston",
+   "stat": "td",
+   "line": 0.47,
+   "model": 0.17,
+   "used": 0.47
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Zavion Thomas",
+   "stat": "td",
+   "line": 0.42,
+   "model": 0.08,
+   "used": 0.38
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Kaytron Allen",
+   "stat": "td",
+   "line": 0.47,
+   "model": 0.06,
+   "used": 0.36
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Josh Cameron",
+   "stat": "td",
+   "line": 0.51,
+   "model": 0.18,
+   "used": 0.48
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Jam Miller",
+   "stat": "td",
+   "line": 0.39,
+   "model": 0.03,
+   "used": 0.33
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "CJ Donaldson",
+   "stat": "td",
+   "line": 0.3,
+   "model": 0.0,
+   "used": 0.3
+  }
+ ]
+}
