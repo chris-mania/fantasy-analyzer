@@ -1,4 +1,20 @@
 {
-  "week": 13,
-  "items": []
+  "week": 15,
+  "items": [
+    {
+      "name": "Bucky Irving",
+      "abs": 0,
+      "note": "Manual override: dealing with an ankle injury, cryptic retirement-themed social posts Dec 15-16, team already preparing to play Week 15 vs. the Saints without him (James Palmer). Treated as out for the season."
+    },
+    {
+      "name": "Sean Tucker",
+      "abs": 13.25,
+      "note": "Manual override: next up at RB with Irving out (Josh Williams behind him per Bucs beat reporting); ESPN Fantasy flagged him as a Week 15 pickup. Model hadn't reflected the Irving news as of this build."
+    },
+    {
+      "name": "Josh Williams",
+      "abs": 7.4,
+      "note": "Manual override: backup RB behind Sean Tucker with Irving out. Promoted off the practice squad to the 53-man roster in Week 14, so fully roster-eligible for Week 15."
+    }
+  ]
 }
