@@ -1930,19 +1930,42 @@ def propline_parse(odds_events, id_xwalk, name_by_gid):
         d["td"] = round(-math.log(1 - p), 3)
     return {k: v for k, v in out.items() if len(v) > 1}
 
-def _merge_vegas(*sources):
-    """Average per-player per-stat lines across multiple {normalized name: {stat: val, ...}} dicts (same
-    convention props_parse/propline_parse both already output). A stat missing from a source is just
-    skipped for it -- one source alone still comes through untouched."""
+def _merge_vegas(weighted, overrides=()):
+    """weighted: list of (source_dict, weight) pairs, each a {normalized name: {stat: val, ...}} dict
+    (same convention props_parse/propline_parse both already output) -- SGO (old, morning, 0.75) and
+    PropLine's own morning pull (new, 0.25) per Dec 2026 ask. Per player/stat, takes the weighted
+    average across whichever of these sources actually carry that stat, with weights renormalized
+    among just those (so if only one source has a stat, it comes through at that source's own value
+    unchanged, same as before this was weighted). A stat missing from a source is just skipped for it.
+
+    overrides: later dicts (PropLine's injury watch-list recheck) whose player/stat values fully
+    replace -- not blend into -- whatever the weighted sources above produced. The watch list only
+    carries a player once something has actually changed, so once it has a fresh line that line should
+    win outright rather than get diluted by the stale 75/25 blend; it keeps winning build after build
+    (the watch list re-checks every ~15 min) until tomorrow morning's regular pull resets it."""
     acc = {}
-    for src in sources:
+    for src, w in weighted:
         for k, v in (src or {}).items():
             d = acc.setdefault(k, {"name": v.get("name", k), "n": {}})
             for stat, val in v.items():
                 if stat == "name":
                     continue
-                d["n"].setdefault(stat, []).append(val)
-    return {k: dict({s: round(sum(vv) / len(vv), 3) for s, vv in d["n"].items()}, name=d["name"]) for k, d in acc.items()}
+                d["n"].setdefault(stat, []).append((val, w))
+    out = {}
+    for k, d in acc.items():
+        row = {"name": d["name"]}
+        for stat, pairs in d["n"].items():
+            tw = sum(w for _, w in pairs)
+            row[stat] = round(sum(val * w for val, w in pairs) / tw, 3) if tw else round(sum(val for val, _ in pairs) / len(pairs), 3)
+        out[k] = row
+    for src in overrides:
+        for k, v in (src or {}).items():
+            d = out.setdefault(k, {"name": v.get("name", k)})
+            for stat, val in v.items():
+                if stat != "name":
+                    d[stat] = val
+            d["name"] = v.get("name", d.get("name", k))
+    return out
 
 def propline_get(next_week, g, qbp_names, inj_by_pid):
     """Returns {"players": {normalized name: {...}}} -- the morning full-slate blend half of PropLine's job.
@@ -2129,8 +2152,12 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
             if "games" in g.columns:
                 _thin = {a_: (b_ is not None and b_ < 3) for a_, b_ in zip(g["player_id"], g["games"])}
             _qn = dict(zip(_qbp.index, _qbp["name"])) if "name" in _qbp.columns else {}
-            # PropLine: join SGO in the morning blend (averaged below), plus a mid-day watch list for
-            # anyone ESPN's injury feed just flagged a change on -- see propline_get/propline_watch_tick.
+            # PropLine: join SGO in the morning blend -- weighted 75% SGO / 25% PropLine (Dec 2026 ask;
+            # SGO is the longer-running, higher-confidence source, PropLine the newer second opinion) --
+            # plus a mid-day watch list for anyone ESPN's injury feed just flagged a change on. A fresh
+            # watch-list line doesn't get diluted into that 75/25 blend: it fully overrides whatever the
+            # blend has for that player until tomorrow morning's pull runs and recomputes the 75/25 blend
+            # fresh (see propline_get/propline_watch_tick and _merge_vegas's own docstring).
             try:
                 _plc = propline_get(next_week, g, _qn, inj_by_pid)
                 _team_of = dict(zip(g["player_id"], g["team"]))
@@ -2140,7 +2167,7 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
                 if "opponent_team" in _qbp.columns:
                     _opp_of.update(dict(zip(_qbp.index, _qbp["opponent_team"])))
                 _fresh = propline_watch_tick(next_week, g, _qn, inj_by_pid, _team_of, _opp_of)
-                _pc["players"] = _merge_vegas(_pc.get("players") or {}, _plc.get("players") or {}, _fresh)
+                _pc["players"] = _merge_vegas([(_pc.get("players") or {}, 0.75), (_plc.get("players") or {}, 0.25)], [_fresh])
             except Exception as _e:
                 print("   PropLine skipped (SGO-only blend this build):", str(_e)[:160])
             VG = props_blend(_pj, _nmap, {"rec": "p_receptions", "ryd": "p_receiving_yards", "ruy": "p_rushing_yards", "td": "p_tds"}, _thin, _pc, "skill")
