@@ -1,0 +1,117 @@
+{
+ "week": 15,
+ "items": [
+  {
+   "kind": "vegas line cut back",
+   "name": "Rhamondre Stevenson",
+   "stat": "td",
+   "line": 0.64,
+   "model": 0.24,
+   "used": 0.6
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Bam Knight",
+   "stat": "td",
+   "line": 0.52,
+   "model": 0.19,
+   "used": 0.49
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Sean Tucker",
+   "stat": "ruy",
+   "line": 75.82,
+   "model": 30.31,
+   "used": 75.77
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Sean Tucker",
+   "stat": "td",
+   "line": 0.77,
+   "model": 0.26,
+   "used": 0.66
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Anthony Gould",
+   "stat": "td",
+   "line": 0.42,
+   "model": 0.11,
+   "used": 0.41
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Jalen McMillan",
+   "stat": "td",
+   "line": 0.42,
+   "model": 0.11,
+   "used": 0.41
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Ollie Gordon II",
+   "stat": "td",
+   "line": 0.56,
+   "model": 0.2,
+   "used": 0.5
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Josh Williams",
+   "stat": "td",
+   "line": 0.52,
+   "model": 0.17,
+   "used": 0.47
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Corey Kiner",
+   "stat": "td",
+   "line": 0.44,
+   "model": 0.07,
+   "used": 0.37
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Quinshon Judkins",
+   "stat": "td",
+   "line": 0.76,
+   "model": 0.21,
+   "used": 0.53
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Nicholas Singleton",
+   "stat": "td",
+   "line": 0.35,
+   "model": 0.01,
+   "used": 0.31
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Jeremiyah Love",
+   "stat": "td",
+   "line": 0.64,
+   "model": 0.22,
+   "used": 0.55
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Denzel Boston",
+   "stat": "td",
+   "line": 0.48,
+   "model": 0.12,
+   "used": 0.42
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Sam Roush",
+   "stat": "td",
+   "line": 0.48,
+   "model": 0.17,
+   "used": 0.47
+  }
+ ]
+}
