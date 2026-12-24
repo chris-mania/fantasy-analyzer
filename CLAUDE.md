@@ -82,18 +82,65 @@
   line instead, same idea as the old layout's isD branch. Header and footer markup were untouched (both
   already matched the spec exactly: footer already read "Full top 32 {POS} rankings at", capped via
   `rows=(D.pos[POS]||[]).slice(0,32)`).
-- Save Image (graphics_tool.html, `#bsi` button / `saveImage()`): the v2 overlay's preview `<img>` was set
-  to a `blob:` object URL (`htmlToImage.toBlob()` + `URL.createObjectURL()`). User reported long-press on
-  iOS wasn't bringing up the native "Save to Photos" item (screenshotted what it should look like, from a
-  normal photo elsewhere) -- only "Copy" was showing, sometimes nothing. Root cause: iOS Safari's long-press
-  image context menu doesn't reliably treat a `blob:`-sourced `<img>` as a saveable photo. v3 fix: switched
-  to `htmlToImage.toPng()`, which returns a `data:image/png;base64,...` URI directly -- data URIs trigger
-  the full native menu (Save to Photos included) consistently. "Download instead" button now points at the
-  same data URI instead of the old blob. Verified the overlay/wiring end-to-end via Playwright with a
-  stubbed `htmlToImage.toPng` (the real cdn.jsdelivr.net-hosted library can't load from this sandbox, no
-  network access to it here) -- confirmed `#siImg.src` comes back as a `data:image/png` URI and the
-  close/reopen cycle doesn't error. Could not verify the actual iOS long-press menu itself (no iOS device
-  in this sandbox) -- that still needs a real on-device check once this deploys.
+- Save Image / Clean View, graphics_tool.html -- history, superseded twice in one day (Dec 24, 2026):
+  - v2: a separate "Save Image" button (`#bsi`) opened a modal with a rendered preview `<img>` set to a
+    `blob:` object URL (`htmlToImage.toBlob()`+`URL.createObjectURL()`). User reported iOS long-press
+    wasn't offering "Save to Photos," only "Copy" -- `blob:`-sourced `<img>`s aren't reliably treated as
+    saveable photos by iOS Safari's long-press menu.
+  - v3a: switched to `htmlToImage.toPng()` (a `data:image/png;base64,...` URI directly) instead of
+    `toBlob()`+`createObjectURL()` -- data URIs do trigger the real native menu. Still a separate
+    button/modal at this point.
+  - v3b (same day, user's own words: "take out save image and have clean view oyl"): removed the
+    separate Save Image button/modal entirely. "Clean view" (`#bc`) now does both jobs itself: hides the
+    controls AND flattens the live board into that same `data:image/png` `<img>`, written directly into
+    `#board` in place of the live DOM -- `enterCleanView()`/`flattenBoard()`. No modal, nothing else to
+    tap through. `#msg` (sits above the board, never overlapping it, so it can't be mistaken for part of
+    the photo or interrupt a long-press on it) doubles as the real "go back" tap target -- `exitCleanView()`
+    calls `draw()` again to rebuild the live, editable board. This finally gave the "Tap the screen edge...
+    to bring the buttons back" hint text, written long before this change, an actual working tap handler;
+    it had never been wired to anything.
+  - v3c (same day, user: "Xuz rn it's white" + screenshot of the old modal showing a blank white preview):
+    the flattened export was coming back solid white -- just the `backgroundColor:'#ffffff'` fallback with
+    nothing drawn on top. Two suspected causes, both fixed defensively since a real iOS device isn't
+    available in this sandbox to isolate which one it actually was: (1) the off-screen clone used to sit at
+    `left:-99999px`, which mobile Safari can skip fully painting (a known cause of blank html2canvas/
+    html-to-image captures on iOS) -- moved to `position:fixed;top:0;left:0;opacity:0;pointer-events:none`
+    instead, which still gets fully laid out/painted, just not shown; (2) the headshot/logo `<img>`s point
+    at external CDNs (static.www.nfl.com, a.espncdn.com) -- if even one of those taints the export canvas
+    (no clean CORS read), `toDataURL()`/`toBlob()` on a tainted canvas can come back blank on Safari rather
+    than throwing, so one bad image could silently blank the WHOLE board. Added `inlineImages()`: re-fetches
+    every `<img>` in the clone as a blob and swaps its `src` for a same-origin `data:` URI before capture
+    (so nothing drawn into the canvas can taint it); any image that can't be fetched that way (CORS still
+    refused, timeout) is hidden instead of left cross-origin, so a single bad photo degrades to "that one
+    photo is missing" rather than "the whole image is blank." Verified the DOM mechanics end-to-end via
+    Playwright with a stubbed `htmlToImage.toPng` (real network to cdn.jsdelivr.net and the NFL/ESPN image
+    CDNs isn't available in this sandbox): entering Clean View collapses `#board` to a single flattened
+    `<img>` child, tapping `#msg` rebuilds the live multi-element board again. Could NOT verify on a real
+    iOS device whether the white-screen bug is actually fixed, or which of the two causes it really was --
+    that still needs a real on-device check once this deploys. If it recurs, check `#msg`'s hint text or
+    the console for the `flattenBoard()` catch block's error message first.
+- Manual "Exclude a player" (graphics_tool.html, Dec 2026 ask): our own injury designation is sometimes
+  late or wrong, so there's a hand tool to pull someone off the board without waiting on the automated
+  pipeline -- separate from, and much lighter-weight than, `adjustments.json`/build.py (that's the real
+  per-week projection override that feeds the live site and every page seo_pages.py builds from it; this
+  is just a same-sitting correction for the screenshot tool, in-memory only, resets on reload, never
+  touches data.json or the site). A new "Exclude" row in the control bar: type in `#exclIn`, pick a name
+  from the live-filtered `#exclSug` dropdown (searches every position via `allPlayersFlat()`, an all-pos
+  deduped flat list), and it's added to the global `EXCL` object (name -> true) and shown as a removable
+  chip in `#exclChips`. A `.hint.warn` caution line sits right under the input, same muted-caption pattern
+  as the existing Player PNG hint but in amber: says plainly that this only hides someone here, checks
+  nothing, and that the injury tag can be late or wrong -- confirm before pulling someone. All 4 of the
+  places in the file that read a position's player list directly off `D.pos[POS]` (`draw()`'s Weekly
+  Rankings dispatch, `drawRanksOff()`'s team-role computation, `drawWaiver()`'s candidate pool, and
+  `btns()`'s slide-count math) now go through a new `poolFor(pos)` helper (`(D.pos[pos]||[]).filter(p=>
+  !EXCL[p.n])`) instead, so excluding someone removes them from Weekly Rankings (On/Off, every density)
+  and Waiver Wire alike, the next-ranked player bumps up into the vacated slot with no gap, and the Slide
+  button count shrinks to match the filtered pool -- verified all of this via Playwright (excluding
+  Christian McCaffrey correctly promotes Bijan Robinson to rank 1 in both the 12/16-per-page list and the
+  2x10 grid, and Waiver Wire excludes him too; re-including restores him everywhere). Re-including removes
+  the chip (and the name from `EXCL`) and re-draws. No persistence by design, matching the house rule
+  already set for this tool's planned Waiver Wire mode ("purely client-side/in-memory, no persistence
+  needed") -- this is a correction made fresh each time the tool is opened, not a standing roster decision.
 - Planned next build: a manual "Waiver Wire" mode in graphics_tool.html (top-12, one slide, same row/
   board template, reusing the existing header/row/footer styles) since there's no automatic way to know
   what's available in the user's league. Needs: (1) build.py also emits an *uncapped* flat all-positions
