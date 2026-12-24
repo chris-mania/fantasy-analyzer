@@ -1,20 +1,10 @@
 {
-  "week": 15,
+  "week": 16,
   "items": [
     {
-      "name": "Bucky Irving",
+      "name": "Carnell Tate",
       "abs": 0,
-      "note": "Manual override: dealing with an ankle injury, cryptic retirement-themed social posts Dec 15-16, team already preparing to play Week 15 vs. the Saints without him (James Palmer). Treated as out for the season."
-    },
-    {
-      "name": "Sean Tucker",
-      "abs": 13.25,
-      "note": "Manual override: next up at RB with Irving out (Josh Williams behind him per Bucs beat reporting); ESPN Fantasy flagged him as a Week 15 pickup. Model hadn't reflected the Irving news as of this build."
-    },
-    {
-      "name": "Josh Williams",
-      "abs": 7.4,
-      "note": "Manual override: backup RB behind Sean Tucker with Irving out. Promoted off the practice squad to the 53-man roster in Week 14, so fully roster-eligible for Week 15."
+      "note": "Manual override, standing until released: low-grade ankle sprain from a hip-drop tackle in the Week 15 MNF loss at the Colts (Dec 20), reported week-to-week (Adam Schefter). Automated projection still had him at 17.9 for Week 16 as of this build -- hadn't caught the injury. User wants him held at 0 every week until they say otherwise or he's officially back at practice -- NOT just a one-week fix. Whoever edits this file for a later week: re-add this override (name/abs/note) for that week too, unless the user has said to lift it or Carnell Tate shows up as a full/limited practice participant on an official injury report."
     }
   ]
 }

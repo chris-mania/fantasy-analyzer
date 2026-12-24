@@ -2,6 +2,17 @@
 
 - Always `git pull` (or fetch and rebase) right before editing and before pushing. Never push a copy of
   build.py that was made before the latest commit on main: that has wiped out other changes before.
+- STANDING OVERRIDE, check every week until lifted: Carnell Tate (TEN WR) manually held at 0 projected
+  points in `adjustments.json` as of the Week 16 build (Dec 24, 2026) -- low-grade ankle sprain from a
+  hip-drop tackle in the Week 15 MNF loss at the Colts (Dec 20), reported week-to-week by Adam Schefter.
+  User's own words: "lower tate to 0 until i say otherwise or until hes officially back at particke [sic,
+  practice]." This is NOT a one-week fix -- `adjustments.json`'s "week" field only applies for the one week
+  it names (build.py ignores it otherwise), so each new week's build needs Tate re-added to that week's
+  `adjustments.json` with `"abs": 0`, same as this one, until EITHER the user explicitly says to stop,
+  OR an official NFL injury report shows Carnell Tate as a full or limited practice participant (check
+  before assuming -- don't lift this just because the model's own number looks reasonable again; the user
+  wants his own practice-status word or the user's own say-so, not inferred health). Remove this bullet
+  once the user lifts it or he's confirmed back at practice.
 - `site_extras.py` runs after build.py in `.github/workflows/update.yml`. It adds the move from
   fantasymania.pages.dev to fantasymania.org (carries saved data, skips home-screen apps), the canonical
   and site-name tags, robots.txt and sitemap.xml. Keep that workflow step and don't add these to build.py.
