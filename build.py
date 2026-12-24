@@ -2195,9 +2195,20 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
                     for _p_, _n_ in zip(g["player_id"], g["player_name"]):
                         _nm2pid[str(_n_)] = _p_
                     for _it in _aj.get("items", []):
-                        _pp = _nm2pid.get(_it.get("name"))
+                        _want = _it.get("name")
+                        _pp = _nm2pid.get(_want)
                         if _pp is None or _pp not in PROJ:
-                            print("   Adjustment skipped (player not found or no projection):", _it.get("name"))
+                            # DEBUG (temporary, Dec 2026): a couple of items were skipped as "not found" even
+                            # though the player clearly exists elsewhere on the site (a profile page gets
+                            # built for them). Print exactly what we see instead of guessing why -- exact
+                            # string matches in g (with pid + whether that pid is in PROJ), plus a loose
+                            # last-name substring scan in case the real name string differs in some small way
+                            # (whitespace, punctuation, a suffix) that print() alone wouldn't make obvious.
+                            _exact = [(repr(str(_n2)), _p2, (_p2 in PROJ)) for _p2, _n2 in zip(g["player_id"], g["player_name"]) if str(_n2) == _want]
+                            _last = _want.split()[-1].lower() if _want else ""
+                            _fuzzy = [(repr(str(_n2)), _p2, (_p2 in PROJ)) for _p2, _n2 in zip(g["player_id"], g["player_name"]) if _last and _last in str(_n2).lower()][:6]
+                            print("   Adjustment skipped (player not found or no projection):", repr(_want),
+                                  "| exact g-matches:", _exact, "| fuzzy last-name matches:", _fuzzy)
                             continue
                         if "abs" in _it:
                             # Explicit absolute target for this week only (e.g. "set his points to exactly X"),
