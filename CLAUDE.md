@@ -71,6 +71,18 @@
   line instead, same idea as the old layout's isD branch. Header and footer markup were untouched (both
   already matched the spec exactly: footer already read "Full top 32 {POS} rankings at", capped via
   `rows=(D.pos[POS]||[]).slice(0,32)`).
+- Save Image (graphics_tool.html, `#bsi` button / `saveImage()`): the v2 overlay's preview `<img>` was set
+  to a `blob:` object URL (`htmlToImage.toBlob()` + `URL.createObjectURL()`). User reported long-press on
+  iOS wasn't bringing up the native "Save to Photos" item (screenshotted what it should look like, from a
+  normal photo elsewhere) -- only "Copy" was showing, sometimes nothing. Root cause: iOS Safari's long-press
+  image context menu doesn't reliably treat a `blob:`-sourced `<img>` as a saveable photo. v3 fix: switched
+  to `htmlToImage.toPng()`, which returns a `data:image/png;base64,...` URI directly -- data URIs trigger
+  the full native menu (Save to Photos included) consistently. "Download instead" button now points at the
+  same data URI instead of the old blob. Verified the overlay/wiring end-to-end via Playwright with a
+  stubbed `htmlToImage.toPng` (the real cdn.jsdelivr.net-hosted library can't load from this sandbox, no
+  network access to it here) -- confirmed `#siImg.src` comes back as a `data:image/png` URI and the
+  close/reopen cycle doesn't error. Could not verify the actual iOS long-press menu itself (no iOS device
+  in this sandbox) -- that still needs a real on-device check once this deploys.
 - Planned next build: a manual "Waiver Wire" mode in graphics_tool.html (top-12, one slide, same row/
   board template, reusing the existing header/row/footer styles) since there's no automatic way to know
   what's available in the user's league. Needs: (1) build.py also emits an *uncapped* flat all-positions
