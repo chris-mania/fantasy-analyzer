@@ -50,6 +50,27 @@
   (top-40-per-position real projections: name/team/opponent/points/headshot/logo). It's a 1080x1350
   "board" (POSITION + SLIDE tabs, "Clean view" to hide chrome) the user screenshots for social posts.
   No manual-entry UI exists in it yet.
+- Weekly Rankings, 20 per page, Player PNG: On now renders as a 2-column x 10-row grid (ranks 1-10 left,
+  11-20 right) with an open right-side backdrop for the user's own player-cutout PNG, instead of the old
+  single-column 20-row list -- Dec 2026 ask, scoped to exactly that one combination. 12/16-per-page On
+  mode, every Player PNG: Off density (incl. 20), and Waiver Wire (On and Off) are untouched -- confirmed
+  via Playwright screenshots of all of them after the change, pixel-same as before. New CSS/markup is all
+  under a `.p20g` class (draw() toggles it on #board only when MODE==='rankings'&&OV&&PER===20, specifically
+  checking MODE and not just OV&&PER===20 because PER stays whatever it was last set to in Rankings mode
+  even after switching to Waiver Wire, where the Per Page control is simply hidden, not reset). Card height
+  is fixed (91.75px, derived from the fixed 1080x1350 canvas: 958px available / 10 row slots per column,
+  minus 9 gaps), not flex:1-stretched, so the real second slide (21-32, only 12 players when 32 are
+  available) splits 6+6 across the two columns and leaves blank space below rather than rendering giant
+  rows -- this was the point of making it fixed rather than proportional. Long last names (verified against
+  "Christian McCaffrey" and "Rhamondre Stevenson") auto-shrink via the existing shrinkFit() helper, called
+  from fitOnDensity() same as the old p16/p20 .nm shrink did -- first version of this new call passed
+  shrinkFit the full parentNode.clientWidth with no padding subtracted, which clipped both those names since
+  the parent's own 8px-each-side CSS padding isn't subtracted out automatically; fixed to match the existing
+  `.rows.p20 .nm` call's own pattern (subtract left+right padding from the box before handing shrinkFit the
+  budget). DST rows (no human first/last name) skip the first-name line and put the team/logo on the bigger
+  line instead, same idea as the old layout's isD branch. Header and footer markup were untouched (both
+  already matched the spec exactly: footer already read "Full top 32 {POS} rankings at", capped via
+  `rows=(D.pos[POS]||[]).slice(0,32)`).
 - Planned next build: a manual "Waiver Wire" mode in graphics_tool.html (top-12, one slide, same row/
   board template, reusing the existing header/row/footer styles) since there's no automatic way to know
   what's available in the user's league. Needs: (1) build.py also emits an *uncapped* flat all-positions

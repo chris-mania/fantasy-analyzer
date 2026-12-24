@@ -70,6 +70,35 @@ body{margin:0;background:#0d1118;color:#eaf0fb;font-family:Barlow,system-ui,sans
    fontSize='' first to recover the un-shrunk size -- an inline-only size has nothing to fall back to
    and was collapsing to the page's base font-size instead). */
 .onTtl{font-size:140px}
+/* ---- Weekly Rankings 20-per-page, Player PNG: On -- 2x10 grid + open right-side backdrop (Dec 2026
+   ask, replaces the old single-column .rows.p20 look for this ONE combination only: 12/16-per-page
+   On mode and 20-per-page Off mode (.g2Grid20) are completely untouched). Everything here is scoped
+   under .p20g, a class draw() toggles on #board only when MODE==='rankings'&&OV&&PER===20, so none of
+   it can leak into Waiver Wire or any other density/mode. The existing .deco backdrop needs no changes
+   of its own -- at this grid's 680px width it already leaves it clear, unobstructed space to its right,
+   same as it did for the old narrower single-column layout. */
+.p20g .rows2g{position:absolute;left:34px;top:302px;bottom:90px;width:680px;display:flex;gap:10px}
+.p20g .colL,.p20g .colR{flex:1;min-width:0;display:flex;flex-direction:column;gap:4.5px}
+/* Fixed per-card height (flex-basis, not flex:1 stretch) so a partial Slide 2 (21-32, only 12 players)
+   never stretches its rows taller than Slide 1's full 20 -- the spec's explicit "same card height on
+   both slides" ask. 958px of available height (1350-302-90) over 10 row slots per column, minus 9 gaps
+   of 4.5px each: (958-40.5)/10 = 91.75px. Hardcoded since this canvas is a fixed 1080x1350 export, never
+   responsive. Slide 2's shorter columns (6+6, see draw()) just leave blank space below -- never stretch. */
+.p20g .c2{flex:0 0 91.75px;background:#fff;border-radius:6px;box-shadow:0 2px 8px #0a1f5a22;display:flex;align-items:stretch;overflow:hidden}
+.p20g .c2Rk{flex:none;width:42px;background:linear-gradient(135deg,#0A58ED,#0647c4);color:#fff;font:900 italic 21px 'Barlow Condensed','Arial Narrow',Impact,sans-serif;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,80% 100%,0 100%)}
+.p20g .c2Hd{flex:none;width:64px;position:relative;overflow:hidden;margin-left:-6px;clip-path:polygon(18% 0,100% 0,82% 100%,0 100%);background:radial-gradient(circle at 50% 70%,#dbe6fb,#f4f7fd 75%)}
+.p20g .c2Hd img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.p20g .c2Hd.dst img{object-fit:contain;object-position:center;padding:8px}
+/* No team-logo badge in this card at all -- spec: removing it gives the name/matchup more room. */
+.p20g .c2Mid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 8px}
+.p20g .c2Fn{font:700 16px Barlow;color:#334155;text-transform:uppercase;line-height:1.05;white-space:nowrap;overflow:hidden}
+.p20g .c2Ln{font:800 25px 'Barlow Condensed','Arial Narrow',Impact,sans-serif;color:#0F172A;text-transform:uppercase;letter-spacing:-.01em;line-height:1;white-space:nowrap;overflow:hidden}
+.p20g .c2Sb{font:700 12.5px Barlow;color:#64748B;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p20g .c2Pj{flex:none;width:76px;background:#FAFBFD;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.p20g .c2Pj small{font:800 9.5px Barlow;color:#94A3B8;letter-spacing:.08em}
+.p20g .c2Pj b{font:900 italic 31px 'Barlow Condensed','Arial Narrow',Impact,sans-serif;color:#0A58ED;line-height:1}
+.p20g .c2M{width:56px;height:4px;border-radius:4px;background:#e2e8f0;overflow:hidden;margin-top:4px}
+.p20g .c2M i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1ea85d,#0A58ED)}
 /* ---- Save Image / Save to Camera Roll (Dec 2026) ---- */
 #bsi{display:inline-flex;align-items:center;gap:7px}
 #bsi.busy{opacity:.75;cursor:default}
@@ -251,6 +280,9 @@ function fitOnDensity(){
  // shrinks proportionally instead of landing relatively bigger than before at the floor.
  document.querySelectorAll('.rows.p16 .nm').forEach(function(el){var box=el.parentNode,padR=parseFloat(getComputedStyle(box).paddingRight)||0;shrinkFit(el,box.clientWidth-padR,25)});
  document.querySelectorAll('.rows.p20 .nm').forEach(function(el){var box=el.parentNode,padR=parseFloat(getComputedStyle(box).paddingRight)||0;shrinkFit(el,box.clientWidth-padR,21)});
+ // 20-per-page Player PNG: On 2x10 grid card -- last name is the one line long enough to ever need it
+ // ("MCCAFFREY", "CHARBONNET"); first name and the subline are short enough in practice not to.
+ document.querySelectorAll('.c2Ln').forEach(function(el){var box=el.parentNode,cs=getComputedStyle(box),padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);shrinkFit(el,box.clientWidth-padX,18)});
  // The compact PER 16/20 title (.onTtl) is a flat 140px regardless of label -- fine for "WR"/"RB"/
  // "QB"/"TE"/"K" but "D/ST RANKINGS" is long enough to run past the canvas edge at that size, same
  // backstop the g2 (Player PNG: Off) header already uses for its own title.
@@ -282,6 +314,10 @@ function drawWaiverOff(rows){
  document.getElementById('board').innerHTML=h;fitG2();fit()}
 function draw(){
  var brd=document.getElementById('board');brd.classList.remove('ww');brd.classList.toggle('ov',OV);
+ // Scoped to MODE==='rankings' here (not just OV&&PER===20) because PER stays whatever it was last
+ // set to in Rankings mode even after switching to Waiver Wire (the Per Page control is simply hidden
+ // there, not reset) -- without this check a stale PER===20 would wrongly carry the new grid into drawWaiver().
+ brd.classList.toggle('p20g',MODE==='rankings'&&OV&&PER===20);
  if(MODE==='waiver')return drawWaiver();
  var rows=(D.pos[POS]||[]).slice(0,32),mx=rows.length?rows[0].p:1,part=rows.slice(SL*PER,SL*PER+PER),isD=POS==='DST',lab=isD?'D/ST':POS;
  if(!OV)return drawRanksOff(rows,mx,part,isD,lab);
@@ -295,17 +331,38 @@ function draw(){
  var h='<img src="'+WORD+'" style="position:absolute;left:40px;top:'+wmTop+'px;height:'+wmH+'px"><div class="deco"></div>'+
  '<div class="it'+(hc?' onTtl':'')+'" style="position:absolute;left:34px;top:'+ttlTop+'px;'+(hc?'':'font-size:'+ttlFs+'px;')+'line-height:.9;letter-spacing:-.01em;white-space:nowrap"><span style="color:#0b0f17">'+esc(lab)+'</span> <span style="color:#0a63ff">RANKINGS</span></div>'+
  '<div style="position:absolute;left:34px;top:'+wkTop+'px;display:flex;align-items:center;height:'+wkH+'px"><div class="it" style="background:#0b0f17;color:#fff;font-size:'+wkFs+'px;padding:'+wkPad+';clip-path:polygon(0 0,100% 0,92% 100%,0 100%);text-transform:uppercase">Week '+D.week+'</div><div style="font:800 '+subFs+'px \'Barlow Condensed\';background:#e9eef7;padding:'+subPad+';letter-spacing:.04em;text-transform:uppercase;margin-left:-10px;color:#36435a">'+(SL===0?'Top '+part.length:'Ranks '+(SL*PER+1)+' to '+(SL*PER+part.length))+' '+NAMES[POS]+' <span style="color:#0a63ff;margin:0 8px">|</span> '+(POS==='K'||isD?'Fantasy':'PPR')+' Projections</div></div>';
- var rdens=PER!==12?' p'+PER:'';
- h+='<div class="rows'+rdens+'">';
- part.forEach(function(p,i){var rk=SL*PER+i+1;
-  var head=isD?'<div class="lg big dl">'+imgTag(p.l,p.t)+'</div>':'<div class="hd2">'+imgTag(p.h,p.n)+'</div><div class="lg">'+imgTag(p.l,p.t)+'</div>';
-  // 12-player keeps its original hairline border between the logo and the name block. 16/20 drop it
-  // (Dec 2026 ask) and tighten the gap to 9px so the logo and name sit right next to each other
-  // instead of being visually split by a divider.
-  var txtStyle=PER===12?'padding-left:16px;border-left:2px solid #d7deea;height:44px;display:grid;align-content:center':'padding-left:9px;padding-right:'+(PER===16?10:8)+'px;height:100%;display:grid;align-content:center;min-width:0';
-  h+='<div class="r"><div class="n">'+rk+'</div>'+head+'<div style="'+txtStyle+'"><div class="nm">'+esc(p.n)+'</div><div class="sb">'+esc(p.t)+' '+esc(isD?'DEF':POS)+' &middot; vs '+esc(p.o)+'</div></div><div class="pj"><small>PROJ</small><b>'+p.p.toFixed(1)+'</b><div class="gb"><i style="width:'+Math.max(6,Math.round(p.p/mx*100))+'%"></i></div></div></div>';
- });
- h+='</div><div class="foot"><div class="l">Full top '+rows.length+' '+esc(lab)+' rankings at</div><div class="rr">fantasymania.org &rsaquo;</div></div>';
+ if(PER===20){
+  // Dec 2026 ask: 20-per-page Player PNG: On replaces the old single-column 20-row list with a
+  // 2x10 grid (ranks 1-10 left column, 11-20 right) so there's an open right-side backdrop for the
+  // person's own player cutout PNG -- 16/12-per-page On mode above is a completely separate branch,
+  // untouched. Card height is fixed (see .p20g .c2 in the CSS), not stretched to fill the column, so
+  // a partial Slide 2 (21-32, only 12 players) splits 6+6 and just leaves blank space below rather
+  // than rendering giant rows -- same reasoning as the fixed-height .c2 rule itself.
+  var perCol=Math.ceil(part.length/2),colL=part.slice(0,perCol),colR=part.slice(perCol);
+  var card2=function(p,rk){
+   // DST rows don't have a human first/last name to split -- the whole team name goes on the bigger
+   // line instead, team logo (not a headshot) fills the slanted image slot, same as the old layout did.
+   var nmParts=p.n.split(' '),fn=isD?'':(nmParts.length>1?nmParts[0]:''),ln=isD?p.n:(nmParts.length>1?nmParts.slice(1).join(' '):p.n);
+   return '<div class="c2"><div class="c2Rk">'+rk+'</div><div class="c2Hd'+(isD?' dst':'')+'">'+(isD?imgTag(p.l,p.t):imgTag(p.h,p.n))+'</div>'+
+    '<div class="c2Mid"><div class="c2Fn">'+esc(fn)+'</div><div class="c2Ln">'+esc(ln)+'</div><div class="c2Sb">'+esc(p.t)+' '+esc(isD?'DEF':POS)+' &middot; vs '+esc(p.o)+'</div></div>'+
+    '<div class="c2Pj"><small>PROJ</small><b>'+p.p.toFixed(1)+'</b><div class="c2M"><i style="width:'+Math.max(6,Math.round(p.p/mx*100))+'%"></i></div></div></div>';
+  };
+  h+='<div class="rows2g"><div class="colL">'+colL.map(function(p,i){return card2(p,SL*PER+i+1)}).join('')+'</div>'+
+     '<div class="colR">'+colR.map(function(p,i){return card2(p,SL*PER+perCol+i+1)}).join('')+'</div></div>';
+ } else {
+  var rdens=PER!==12?' p'+PER:'';
+  h+='<div class="rows'+rdens+'">';
+  part.forEach(function(p,i){var rk=SL*PER+i+1;
+   var head=isD?'<div class="lg big dl">'+imgTag(p.l,p.t)+'</div>':'<div class="hd2">'+imgTag(p.h,p.n)+'</div><div class="lg">'+imgTag(p.l,p.t)+'</div>';
+   // 12-player keeps its original hairline border between the logo and the name block. 16 drops it
+   // (Dec 2026 ask) and tightens the gap to 9px so the logo and name sit right next to each other
+   // instead of being visually split by a divider.
+   var txtStyle=PER===12?'padding-left:16px;border-left:2px solid #d7deea;height:44px;display:grid;align-content:center':'padding-left:9px;padding-right:10px;height:100%;display:grid;align-content:center;min-width:0';
+   h+='<div class="r"><div class="n">'+rk+'</div>'+head+'<div style="'+txtStyle+'"><div class="nm">'+esc(p.n)+'</div><div class="sb">'+esc(p.t)+' '+esc(isD?'DEF':POS)+' &middot; vs '+esc(p.o)+'</div></div><div class="pj"><small>PROJ</small><b>'+p.p.toFixed(1)+'</b><div class="gb"><i style="width:'+Math.max(6,Math.round(p.p/mx*100))+'%"></i></div></div></div>';
+  });
+  h+='</div>';
+ }
+ h+='<div class="foot"><div class="l">Full top '+rows.length+' '+esc(lab)+' rankings at</div><div class="rr">fantasymania.org &rsaquo;</div></div>';
  document.getElementById('board').innerHTML=h;if(PER!==12)fitOnDensity();fit()}
 function drawWaiver(){
  var brd=document.getElementById('board');brd.classList.add('ww');brd.classList.toggle('ov',OV);
