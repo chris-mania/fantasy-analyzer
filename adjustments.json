@@ -5,6 +5,11 @@
       "name": "Carnell Tate",
       "abs": 0,
       "note": "Manual override, standing until released: low-grade ankle sprain from a hip-drop tackle in the Week 15 MNF loss at the Colts (Dec 20), reported week-to-week (Adam Schefter). Automated projection still had him at 17.9 for Week 16 as of this build -- hadn't caught the injury. User wants him held at 0 every week until they say otherwise or he's officially back at practice -- NOT just a one-week fix. Whoever edits this file for a later week: re-add this override (name/abs/note) for that week too, unless the user has said to lift it or Carnell Tate shows up as a full/limited practice participant on an official injury report."
+    },
+    {
+      "name": "Trevor Lawrence",
+      "abs": 20.1,
+      "note": "Manual override, TEMPORARY -- Dec 24 build only, not standing. Lawrence (toe, since Week 13) missed Week 15 vs the Texans with a concussion (Quinn Ewers started), but is confirmed starting tonight's Thursday Week 16 game vs the Cowboys despite being listed questionable. The automated pipeline hadn't caught the QB change as of this build -- it still had Ewers as JAX's projected starter (15.2) with no Lawrence entry in the projected pool at all. User asked to hand-set him to 20.1 right now as a placeholder. Not a standing override like Carnell Tate above: once the automated pipeline itself produces a real Lawrence-as-starter projection (should happen as injury/depth-chart data refreshes), drop this entry and let that number stand instead -- don't just leave 20.1 sitting here. User asked to check again tomorrow (Fri Dec 25) morning specifically. Quinn Ewers was NOT touched -- user didn't ask for that, so his automated number (whatever it is by then) stands as-is."
     }
   ]
 }

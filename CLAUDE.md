@@ -13,6 +13,20 @@
   before assuming -- don't lift this just because the model's own number looks reasonable again; the user
   wants his own practice-status word or the user's own say-so, not inferred health). Remove this bullet
   once the user lifts it or he's confirmed back at practice.
+- TEMPORARY OVERRIDE, check tomorrow (Fri Dec 25) morning, then likely remove: Trevor Lawrence (JAX QB,
+  "T-Law") manually set to 20.1 projected points in `adjustments.json` as of the Dec 24 Week 16 build.
+  Unlike the Tate override above, this is NOT meant to stand -- it's a same-day placeholder because the
+  automated pipeline hadn't caught a QB change yet. Context: Lawrence (toe injury since Week 13) missed
+  Week 15 vs the Texans with a concussion, Quinn Ewers started in his place; as of this build the pipeline
+  still had Ewers projected as JAX's starter (15.2) with no Lawrence entry in the pool at all, but Lawrence
+  is confirmed starting tonight's Thursday Week 16 game vs the Cowboys (questionable with the toe, expected
+  to play per Ian Rapoport/FanDuel). User's own words: "Add t law for projected points rn override make it
+  20.1 points override it rn until he's projected points on the app then switch it with that so check again
+  tmrw morning" -- i.e. hand-set him now, but once the automated model itself produces a real Lawrence
+  number (depth-chart/injury data should refresh), drop this override and use that instead rather than
+  leaving 20.1 sitting here indefinitely. Check the next build (Friday morning) for whether Lawrence now
+  shows up on his own with a real automated projection; if so, remove this adjustments.json entry and this
+  bullet. Quinn Ewers was NOT touched (not part of the ask).
 - `site_extras.py` runs after build.py in `.github/workflows/update.yml`. It adds the move from
   fantasymania.pages.dev to fantasymania.org (carries saved data, skips home-screen apps), the canonical
   and site-name tags, robots.txt and sitemap.xml. Keep that workflow step and don't add these to build.py.
