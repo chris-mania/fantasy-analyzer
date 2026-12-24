@@ -26,7 +26,9 @@
   number (depth-chart/injury data should refresh), drop this override and use that instead rather than
   leaving 20.1 sitting here indefinitely. Check the next build (Friday morning) for whether Lawrence now
   shows up on his own with a real automated projection; if so, remove this adjustments.json entry and this
-  bullet. Quinn Ewers was NOT touched (not part of the ask).
+  bullet. Quinn Ewers was then also hand-set to 0 in the same build, same file, at the user's explicit
+  follow-up ask (he's not expected to play with Lawrence starting) -- same temporary/same-day rule applies:
+  drop his override too once the automated pipeline correctly reflects Lawrence as the starter on its own.
 - `site_extras.py` runs after build.py in `.github/workflows/update.yml`. It adds the move from
   fantasymania.pages.dev to fantasymania.org (carries saved data, skips home-screen apps), the canonical
   and site-name tags, robots.txt and sitemap.xml. Keep that workflow step and don't add these to build.py.

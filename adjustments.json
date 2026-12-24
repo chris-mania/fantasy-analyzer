@@ -9,7 +9,12 @@
     {
       "name": "Trevor Lawrence",
       "abs": 20.1,
-      "note": "Manual override, TEMPORARY -- Dec 24 build only, not standing. Lawrence (toe, since Week 13) missed Week 15 vs the Texans with a concussion (Quinn Ewers started), but is confirmed starting tonight's Thursday Week 16 game vs the Cowboys despite being listed questionable. The automated pipeline hadn't caught the QB change as of this build -- it still had Ewers as JAX's projected starter (15.2) with no Lawrence entry in the projected pool at all. User asked to hand-set him to 20.1 right now as a placeholder. Not a standing override like Carnell Tate above: once the automated pipeline itself produces a real Lawrence-as-starter projection (should happen as injury/depth-chart data refreshes), drop this entry and let that number stand instead -- don't just leave 20.1 sitting here. User asked to check again tomorrow (Fri Dec 25) morning specifically. Quinn Ewers was NOT touched -- user didn't ask for that, so his automated number (whatever it is by then) stands as-is."
+      "note": "Manual override, TEMPORARY -- Dec 24 build only, not standing. Lawrence (toe, since Week 13) missed Week 15 vs the Texans with a concussion (Quinn Ewers started), but is confirmed starting tonight's Thursday Week 16 game vs the Cowboys despite being listed questionable. The automated pipeline hadn't caught the QB change as of this build -- it still had Ewers as JAX's projected starter (15.2) with no Lawrence entry in the projected pool at all. User asked to hand-set him to 20.1 right now as a placeholder. Not a standing override like Carnell Tate above: once the automated pipeline itself produces a real Lawrence-as-starter projection (should happen as injury/depth-chart data refreshes), drop this entry and let that number stand instead -- don't just leave 20.1 sitting here. User asked to check again tomorrow (Fri Dec 25) morning specifically. Quinn Ewers was zeroed separately below (see that item) once the user asked for it too."
+    },
+    {
+      "name": "Quinn Ewers",
+      "abs": 0,
+      "note": "Manual override, TEMPORARY -- Dec 24 build only, not standing, companion to the Trevor Lawrence override above. Ewers started the last 2 games in Lawrence's place but Lawrence is confirmed starting tonight's Thursday Week 16 game vs the Cowboys instead, so Ewers isn't expected to play (automated pipeline still had him projected as the starter at 15.2 as of this build -- hadn't caught the change). User explicitly asked for this after the Lawrence override went in. Same as Lawrence's entry: drop this once the automated pipeline itself reflects Lawrence as the starter and Ewers correctly drops out on its own -- check tomorrow (Fri Dec 25) morning's build."
     }
   ]
 }
