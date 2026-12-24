@@ -915,7 +915,9 @@ MANUAL_MOVES = {"Kirk Cousins": "MIN", "Keenan Allen": "SF", "Josh Downs": "KC",
 QB_MOVES_B = {}
 MANUAL_OUT_QB = ["Gardner Minshew", "Lamar Jackson", "Tyler Shough"]   # out for the year (same as FMOUT in the page script). Shough: IR, significant AC joint injury (throwing shoulder), out indefinitely as of Week 13; Rattler now starts for NO.
 QB_OUT_B = set()
-MANUAL_QB_START = {"BAL": "Jacoby Brissett"}   # Fagnano struggled in his one start; Brissett arrived Nov 6 (confirm Wednesday)
+MANUAL_QB_START = {"BAL": "Jacoby Brissett",   # Fagnano struggled in his one start; Brissett arrived Nov 6 (confirm Wednesday)
+                    "JAX": "Trevor Lawrence"}   # Lawrence (toe, since Wk13) missed Wk15 vs Texans with a concussion, Ewers started; confirmed
+                                                # starting Thu Wk16 vs Dallas (questionable, expected to play) -- remove once this is automatic again.
 QB_START_B = {}
 DEPTH_RAW = None
 DEPTH_REF = None
@@ -2198,17 +2200,16 @@ if not AS_OF_WEEK and schedule_ok and week_has_games:
                         _want = _it.get("name")
                         _pp = _nm2pid.get(_want)
                         if _pp is None or _pp not in PROJ:
-                            # DEBUG (temporary, Dec 2026): a couple of items were skipped as "not found" even
-                            # though the player clearly exists elsewhere on the site (a profile page gets
-                            # built for them). Print exactly what we see instead of guessing why -- exact
-                            # string matches in g (with pid + whether that pid is in PROJ), plus a loose
-                            # last-name substring scan in case the real name string differs in some small way
-                            # (whitespace, punctuation, a suffix) that print() alone wouldn't make obvious.
-                            _exact = [(repr(str(_n2)), _p2, (_p2 in PROJ)) for _p2, _n2 in zip(g["player_id"], g["player_name"]) if str(_n2) == _want]
-                            _last = _want.split()[-1].lower() if _want else ""
-                            _fuzzy = [(repr(str(_n2)), _p2, (_p2 in PROJ)) for _p2, _n2 in zip(g["player_id"], g["player_name"]) if _last and _last in str(_n2).lower()][:6]
-                            print("   Adjustment skipped (player not found or no projection):", repr(_want),
-                                  "| exact g-matches:", _exact, "| fuzzy last-name matches:", _fuzzy)
+                            # Note: `g` (and so PROJ, which is built off it) only covers each team's regular
+                            # workload-bearing players -- it does NOT include a QB who's been out and so has
+                            # no current snap share (confirmed Dec 2026: Trevor Lawrence/Quinn Ewers both
+                            # genuinely absent from `g`, not a name-formatting mismatch, even though both
+                            # clearly exist elsewhere on the site). adjustments.json can only nudge/override
+                            # someone the model is already projecting -- it's the wrong tool for "who's this
+                            # team's starting QB," which is what MANUAL_QB_START (just above, near
+                            # QB_MOVES_B/QB_OUT_B) is actually for. Reach for that instead for a QB
+                            # starter change the automated depth chart hasn't caught up to yet.
+                            print("   Adjustment skipped (player not found or no projection):", _want)
                             continue
                         if "abs" in _it:
                             # Explicit absolute target for this week only (e.g. "set his points to exactly X"),

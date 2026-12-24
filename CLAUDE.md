@@ -13,22 +13,29 @@
   before assuming -- don't lift this just because the model's own number looks reasonable again; the user
   wants his own practice-status word or the user's own say-so, not inferred health). Remove this bullet
   once the user lifts it or he's confirmed back at practice.
-- TEMPORARY OVERRIDE, check tomorrow (Fri Dec 25) morning, then likely remove: Trevor Lawrence (JAX QB,
-  "T-Law") manually set to 20.1 projected points in `adjustments.json` as of the Dec 24 Week 16 build.
-  Unlike the Tate override above, this is NOT meant to stand -- it's a same-day placeholder because the
-  automated pipeline hadn't caught a QB change yet. Context: Lawrence (toe injury since Week 13) missed
-  Week 15 vs the Texans with a concussion, Quinn Ewers started in his place; as of this build the pipeline
-  still had Ewers projected as JAX's starter (15.2) with no Lawrence entry in the pool at all, but Lawrence
-  is confirmed starting tonight's Thursday Week 16 game vs the Cowboys (questionable with the toe, expected
-  to play per Ian Rapoport/FanDuel). User's own words: "Add t law for projected points rn override make it
-  20.1 points override it rn until he's projected points on the app then switch it with that so check again
-  tmrw morning" -- i.e. hand-set him now, but once the automated model itself produces a real Lawrence
-  number (depth-chart/injury data should refresh), drop this override and use that instead rather than
-  leaving 20.1 sitting here indefinitely. Check the next build (Friday morning) for whether Lawrence now
-  shows up on his own with a real automated projection; if so, remove this adjustments.json entry and this
-  bullet. Quinn Ewers was then also hand-set to 0 in the same build, same file, at the user's explicit
-  follow-up ask (he's not expected to play with Lawrence starting) -- same temporary/same-day rule applies:
-  drop his override too once the automated pipeline correctly reflects Lawrence as the starter on its own.
+- Trevor Lawrence/Quinn Ewers QB change, Dec 24 Week 16 -- history and the real fix (lesson worth keeping):
+  Lawrence (toe injury since Week 13) missed Week 15 vs the Texans with a concussion, Ewers started in his
+  place; Lawrence is confirmed starting Thursday Week 16 vs the Cowboys despite being questionable. First
+  attempt was an `adjustments.json` hand-override (Lawrence to 20.1, Ewers to 0) at the user's ask ("Add t
+  law for projected points rn override... so check again tmrw morning") -- this silently did nothing, both
+  items logged "player not found" every build. Root cause (confirmed, not a name-formatting bug): a QB who
+  currently has no snap share -- which is exactly Lawrence's situation after missing time -- isn't in `g`
+  at all, and `adjustments.json`'s hand-adjustment mechanism can only nudge a player the model is ALREADY
+  projecting; it has no way to make someone a projected starter from scratch. That's a different problem
+  from Carnell Tate's (whose ankle sprain just needed his existing projection pushed down), and the file
+  already had the right tool for it, used before for this exact situation: `MANUAL_QB_START` (near
+  `QB_MOVES_B`/`QB_OUT_B`, team -> starting QB's name, consumed by `proj_engine.qb_project()` to force that
+  player to the front of the team's QB candidate list regardless of recent snap share) -- already carried
+  `"BAL": "Jacoby Brissett"` for the near-identical "backup took over, model hasn't caught up" case. Added
+  `"JAX": "Trevor Lawrence"` there instead of touching `adjustments.json` -- lets the real model compute his
+  actual projection from his own game history rather than a hand-picked 20.1, and correctly drops Ewers out
+  as the modeled starter in the same stroke (no separate Ewers override needed). The `adjustments.json`
+  entries for both were removed once this shipped. Takeaway for next time: `adjustments.json` is for a
+  value judgment on a player the model already has (hurt, benched for a committee, etc.); `MANUAL_QB_START`/
+  `QB_MOVES_B`/`QB_OUT_B` (same block, just above the hand-adjustments code) are for "who's actually taking
+  the snaps" when the automated depth chart hasn't caught up -- reach for those first for a starter change,
+  not adjustments.json. Remove the `MANUAL_QB_START` entry once Lawrence is clearly re-established as the
+  full-time guy and the model would get this right without help.
 - `site_extras.py` runs after build.py in `.github/workflows/update.yml`. It adds the move from
   fantasymania.pages.dev to fantasymania.org (carries saved data, skips home-screen apps), the canonical
   and site-name tags, robots.txt and sitemap.xml. Keep that workflow step and don't add these to build.py.
@@ -209,13 +216,6 @@
      correctly appeared on the rendered board in the right sorted slot relative to real neighboring values
      -- not just added to the end. `ovrOpenEdit()`'s current-value lookup now also checks `D.all` first
      (falls back to `D.pos[pos]` only for an older cached data.json predating this array).
-- Trevor Lawrence/Quinn Ewers `adjustments.json` overrides silently skipped as "player not found" in the
-  Dec 24 Week 16 build despite both clearly existing on the site (seo_pages.py built a profile page for
-  each) -- a real bug in the hand-adjustments name-match, not a missing-player issue (Carnell Tate's
-  override, same file, same build, worked fine). Added temporary debug output to the "skipped" print in
-  build.py (exact-string matches in `g` with pid + whether in `PROJ`, plus a fuzzy last-name scan) so the
-  next build's log says why instead of guessing -- remove this debug block once the real cause is found
-  and fixed for real; don't leave it printing forever.
 - Planned next build: a manual "Waiver Wire" mode in graphics_tool.html (top-12, one slide, same row/
   board template, reusing the existing header/row/footer styles) since there's no automatic way to know
   what's available in the user's league. Needs: (1) build.py also emits an *uncapped* flat all-positions
