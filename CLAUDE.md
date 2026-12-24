@@ -186,6 +186,36 @@
   overriding a rank-12 RB (Alvin Kamara) to 99.9 promotes him to rank 1 and bumps McCaffrey etc. down a
   slot; Waiver Wire mode renders fine with an override active elsewhere; the edit row now actually hides
   (confirmed via computed `display:none`, not just the attribute) after both Set and Cancel.
+- Change Points widened to reach literally anybody in the league (Dec 24, 2026 follow-up ask: "I need it
+  to change anybody in the league" -- came up because Trevor Lawrence, below, wasn't even findable in the
+  tool: the automated model had no current projection for him, so he never made the top-50-per-position
+  pool the search/rankings were scoped to). Two pieces:
+  1. build.py now also writes `_gx["all"]`, an uncapped flat array across every position (name/team/pos/
+     opponent/points/headshot/logo/color), alongside the existing capped top-50-per-position `_gx["pos"]`
+     lists -- same source loops (QBS/players/KDX), just with none of `_gx["pos"]`'s skip conditions (no
+     pts/opp/BYE/GFX_OUT filtering), and a missing points value becomes `0.0` instead of leaving the player
+     out, so someone the model currently has nothing on is still searchable with a sane starting point to
+     type over. This is also the uncapped data source the planned manual Waiver Wire mode above already
+     needed -- one array now serves both.
+  2. graphics_tool.html: `ovrSearch()` (Change Points' dropdown) now searches `D.all` instead of the capped
+     `allPlayersFlat()` -- Exclude's own search was deliberately left on the capped pool, since nobody asked
+     to widen that one and there's rarely a reason to exclude someone who was never going to show up in the
+     rankings anyway. `poolFor(pos)` was extended to match: after filtering excludes and before the sort,
+     it now also pulls in any overridden player who isn't already in the position's capped pool (looked up
+     in `D.all` by name+pos) -- without this, setting a high points value for someone outside the top-50
+     would silently do nothing, since the old `poolFor` only ever mapped over rows already in `D.pos[pos]`.
+     Verified via Playwright with a synthetic player absent from every `D.pos` list: found in the Change
+     Points dropdown, staged with a `0.0` prefill (no automated number existed), and after Set at 20.1
+     correctly appeared on the rendered board in the right sorted slot relative to real neighboring values
+     -- not just added to the end. `ovrOpenEdit()`'s current-value lookup now also checks `D.all` first
+     (falls back to `D.pos[pos]` only for an older cached data.json predating this array).
+- Trevor Lawrence/Quinn Ewers `adjustments.json` overrides silently skipped as "player not found" in the
+  Dec 24 Week 16 build despite both clearly existing on the site (seo_pages.py built a profile page for
+  each) -- a real bug in the hand-adjustments name-match, not a missing-player issue (Carnell Tate's
+  override, same file, same build, worked fine). Added temporary debug output to the "skipped" print in
+  build.py (exact-string matches in `g` with pid + whether in `PROJ`, plus a fuzzy last-name scan) so the
+  next build's log says why instead of guessing -- remove this debug block once the real cause is found
+  and fixed for real; don't leave it printing forever.
 - Planned next build: a manual "Waiver Wire" mode in graphics_tool.html (top-12, one slide, same row/
   board template, reusing the existing header/row/footer styles) since there's no automatic way to know
   what's available in the user's league. Needs: (1) build.py also emits an *uncapped* flat all-positions

@@ -235,7 +235,7 @@ body{margin:0;background:#0d1118;color:#eaf0fb;font-family:Barlow,system-ui,sans
  <div class="row"><b>Change Points</b><div class="exclWrap"><input id="ovrIn" type="text" placeholder="Type a player to set their points..." autocomplete="off"><div class="exclSug" id="ovrSug" hidden></div></div></div>
  <div class="row ovrEdit" id="ovrEdit" hidden><b id="ovrName"></b><input id="ovrVal" type="number" step="0.1" inputmode="decimal" placeholder="pts"><button type="button" id="ovrApply" class="on">Set</button><button type="button" id="ovrCancel">Cancel</button></div>
  <div class="exclChips" id="ovrChips"></div>
- <div class="hint warn">Caution: this just changes the number shown here for this screenshot -- it doesn't touch the real site, rerun anything, or check whether the number makes sense. It can only find and move players already in our current top rankings pool, and a big enough change can re-sort the whole board (reload to clear it).</div>
+ <div class="hint warn">Caution: this just changes the number shown here for this screenshot -- it doesn't touch the real site, rerun anything, or check whether the number makes sense. It can find anybody in the league, even someone the automated rankings don't currently have a number for, and a big enough change can re-sort the whole board (reload to clear it).</div>
  <div class="row"><button id="bc">Clean view</button></div>
 </div>
 <div class="msg" id="msg">Loading projections...</div>
@@ -261,8 +261,22 @@ var EXCL={};
 // change would, and a lowered one can fall out of the visible cut -- not just overwritten in place.
 var OVER={};
 function poolFor(pos){
- return (D.pos[pos]||[])
-  .filter(function(p){return !EXCL[p.n]})
+ var base=(D.pos[pos]||[]).filter(function(p){return !EXCL[p.n]});
+ // Change Points (Dec 2026 ask: "change anybody in the league") can set a points value for someone who
+ // isn't in this position's top-50 pool at all -- e.g. a player the automated model currently has no
+ // projection for. A player like that needs to be pulled in from the full roster (D.all, built.py's
+ // uncapped flat list) or a high enough override would never actually promote them into a visible rank;
+ // base.map() below only touches rows already in the capped pool, so this is a separate step.
+ if(D.all&&D.all.length){
+  var have={};
+  base.forEach(function(p){have[p.n]=true});
+  Object.keys(OVER).forEach(function(n){
+   if(have[n]||EXCL[n])return;
+   var full=D.all.find(function(p){return p.n===n&&p.pos===pos});
+   if(full)base.push(full)
+  })
+ }
+ return base
   .map(function(p){return (OVER[p.n]!==undefined)?Object.assign({},p,{p:OVER[p.n]}):p})
   .sort(function(a,b){return b.p-a.p})
 }
@@ -608,7 +622,10 @@ function ovrClear(name){delete OVER[name];renderOvrChips();btns();draw()}
 var ovrPick=null;   // {n,pos} of the player currently staged in #ovrEdit, or null until one's picked
 function ovrOpenEdit(name,pos){
  ovrPick={n:name,pos:pos};
- var cur=(D.pos[pos]||[]).find(function(x){return x.n===name});
+ // D.all (build.py's uncapped flat roster) first, since the whole point is reaching someone who isn't in
+ // this position's capped top-50 pool at all -- D.pos[pos] is just a fallback for an older cached data.json
+ // from before that array existed.
+ var cur=(D.all||[]).find(function(x){return x.n===name&&x.pos===pos})||(D.pos[pos]||[]).find(function(x){return x.n===name});
  var row=document.getElementById('ovrEdit'),nm=document.getElementById('ovrName'),val=document.getElementById('ovrVal');
  nm.textContent=name;
  val.value=(OVER[name]!==undefined?OVER[name]:(cur?cur.p:0)).toFixed(1);
@@ -631,11 +648,15 @@ function ovrSearch(q){
  var sug=document.getElementById('ovrSug');
  q=q.trim().toLowerCase();
  if(!q){sug.hidden=true;sug.innerHTML='';return}
- var pool=allPlayersFlat().filter(function(p){return p.n.toLowerCase().indexOf(q)>-1}).slice(0,8);
+ // Dec 2026 ask: this needs to reach anybody in the league, not just our top-50-per-position pool, so it
+ // searches D.all (build.py's uncapped flat roster) instead of allPlayersFlat() -- unlike Exclude's search
+ // just above, which stays scoped to the capped pool (nobody asked to widen that one, and there's rarely a
+ // reason to exclude someone who was never going to show up in the rankings in the first place).
+ var src=(D.all&&D.all.length)?D.all:allPlayersFlat();
+ var pool=src.filter(function(p){return p.n.toLowerCase().indexOf(q)>-1}).slice(0,8);
  if(!pool.length){sug.innerHTML='<div class="exclNone">No match</div>';sug.hidden=false;return}
  sug.innerHTML=pool.map(function(p){
-  var cur=(D.pos[p.pos]||[]).find(function(x){return x.n===p.n});
-  var curTxt=cur?cur.p.toFixed(1):'--';
+  var curTxt=(typeof p.p==='number')?p.p.toFixed(1):'--';
   var ovrTxt=OVER[p.n]!==undefined?' (set to '+OVER[p.n].toFixed(1)+')':'';
   return '<button type="button" data-n="'+esc(p.n)+'" data-pos="'+esc(p.pos)+'">'+esc(p.n)+' <span class="exclTag">'+esc(TTL[p.pos]||p.pos)+' &middot; '+esc(p.t)+' &middot; '+curTxt+ovrTxt+'</span></button>'
  }).join('');

@@ -3511,6 +3511,28 @@ try:
             _rows_g.append(_row_g)
         _rows_g.sort(key=lambda z: -z["p"])
         _gx["pos"][_ps] = _rows_g[:50]
+    # Uncapped, flat, every-position roster (Dec 2026 ask: graphics_tool.html's manual tools need to reach
+    # ANY player in the league, not just whoever clears the top-50-per-position cut above -- that's exactly
+    # why Trevor Lawrence couldn't be found/overridden: no current `pts` projection (recently inactive) meant
+    # he never made the _rows_g list at all, same top-50 pool the manual tools searched. This "all" array
+    # skips none of the filters the per-position lists above apply (no pts/opp/BYE/GFX_OUT skip), since the
+    # whole point is to be searchable even for someone the automated model currently has nothing on -- a
+    # missing points value becomes 0.0 here rather than leaving the player out entirely, same convention the
+    # hand-adjustment tools already use elsewhere (a clean baseline the user can then type over). Also the
+    # planned data source for the future automatic Waiver Wire mode per CLAUDE.md -- one array serves both.
+    _gx["all"] = []
+    for _ps in ("QB", "RB", "WR", "TE", "K", "DST"):
+        if _ps == "QB":
+            _src = [(x_, (x_.get("proj") or {}).get("pts"), x_.get("opp")) for x_ in QBS]
+        elif _ps in ("RB", "WR", "TE"):
+            _src = [(x_, (x_.get("proj") or {}).get("pts"), x_.get("opp")) for x_ in players if x_.get("pos") == _ps]
+        else:
+            _src = [(x_, x_.get("wk"), x_.get("opp")) for x_ in KDX["k" if _ps == "K" else "d"]]
+        for x_, pts_, opp_ in _src:
+            _t = str(x_.get("team") or "")
+            _gx["all"].append({"n": str(x_["name"]), "t": _t, "pos": _ps, "o": str(opp_ or ""),
+                                "p": round(float(pts_), 1) if pts_ is not None else 0.0,
+                                "h": str(x_.get("headshot") or "") if _ps != "DST" else "", "l": _gl(_t), "c": _gc(_t)})
     os.makedirs("public/graphics", exist_ok=True)
     with open("public/graphics/data.json", "w") as _f:
         json.dump(_gx, _f, separators=(",", ":"))
@@ -3519,7 +3541,7 @@ try:
             _gh = _f.read()
         with open("public/graphics/index.html", "w") as _f:
             _f.write(_gh)
-    print("   Graphics data:", {k_: len(v_) for k_, v_ in _gx["pos"].items()})
+    print("   Graphics data:", {k_: len(v_) for k_, v_ in _gx["pos"].items()}, "| all:", len(_gx["all"]))
 except Exception as _e:
     print("   Graphics data skipped:", _e)
 
