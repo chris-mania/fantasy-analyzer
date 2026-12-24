@@ -460,6 +460,9 @@ function ensureSiOv(){
 function closeSiOv(){
  var ov=document.getElementById('siOv');if(!ov||ov.hidden)return;
  ov.hidden=true;
+ // v3 (Dec 2026): siImg.src is a data: URI now (see saveImage()), not a blob: object URL, so there's
+ // nothing to revoke here any more -- left harmless/no-op rather than removed outright in case a stale
+ // blob: src is ever still sitting in there from a page that hasn't reloaded since the v2 code ran.
  var img=document.getElementById('siImg');
  if(img&&img.src&&img.src.indexOf('blob:')===0)URL.revokeObjectURL(img.src);
 }
@@ -475,14 +478,20 @@ async function saveImage(){
   if(document.fonts&&document.fonts.ready){try{await document.fonts.ready}catch(e){}}
   await siWaitImgs(clone);
   await new Promise(function(r){setTimeout(r,60)});   // one more frame so layout/paint has settled
-  var blob=await htmlToImage.toBlob(clone,{width:1080,height:1350,pixelRatio:3,cacheBust:true,backgroundColor:'#ffffff'});
-  if(!blob)throw new Error('No image produced');
-  var fname=siFname(),url=URL.createObjectURL(blob);
+  // v3 (Dec 2026 ask -- "hold on to it" to Save to Photos wasn't working on iOS): switched from
+  // toBlob()+URL.createObjectURL() to toPng(), which hands back a data: URI directly. iOS Safari's
+  // long-press context menu doesn't reliably offer "Save to Photos" for an <img> whose src is a blob:
+  // object URL -- usually only "Copy" shows up, sometimes nothing -- but a data: URI triggers the full
+  // native menu (Save to Photos included) consistently, which was the whole point of this v2/v3 overlay
+  // over the original share-sheet/forced-download approach (see the v2 note above on siFname/siHint).
+  var dataUrl=await htmlToImage.toPng(clone,{width:1080,height:1350,pixelRatio:3,cacheBust:true,backgroundColor:'#ffffff'});
+  if(!dataUrl)throw new Error('No image produced');
+  var fname=siFname();
   var ov=ensureSiOv();
-  document.getElementById('siImg').src=url;
+  document.getElementById('siImg').src=dataUrl;
   document.getElementById('siHintTxt').textContent=siHint();
   document.getElementById('siDlBtn').onclick=function(){
-   var a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();document.body.removeChild(a)
+   var a=document.createElement('a');a.href=dataUrl;a.download=fname;document.body.appendChild(a);a.click();document.body.removeChild(a)
   };
   ov.hidden=false;
   siSet(false,'');
