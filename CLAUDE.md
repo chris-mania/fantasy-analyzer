@@ -157,6 +157,35 @@
   the chip (and the name from `EXCL`) and re-draws. No persistence by design, matching the house rule
   already set for this tool's planned Waiver Wire mode ("purely client-side/in-memory, no persistence
   needed") -- this is a correction made fresh each time the tool is opened, not a standing roster decision.
+- Manual "Change Points" (graphics_tool.html, Dec 2026 ask, right under Exclude in the control bar -- a
+  second, separate hand tool, same in-memory/no-persistence rule, explicit user ask: "make sure they dont
+  mess which eachother and no glitches"): search any player already in our top rankings pool (same
+  `allPlayersFlat()` search as Exclude) and hand-set their points to any value, one decimal place, for
+  this same-sitting screenshot only -- never touches data.json or the real site. Flow: type in `#ovrIn`,
+  pick a name from `#ovrSug`, a staging row (`#ovrEdit`) opens with that name and an editable number input
+  pre-filled with their current value (or their existing override, if they already have one), Set applies
+  it to the global `OVER` object (name -> value) and closes the row; Cancel backs out without changing
+  anything. Applied overrides show as removable chips in `#ovrChips` ("Name -> 30.0").  Kept from fighting
+  with Exclude by ORDER inside `poolFor(pos)`, not a flag: `(D.pos[pos]||[]).filter(EXCL).map(apply OVER)
+  .sort(descending by points)` -- Exclude is always checked first, so an excluded player never reappears
+  just because they also carry a points override (verified: excluding an overridden player hides them;
+  un-excluding brings them back still carrying the override; clearing the override then drops them back
+  to their real rank). The re-sort (not just an in-place swap) is what makes "if it's enough to go on
+  rankings they go on" actually work -- overriding someone's points reorders the WHOLE pool, so a big
+  enough bump correctly promotes them into a visible rank slot and bumps everyone below them down a slot,
+  and a big enough cut drops them out of the visible cut, the same way a real projection change would (not
+  a per-row text replace that leaves the ranking order stale). Caveat worth remembering: like Exclude,
+  this can only find players already in our current top-40-per-position pool -- it can't add someone who
+  isn't in that pool at all (e.g. a deep bench player outside the top 40), since the search has nothing
+  to find them in; that's the same scope limit Exclude already has, not a new one. One real bug caught and
+  fixed during Playwright verification: the `#ovrEdit` staging row sits inside `.row{display:flex}`, and
+  toggling its `hidden` attribute alone did nothing -- an author CSS rule that sets `display` always beats
+  the bare `[hidden]` user-agent default, so the row stayed visibly open (with stale Set/Cancel buttons)
+  even after Set or Cancel was clicked. Fixed with an explicit `.ovrEdit[hidden]{display:none}` rule, same
+  pattern `.exclSug[hidden]{display:none}` already used for the Exclude dropdown. Verified via Playwright:
+  overriding a rank-12 RB (Alvin Kamara) to 99.9 promotes him to rank 1 and bumps McCaffrey etc. down a
+  slot; Waiver Wire mode renders fine with an override active elsewhere; the edit row now actually hides
+  (confirmed via computed `display:none`, not just the attribute) after both Set and Cancel.
 - Planned next build: a manual "Waiver Wire" mode in graphics_tool.html (top-12, one slide, same row/
   board template, reusing the existing header/row/footer styles) since there's no automatic way to know
   what's available in the user's league. Needs: (1) build.py also emits an *uncapped* flat all-positions

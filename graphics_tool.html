@@ -15,8 +15,8 @@ body{margin:0;background:#0d1118;color:#eaf0fb;font-family:Barlow,system-ui,sans
 .hint.warn{color:#e0a73d}
 /* ---- Manual exclude (Dec 2026 ask): type a name, pull them off every board, next player bumps up ---- */
 .exclWrap{position:relative;flex:1;min-width:220px}
-#exclIn{width:100%;box-sizing:border-box;font:700 14px Barlow;border:1px solid #263044;background:#161c27;color:#eaf0fb;padding:9px 14px;border-radius:999px}
-#exclIn::placeholder{color:#5b6679}
+#exclIn,#ovrIn{width:100%;box-sizing:border-box;font:700 14px Barlow;border:1px solid #263044;background:#161c27;color:#eaf0fb;padding:9px 14px;border-radius:999px}
+#exclIn::placeholder,#ovrIn::placeholder{color:#5b6679}
 .exclSug{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#161c27;border:1px solid #263044;border-radius:12px;overflow:hidden;z-index:5;box-shadow:0 10px 30px #0008;max-height:260px;overflow-y:auto}
 .exclSug[hidden]{display:none}
 .exclSug button{display:block;width:100%;text-align:left;font:700 13px Barlow;border:0;background:none;color:#eaf0fb;padding:9px 14px;border-radius:0}
@@ -27,6 +27,13 @@ body{margin:0;background:#0d1118;color:#eaf0fb;font-family:Barlow,system-ui,sans
 .exclChip{display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow;background:#1c2433;border:1px solid #324056;color:#eaf0fb;padding:6px 8px 6px 12px;border-radius:999px}
 .exclChip button{font:700 15px Barlow;border:0;background:none;color:#8fa0bd;padding:0 2px;line-height:1}
 .exclChip button:hover{color:#fff}
+/* ---- Manual "Change Points" (Dec 2026 ask): search a player, type a new points value, Set.
+   Reuses .exclWrap/.exclSug/.exclChips (both id selectors added to #exclIn/#exclSug's own CSS above) so
+   the two features look like one family, not two bolted-on tools. */
+.ovrEdit{align-items:center}
+.ovrEdit[hidden]{display:none}
+#ovrName{font:700 13px Barlow;color:#eaf0fb;background:#1c2433;border:1px solid #324056;padding:8px 12px;border-radius:999px}
+#ovrVal{width:86px;box-sizing:border-box;font:700 14px Barlow;border:1px solid #263044;background:#161c27;color:#eaf0fb;padding:9px 10px;border-radius:999px;text-align:center}
 .fit{max-width:1080px;margin:0 auto;overflow:hidden}
 .b{width:1080px;height:1350px;transform-origin:0 0;position:relative;overflow:hidden;font-family:'Barlow Condensed','Arial Narrow',Impact,sans-serif}
 .b *{box-sizing:border-box}
@@ -225,6 +232,10 @@ body{margin:0;background:#0d1118;color:#eaf0fb;font-family:Barlow,system-ui,sans
  <div class="row"><b>Exclude</b><div class="exclWrap"><input id="exclIn" type="text" placeholder="Type a player to pull from the rankings..." autocomplete="off"><div class="exclSug" id="exclSug" hidden></div></div></div>
  <div class="exclChips" id="exclChips"></div>
  <div class="hint warn">Caution: this just hides someone from the board here -- it doesn't check or fix anything. Our injury tag can be late or wrong, so double-check before you pull someone, and take them back off this list once it's not an issue any more (reload to clear it).</div>
+ <div class="row"><b>Change Points</b><div class="exclWrap"><input id="ovrIn" type="text" placeholder="Type a player to set their points..." autocomplete="off"><div class="exclSug" id="ovrSug" hidden></div></div></div>
+ <div class="row ovrEdit" id="ovrEdit" hidden><b id="ovrName"></b><input id="ovrVal" type="number" step="0.1" inputmode="decimal" placeholder="pts"><button type="button" id="ovrApply" class="on">Set</button><button type="button" id="ovrCancel">Cancel</button></div>
+ <div class="exclChips" id="ovrChips"></div>
+ <div class="hint warn">Caution: this just changes the number shown here for this screenshot -- it doesn't touch the real site, rerun anything, or check whether the number makes sense. It can only find and move players already in our current top rankings pool, and a big enough change can re-sort the whole board (reload to clear it).</div>
  <div class="row"><button id="bc">Clean view</button></div>
 </div>
 <div class="msg" id="msg">Loading projections...</div>
@@ -239,7 +250,22 @@ var MODE='rankings',WPOS=['QB','RB','WR','TE'],WPOSCOLOR={QB:'#7c3aed',RB:'#16a3
 // position/mode (not per-tab), in-memory only (resets on reload; this is a same-sitting correction
 // tool, not a persisted roster decision -- see adjustments.json/build.py for that).
 var EXCL={};
-function poolFor(pos){return (D.pos[pos]||[]).filter(function(p){return !EXCL[p.n]})}
+// Manual "Change Points" override (Dec 2026 ask): a second, separate hand tool, placed right under
+// Exclude in the control bar -- Exclude only hides a player, this changes someone's points (one decimal
+// place) for this same-sitting screenshot only, same in-memory/no-persistence rule, keyed by exact name
+// just like EXCL. The two are kept from fighting by ORDER, not a flag: poolFor() below always filters
+// EXCL first and applies OVER second, so an excluded player never reappears just because they also carry
+// an override -- exclude wins outright, no special-casing needed. Overriding someone's points re-sorts
+// the whole pool by the new values (not just a per-row swap), so a bumped-up player can correctly climb
+// into a visible rank slot (and bump everyone below them down a spot) the same way a real projection
+// change would, and a lowered one can fall out of the visible cut -- not just overwritten in place.
+var OVER={};
+function poolFor(pos){
+ return (D.pos[pos]||[])
+  .filter(function(p){return !EXCL[p.n]})
+  .map(function(p){return (OVER[p.n]!==undefined)?Object.assign({},p,{p:OVER[p.n]}):p})
+  .sort(function(a,b){return b.p-a.p})
+}
 function allPlayersFlat(){
  var seen={},out=[];
  Object.keys(D.pos||{}).forEach(function(pos){
@@ -567,5 +593,64 @@ document.getElementById('exclIn').addEventListener('blur',function(){
  // Delay so a click on a suggestion button registers before the dropdown is hidden.
  setTimeout(function(){document.getElementById('exclSug').hidden=true},150)
 });
+// ---- Manual "Change Points" (Dec 2026 ask) ----
+// Separate tool from Exclude just above -- see the OVER/poolFor() comment near the top of this script
+// for how the two stay out of each other's way. Flow: search a name, pick it (stages them in the
+// #ovrEdit row without applying anything yet), type a new points value, Set. Does NOT reach into
+// D.pos[pos] itself -- OVER only ever holds name->value and poolFor() applies it fresh every draw, so
+// there's nothing here that can drift out of sync with the real data on reload.
+function renderOvrChips(){
+ var wrap=document.getElementById('ovrChips'),names=Object.keys(OVER);
+ wrap.innerHTML=names.map(function(n){return '<span class="exclChip">'+esc(n)+' &rarr; '+OVER[n].toFixed(1)+'<button type="button" data-n="'+esc(n)+'" aria-label="Clear '+esc(n)+'\'s override">&times;</button></span>'}).join('');
+ [].forEach.call(wrap.querySelectorAll('button'),function(b){b.onclick=function(){ovrClear(b.dataset.n)}});
+}
+function ovrClear(name){delete OVER[name];renderOvrChips();btns();draw()}
+var ovrPick=null;   // {n,pos} of the player currently staged in #ovrEdit, or null until one's picked
+function ovrOpenEdit(name,pos){
+ ovrPick={n:name,pos:pos};
+ var cur=(D.pos[pos]||[]).find(function(x){return x.n===name});
+ var row=document.getElementById('ovrEdit'),nm=document.getElementById('ovrName'),val=document.getElementById('ovrVal');
+ nm.textContent=name;
+ val.value=(OVER[name]!==undefined?OVER[name]:(cur?cur.p:0)).toFixed(1);
+ row.hidden=false;
+ val.focus();val.select();
+}
+function ovrApply(){
+ if(!ovrPick)return;
+ var val=document.getElementById('ovrVal'),v=parseFloat(val.value);
+ if(isNaN(v)||v<0){val.focus();return}
+ OVER[ovrPick.n]=Math.round(v*10)/10;   // one decimal place, same convention as every other points value here
+ renderOvrChips();
+ document.getElementById('ovrEdit').hidden=true;
+ document.getElementById('ovrIn').value='';
+ ovrPick=null;
+ btns();draw();
+}
+function ovrCancelEdit(){document.getElementById('ovrEdit').hidden=true;ovrPick=null}
+function ovrSearch(q){
+ var sug=document.getElementById('ovrSug');
+ q=q.trim().toLowerCase();
+ if(!q){sug.hidden=true;sug.innerHTML='';return}
+ var pool=allPlayersFlat().filter(function(p){return p.n.toLowerCase().indexOf(q)>-1}).slice(0,8);
+ if(!pool.length){sug.innerHTML='<div class="exclNone">No match</div>';sug.hidden=false;return}
+ sug.innerHTML=pool.map(function(p){
+  var cur=(D.pos[p.pos]||[]).find(function(x){return x.n===p.n});
+  var curTxt=cur?cur.p.toFixed(1):'--';
+  var ovrTxt=OVER[p.n]!==undefined?' (set to '+OVER[p.n].toFixed(1)+')':'';
+  return '<button type="button" data-n="'+esc(p.n)+'" data-pos="'+esc(p.pos)+'">'+esc(p.n)+' <span class="exclTag">'+esc(TTL[p.pos]||p.pos)+' &middot; '+esc(p.t)+' &middot; '+curTxt+ovrTxt+'</span></button>'
+ }).join('');
+ sug.hidden=false;
+ [].forEach.call(sug.querySelectorAll('button'),function(b){b.onclick=function(){
+  sug.hidden=true;sug.innerHTML='';
+  ovrOpenEdit(b.dataset.n,b.dataset.pos)
+ }});
+}
+document.getElementById('ovrIn').addEventListener('input',function(){ovrSearch(this.value)});
+document.getElementById('ovrIn').addEventListener('blur',function(){
+ setTimeout(function(){document.getElementById('ovrSug').hidden=true},150)
+});
+document.getElementById('ovrVal').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ovrApply()}});
+document.getElementById('ovrApply').onclick=ovrApply;
+document.getElementById('ovrCancel').onclick=ovrCancelEdit;
 fetch('data.json?'+Date.now()).then(function(r){return r.json()}).then(function(j){D=j;document.getElementById('msg').textContent='Week '+j.week+' projections, built '+j.built;btns();draw();document.fonts&&document.fonts.ready.then(fit)}).catch(function(e){document.getElementById('msg').textContent='Could not load data.json: '+e});
 </script></body></html>
