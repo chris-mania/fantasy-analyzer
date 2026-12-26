@@ -1,0 +1,77 @@
+{
+ "week": 16,
+ "items": [
+  {
+   "kind": "vegas line cut back",
+   "name": "Davante Adams",
+   "stat": "td",
+   "line": 0.56,
+   "model": 0.17,
+   "used": 0.47
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Phillip Dorsett",
+   "stat": "td",
+   "line": 0.53,
+   "model": 0.01,
+   "used": 0.31
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Michael Mayer",
+   "stat": "td",
+   "line": 0.48,
+   "model": 0.17,
+   "used": 0.47
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Carter Runyon",
+   "stat": "td",
+   "line": 0.46,
+   "model": 0.02,
+   "used": 0.32
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Lan Larison",
+   "stat": "td",
+   "line": 0.38,
+   "model": 0.07,
+   "used": 0.37
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Isaac TeSlaa",
+   "stat": "td",
+   "line": 0.5,
+   "model": 0.18,
+   "used": 0.48
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Tre Harris",
+   "stat": "td",
+   "line": 0.4,
+   "model": 0.09,
+   "used": 0.39
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Colbie Young",
+   "stat": "td",
+   "line": 0.42,
+   "model": 0.06,
+   "used": 0.36
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "C.J. Williams",
+   "stat": "td",
+   "line": 0.44,
+   "model": 0.03,
+   "used": 0.33
+  }
+ ]
+}
