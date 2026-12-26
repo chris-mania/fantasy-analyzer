@@ -13,6 +13,17 @@
   before assuming -- don't lift this just because the model's own number looks reasonable again; the user
   wants his own practice-status word or the user's own say-so, not inferred health). Remove this bullet
   once the user lifts it or he's confirmed back at practice.
+- Chase Brown/Samaje Perine, Dec 26 Week 16 (Saturday Colts game) -- ONE-WEEK override, not standing like
+  Tate above, both in `adjustments.json`: Chase Brown (CIN RB1) officially inactive for today's game with a
+  right ankle sprain (confirmed on the Bengals' inactive list, not just questionable) -- `"abs": 0`, model
+  had him at a real 17.0. Samaje Perine (CIN RB2, user described him as "from Vegas" but he's actually
+  Cincinnati -- same backfield, same game, unambiguous who was meant, just flagging the mismatch) steps into
+  the starting role with Brown out -- model only had him at 8.4 (a backup-role number), user's explicit rule
+  was to hand-set him only if that automated number hadn't already climbed past 10 on its own; it hadn't, so
+  `"abs": 13.9` per the user's ask. Both of these are a value judgment on a player the model already has a
+  real projection for (same category as Tate), so `adjustments.json` is the right tool -- unlike the
+  Lawrence case below, neither player was missing from the model's pool. Don't carry either entry forward to
+  a later week's adjustments.json without the user re-confirming the backfield split still holds.
 - Trevor Lawrence/Quinn Ewers QB change, Dec 24 Week 16 -- history and the real fix (lesson worth keeping):
   Lawrence (toe injury since Week 13) missed Week 15 vs the Texans with a concussion, Ewers started in his
   place; Lawrence is confirmed starting Thursday Week 16 vs the Cowboys despite being questionable. First

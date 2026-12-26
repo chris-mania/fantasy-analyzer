@@ -5,6 +5,16 @@
       "name": "Carnell Tate",
       "abs": 0,
       "note": "Manual override, standing until released: low-grade ankle sprain from a hip-drop tackle in the Week 15 MNF loss at the Colts (Dec 20), reported week-to-week (Adam Schefter). Automated projection still had him at 17.9 for Week 16 as of this build -- hadn't caught the injury. User wants him held at 0 every week until they say otherwise or he's officially back at practice -- NOT just a one-week fix. Whoever edits this file for a later week: re-add this override (name/abs/note) for that week too, unless the user has said to lift it or Carnell Tate shows up as a full/limited practice participant on an official injury report."
+    },
+    {
+      "name": "Chase Brown",
+      "abs": 0,
+      "note": "Dec 26 Week 16 ask: officially inactive for today's Saturday game at the Colts (right ankle sprain suffered vs. the Panthers, per Ian Rapoport -- confirmed on the Bengals' final inactive list, not just questionable). Model had him at a real 17.0 going into this build. This is a one-game/one-week thing, not standing like Tate -- don't carry it forward to a later week's adjustments.json without the user re-confirming he's still out."
+    },
+    {
+      "name": "Samaje Perine",
+      "abs": 13.9,
+      "note": "Dec 26 Week 16 ask, paired with the Chase Brown override above: with Brown inactive (ankle) for today's Colts game, Perine steps into the starting RB role. Model had him at only 8.4 (backup-role number) going into this build -- user's explicit rule was to check that first and only hand-set him if the automated number hadn't already moved past 10; it hadn't, so set to 13.9 per the user's ask. One-game/one-week override, same as Brown's above -- don't carry forward without the user re-confirming the backfield split for a later week."
     }
   ]
 }
