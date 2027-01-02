@@ -1,0 +1,69 @@
+{
+ "week": 17,
+ "items": [
+  {
+   "kind": "vegas line cut back",
+   "name": "AJ Dillon",
+   "stat": "td",
+   "line": 0.36,
+   "model": 0.06,
+   "used": 0.36
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Erik Ezukanma",
+   "stat": "td",
+   "line": 0.32,
+   "model": 0.01,
+   "used": 0.31
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Tank Bigsby",
+   "stat": "td",
+   "line": 0.43,
+   "model": 0.1,
+   "used": 0.4
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Chris Brooks",
+   "stat": "td",
+   "line": 0.72,
+   "model": 0.18,
+   "used": 0.48
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Emari Demercado",
+   "stat": "td",
+   "line": 0.51,
+   "model": 0.15,
+   "used": 0.45
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Kaleb Johnson",
+   "stat": "td",
+   "line": 0.66,
+   "model": 0.18,
+   "used": 0.48
+  },
+  {
+   "kind": "vegas line cut back",
+   "name": "Carter Runyon",
+   "stat": "td",
+   "line": 0.38,
+   "model": 0.04,
+   "used": 0.34
+  },
+  {
+   "kind": "projection capped",
+   "name": "Emari Demercado",
+   "was": 10.0,
+   "now": 9.0,
+   "best_game": 7.2,
+   "avg": 2.8
+  }
+ ]
+}
